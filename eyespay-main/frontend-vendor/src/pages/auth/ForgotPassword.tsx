@@ -14,7 +14,7 @@ export default function ForgotPassword() {
         filter: 'blur(20px)', pointerEvents: 'none',
       }} />
 
-      <div style={{ position: 'relative', flex: 1, display: 'flex', flexDirection: 'column', padding: '8px 28px 28px' }}>
+      <div style={{ position: 'relative', flex: 1, display: 'flex', flexDirection: 'column', padding: 'calc(env(safe-area-inset-top) + 8px) 28px calc(env(safe-area-inset-bottom) + 28px)' }}>
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <button onClick={() => navigate(-1)} style={{

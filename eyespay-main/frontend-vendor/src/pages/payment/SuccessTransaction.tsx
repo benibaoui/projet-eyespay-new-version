@@ -11,7 +11,7 @@ export default function SuccessTransaction() {
       background: '#040806',
       backgroundImage: `radial-gradient(500px 400px at 50% 5%, ${lime}22, transparent 55%)`,
     }}>
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '8px 22px 22px' }}>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: 'calc(env(safe-area-inset-top) + 8px) 22px calc(env(safe-area-inset-bottom) + 22px)' }}>
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
           <button onClick={() => navigate('/dashboard')} style={{
             width: 40, height: 40, borderRadius: 13,

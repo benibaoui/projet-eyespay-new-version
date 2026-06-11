@@ -11,7 +11,7 @@ export default function ShopActivated() {
       background: '#040806',
       backgroundImage: `radial-gradient(600px 400px at 70% -5%, ${lime}18, transparent 60%), radial-gradient(500px 300px at 0% 100%, rgba(20,184,166,0.06), transparent 60%)`,
     }}>
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '8px 22px 28px' }}>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: 'calc(env(safe-area-inset-top) + 8px) 22px calc(env(safe-area-inset-bottom) + 28px)' }}>
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
           <button onClick={() => navigate('/dashboard')} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 22, color: 'rgba(255,255,255,0.5)' }}>✕</button>
         </div>

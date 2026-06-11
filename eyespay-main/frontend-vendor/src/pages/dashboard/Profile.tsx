@@ -326,7 +326,7 @@ export default function Profile() {
       `}</style>
 
       {/* Header */}
-      <div style={{ padding: '10px 20px 0', display: 'flex', alignItems: 'center', gap: 14, flexShrink: 0 }}>
+      <div style={{ padding: 'calc(env(safe-area-inset-top) + 10px) 20px 0', display: 'flex', alignItems: 'center', gap: 14, flexShrink: 0 }}>
         <div style={{ flex: 1 }}>
           <div style={{ fontSize: 17, fontWeight: 800, color: '#fff' }}>Compte</div>
         </div>

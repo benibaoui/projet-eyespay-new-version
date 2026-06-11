@@ -32,7 +32,7 @@ export default function Welcome() {
       </svg>
 
       {/* Top bar */}
-      <div style={{ position: 'relative', padding: '8px 22px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div style={{ position: 'relative', padding: 'calc(env(safe-area-inset-top) + 8px) 22px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         {/* Wordmark */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <div style={{
@@ -133,7 +133,7 @@ export default function Welcome() {
       {/* Bottom panel */}
       <div style={{
         position: 'absolute', left: 0, right: 0, bottom: 0,
-        padding: '22px 26px 36px',
+        padding: 'calc(22px) 26px calc(env(safe-area-inset-bottom) + 36px)',
         background: 'linear-gradient(180deg, transparent 0%, rgba(4,8,6,0.92) 25%, #040806 70%)',
       }}>
         <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 10, fontWeight: 800, color: lime, letterSpacing: 1.5, textTransform: 'uppercase' }}>

@@ -14,10 +14,10 @@ export default function ShopPreview() {
   const navigate = useNavigate();
 
   return (
-    <div className="page" style={{ background: '#040806', paddingBottom: 72 }}>
+    <div className="page" style={{ background: '#040806', paddingBottom: 'calc(env(safe-area-inset-bottom) + 88px)' }}>
       {/* Cover banner */}
       <div style={{
-        position: 'relative', height: 130, overflow: 'hidden',
+        position: 'relative', height: 'calc(env(safe-area-inset-top) + 130px)', overflow: 'hidden',
         background: `linear-gradient(135deg, #0e3a22, #081f14)`,
       }}>
         {/* Topographic overlay */}
@@ -27,7 +27,7 @@ export default function ShopPreview() {
           <path d="M0,45 Q80,20 160,45 Q240,70 320,45 Q360,32 400,45" fill="none" stroke={lime} strokeWidth="0.6" />
         </svg>
         <div style={{
-          position: 'absolute', top: 12, left: 12, right: 12,
+          position: 'absolute', top: 'calc(env(safe-area-inset-top) + 12px)', left: 12, right: 12,
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         }}>
           <button

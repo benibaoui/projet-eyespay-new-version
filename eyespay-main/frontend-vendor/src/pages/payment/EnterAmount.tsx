@@ -17,7 +17,7 @@ export default function EnterAmount() {
 
   return (
     <div className="page" style={{ background: '#040806' }}>
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: '8px 22px 22px' }}>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: 'calc(env(safe-area-inset-top) + 8px) 22px calc(env(safe-area-inset-bottom) + 22px)' }}>
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <button onClick={() => navigate(-1)} style={{

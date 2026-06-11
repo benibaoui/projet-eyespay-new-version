@@ -22,7 +22,7 @@ export default function WaitingValidation() {
         filter: 'blur(12px)', pointerEvents: 'none',
       }} />
 
-      <div style={{ position: 'relative', flex: 1, display: 'flex', flexDirection: 'column', padding: '8px 28px 28px', textAlign: 'center' }}>
+      <div style={{ position: 'relative', flex: 1, display: 'flex', flexDirection: 'column', padding: 'calc(env(safe-area-inset-top) + 8px) 28px calc(env(safe-area-inset-bottom) + 28px)', textAlign: 'center' }}>
         {/* Wordmark */}
         <div style={{ display: 'flex', justifyContent: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
