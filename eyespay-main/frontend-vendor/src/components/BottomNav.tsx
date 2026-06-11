@@ -10,38 +10,43 @@ const glassShadow = '0 18px 40px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,25
 
 const bouquetItems = [
   {
-    label: 'Encaisser', path: '/collect',     hue: 145,
-    icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>,
+    label: 'Avis',      path: '/avis',        hue: 350,
+    icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>,
   },
   {
-    label: 'Scan QR',  path: '/scan',         hue: 45,
-    icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M4 17v2a1 1 0 0 0 1 1h2M17 20h2a1 1 0 0 0 1-1v-2M3 12h18"/></svg>,
+    label: 'Encaisser', path: '/collect',      hue: 145,
+    icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>,
   },
   {
-    label: 'Lien',     path: '/create-link',  hue: 215,
-    icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>,
+    label: 'Lien',      path: '/create-link',  hue: 215,
+    icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>,
   },
   {
-    label: 'Avis',     path: '/avis',         hue: 350,
-    icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>,
+    label: 'Scan QR',   path: '/scan',         hue: 45,
+    icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M4 17v2a1 1 0 0 0 1 1h2M17 20h2a1 1 0 0 0 1-1v-2M3 12h18"/></svg>,
   },
   {
-    label: 'Stats',    path: '/stats',        hue: 165,
-    icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>,
+    label: 'Stats',     path: '/stats',        hue: 165,
+    icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>,
   },
   {
-    label: 'Retirer',  path: '/profile',      hue: 28,
-    icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>,
+    label: 'Retirer',   path: '/profile',      hue: 28,
+    icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>,
   },
   {
-    label: 'Clients',  path: '/collect',      hue: 280,
-    icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>,
+    label: 'Clients',   path: '/collect',      hue: 280,
+    icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>,
   },
   {
-    label: 'Mon QR',   path: '/shop',         hue: 200,
-    icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M17 17h3v3M14 17v3"/></svg>,
+    label: 'Profil',    path: '/profile',      hue: 200,
+    icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>,
   },
 ];
+
+// Arc supérieur : 8 items de 200° (gauche) à 340° (droite) — tous au-dessus de l'axe horizontal
+// En trigonométrie standard : sin(200°..340°) est négatif → -y = vers le haut en CSS
+const ANGLES = [200, 223, 246, 269, 292, 314, 327, 340];
+const R = 148;
 
 export default function BottomNav() {
   const navigate = useNavigate();
@@ -52,9 +57,6 @@ export default function BottomNav() {
   const isCat     = pathname === '/catalogue';
   const isProfile = pathname === '/profile';
 
-  // Hauteur dock + safe-area — les items s'ouvrent au-dessus
-  const DOCK_HEIGHT = 'calc(env(safe-area-inset-bottom) + 82px)';
-
   return (
     <>
       {/* ── Scrim ── */}
@@ -62,68 +64,58 @@ export default function BottomNav() {
         onClick={() => setOpen(false)}
         style={{
           position: 'fixed', inset: 0, zIndex: 40,
-          background: 'rgba(4,8,6,0.72)',
-          backdropFilter: open ? 'blur(14px)' : 'blur(0px)',
-          WebkitBackdropFilter: open ? 'blur(14px)' : 'blur(0px)',
+          background: 'radial-gradient(60% 50% at 50% 100%, rgba(4,8,6,0.88) 0%, rgba(4,8,6,0.38) 60%, transparent 100%)',
+          backdropFilter: open ? 'blur(12px)' : 'blur(0px)',
+          WebkitBackdropFilter: open ? 'blur(12px)' : 'blur(0px)',
           opacity: open ? 1 : 0,
           pointerEvents: open ? 'auto' : 'none',
-          transition: 'opacity 0.3s, backdrop-filter 0.3s',
+          transition: 'opacity 0.35s, backdrop-filter 0.35s',
         }}
       />
 
-      {/* ── Grille d'actions — s'ouvre au-dessus du dock ── */}
-      <div
-        style={{
-          position: 'fixed',
-          left: 0, right: 0,
-          bottom: DOCK_HEIGHT,
-          zIndex: 45,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          paddingBottom: 16,
-          pointerEvents: open ? 'auto' : 'none',
-        }}
-      >
-        {/* Grille 4 colonnes en 2 rangées */}
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(4, 72px)',
-          gap: '12px 8px',
-        }}>
-          {bouquetItems.map((item, i) => {
-            const delay = open ? i * 30 : (bouquetItems.length - 1 - i) * 20;
-            return (
-              <div
-                key={item.label}
-                onClick={() => { setOpen(false); navigate(item.path); }}
-                style={{
-                  display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6,
-                  cursor: 'pointer',
-                  transform: open ? 'translateY(0) scale(1)' : 'translateY(24px) scale(0.85)',
-                  opacity: open ? 1 : 0,
-                  transition: `transform 0.38s cubic-bezier(0.34,1.4,0.64,1) ${delay}ms, opacity 0.25s ease ${delay}ms`,
-                }}
-              >
-                <div style={{
-                  width: 52, height: 52, borderRadius: 18,
-                  background: `linear-gradient(140deg, oklch(0.72 0.18 ${item.hue}), oklch(0.45 0.22 ${item.hue}))`,
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  boxShadow: `0 8px 20px oklch(0.45 0.22 ${item.hue} / 0.45), 0 0 0 1px rgba(255,255,255,0.12)`,
-                }}>
-                  {item.icon}
-                </div>
-                <span style={{
-                  fontSize: 10, fontWeight: 700, color: '#fff',
-                  textShadow: '0 1px 8px rgba(0,0,0,0.9)',
-                  letterSpacing: 0.1, whiteSpace: 'nowrap',
-                  textAlign: 'center',
-                }}>{item.label}</span>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+      {/* ── Items arc — ancrés au centre du bouton + ── */}
+      {bouquetItems.map((item, i) => {
+        const angle = ANGLES[i];
+        const rad = angle * Math.PI / 180;
+        const x = Math.cos(rad) * R;   // déplacement horizontal
+        const y = Math.sin(rad) * R;   // négatif → vers le haut
+        const delay = i * 30;
+        return (
+          <div
+            key={item.label}
+            onClick={() => { setOpen(false); navigate(item.path); }}
+            style={{
+              position: 'fixed',
+              left: '50%',
+              // Ancre au centre du bouton + (dock est à bottom:16px+safe-area, bouton fait 50px → centre à 16+25=41px)
+              bottom: 'calc(env(safe-area-inset-bottom) + 41px)',
+              zIndex: 45,
+              transform: open
+                ? `translate(calc(-50% + ${x}px), ${y}px) scale(1)`
+                : 'translate(-50%, 0) scale(0.3)',
+              opacity: open ? 1 : 0,
+              pointerEvents: open ? 'auto' : 'none',
+              cursor: 'pointer',
+              transition: `transform 0.44s cubic-bezier(0.34,1.56,0.64,1) ${delay}ms, opacity 0.28s ease ${delay}ms`,
+              display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5,
+            }}
+          >
+            <div style={{
+              width: 54, height: 54, borderRadius: '50%',
+              background: `linear-gradient(140deg, oklch(0.72 0.18 ${item.hue}), oklch(0.48 0.20 ${item.hue}))`,
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              boxShadow: `0 12px 24px rgba(0,0,0,0.45), 0 0 0 1.5px rgba(255,255,255,0.12)`,
+            }}>
+              {item.icon}
+            </div>
+            <span style={{
+              fontSize: 10, fontWeight: 700, color: '#fff',
+              textShadow: '0 1px 6px rgba(0,0,0,0.8)',
+              letterSpacing: 0.2, whiteSpace: 'nowrap',
+            }}>{item.label}</span>
+          </div>
+        );
+      })}
 
       {/* ── Dock pill flottant (03 · Bouquet) ── */}
       <div style={{
