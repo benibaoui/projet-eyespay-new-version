@@ -10,11 +10,13 @@
     box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
   }
 
-  /* Page wrapper: occupe tout l'écran bord à bord, sans padding — chaque page gère ses safe areas */
+  /* Page wrapper: occupe tout l'écran bord à bord — -webkit-fill-available pour iOS PWA */
   .page {
     min-height: 100dvh;
+    min-height: -webkit-fill-available;
     display: flex;
     flex-direction: column;
+    background: #040806;
   }
 
   /* Bottom nav fixe avec safe area */

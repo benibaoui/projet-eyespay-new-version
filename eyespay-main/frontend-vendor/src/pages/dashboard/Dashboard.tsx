@@ -140,7 +140,7 @@ export default function Dashboard() {
   const [notifCount] = useState(3);
 
   return (
-    <div className="page" style={{ background: '#040806', display: 'block', overflowY: 'auto', height: '100dvh', paddingBottom: 'calc(110px + env(safe-area-inset-bottom))' }}>
+    <div className="page" style={{ background: '#040806', display: 'block', overflowY: 'auto', minHeight: '100dvh', minHeight: '-webkit-fill-available' as any, paddingBottom: 'calc(110px + env(safe-area-inset-bottom))' }}>
       <style>{`
         @keyframes shimmer { 0%,100%{opacity:0.5} 50%{opacity:1} }
         @keyframes fade-in { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
