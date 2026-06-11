@@ -52,7 +52,10 @@ export default function BottomNav() {
   const [selected, setSelected] = useState<number | null>(null);
 
 
-  const isHome    = pathname === '/dashboard';
+  const isCashDrawer = pathname === '/dashboard-simple';
+  const homeTarget   = isCashDrawer ? '/dashboard-simple' : '/dashboard';
+
+  const isHome    = pathname === '/dashboard' || pathname === '/dashboard-simple';
   const isCat     = pathname === '/catalogue';
   const isProfile = pathname === '/profile';
 

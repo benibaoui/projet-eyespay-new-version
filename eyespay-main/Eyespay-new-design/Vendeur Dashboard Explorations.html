@@ -37,6 +37,8 @@
   <!-- The 5 dashboards -->
   <script type="text/babel" src="vendeur-dash-1.jsx"></script>
   <script type="text/babel" src="vendeur-dash-2.jsx"></script>
+  <!-- V2 réinventé : Coffres (3D wallet stack) -->
+  <script type="text/babel" src="vendeur-coffres.jsx"></script>
 
   <script type="text/babel">
     function Frame({ children }) {
@@ -66,6 +68,10 @@
 
             <DCArtboard id="v2" label="V2 · Cash Drawer" width={402} height={874}>
               <Frame><DashCashDrawer /></Frame>
+            </DCArtboard>
+
+            <DCArtboard id="v2b" label="V2 → Coffres · Wallet stack 3D" width={402} height={874}>
+              <Frame><DashCoffres /></Frame>
             </DCArtboard>
 
             <DCArtboard id="v3" label="V3 · Bento Analytics" width={402} height={874}>
