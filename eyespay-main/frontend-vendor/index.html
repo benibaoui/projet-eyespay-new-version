@@ -24,17 +24,29 @@
     <title>EyesPay Pro</title>
 
     <style>
-      /* Bloque le rebond de scroll natif — comportement app native */
-      html { height: 100%; overscroll-behavior: none; }
-      body {
+      /* Plein écran bord-à-bord : couvre notch, Dynamic Island, home indicator */
+      html {
         height: 100%;
-        margin: 0;
+        height: -webkit-fill-available;
         overscroll-behavior: none;
-        -webkit-overflow-scrolling: touch;
-        /* Couleur de fond pendant le chargement */
         background: #040806;
       }
-      #root { height: 100%; }
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        min-height: -webkit-fill-available;
+        overscroll-behavior: none;
+        -webkit-overflow-scrolling: touch;
+        background: #040806;
+      }
+      #root {
+        min-height: 100%;
+        min-height: -webkit-fill-available;
+        display: flex;
+        flex-direction: column;
+        background: #040806;
+      }
     </style>
   </head>
   <body>
