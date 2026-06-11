@@ -39,9 +39,11 @@ const bouquetItems = [
   },
 ];
 
-// Arc supérieur symétrique : 7 items de 210° à 330°
-const ANGLES = [210, 232, 254, 270, 286, 308, 330];
-const R = 152;
+// Arc supérieur : 7 items, angles 215°→325°, R=160
+// Extrémité : cos(215°)*160 ≈ -131px + demi-icône 24px = 155px < 207px (demi-écran iPhone XR) ✓
+// Espacement arc : 2*160*sin(9.2°) ≈ 51px > icône 48px ✓
+const ANGLES = [215, 232, 249, 270, 291, 308, 325];
+const R = 160;
 
 export default function BottomNav() {
   const navigate = useNavigate();
@@ -118,7 +120,7 @@ export default function BottomNav() {
           >
             {/* Bulle icône */}
             <div style={{
-              width: 54, height: 54, borderRadius: '50%',
+              width: 48, height: 48, borderRadius: '50%',
               background: isActive
                 ? `radial-gradient(circle at 35% 30%, oklch(0.88 0.14 ${item.hue}), oklch(0.52 0.24 ${item.hue}))`
                 : `linear-gradient(140deg, oklch(0.72 0.18 ${item.hue}), oklch(0.46 0.22 ${item.hue}))`,
