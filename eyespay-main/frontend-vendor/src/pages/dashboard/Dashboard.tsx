@@ -59,26 +59,27 @@ function useDashboardData() {
 }
 
 // ── Sparkline ─────────────────────────────────────────────────────
-function Spark({ data, w, h }: { data: number[]; w: number; h: number }) {
+function Spark({ data }: { data: number[] }) {
+  const W = 400; const H = 52;
   if (data.length < 2) return null;
   const max = Math.max(...data);
   const min = Math.min(...data);
   const range = max - min || 1;
-  const step = w / (data.length - 1);
-  const pts = data.map((v, i) => [i * step, h - ((v - min) / range) * (h * 0.8) - h * 0.1] as [number, number]);
+  const step = W / (data.length - 1);
+  const pts = data.map((v, i) => [i * step, H - ((v - min) / range) * (H * 0.8) - H * 0.1] as [number, number]);
   const d = pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
   return (
-    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{ overflow: 'visible' }}>
+    <svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{ display: 'block' }}>
       <defs>
         <linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={lime} stopOpacity="0.22" />
           <stop offset="100%" stopColor={lime} stopOpacity="0" />
         </linearGradient>
       </defs>
-      <path d={`${d} L${pts[pts.length-1][0]},${h} L0,${h} Z`} fill="url(#sg)" />
-      <path d={d} fill="none" stroke={lime} strokeWidth="1.8" strokeLinecap="round"
+      <path d={`${d} L${pts[pts.length-1][0]},${H} L0,${H} Z`} fill="url(#sg)" />
+      <path d={d} fill="none" stroke={lime} strokeWidth="2.5" strokeLinecap="round"
         style={{ filter: `drop-shadow(0 0 4px ${lime}88)` }} />
-      <circle cx={pts[pts.length-1][0]} cy={pts[pts.length-1][1]} r="3.5" fill={lime}
+      <circle cx={pts[pts.length-1][0]} cy={pts[pts.length-1][1]} r="5" fill={lime}
         style={{ filter: `drop-shadow(0 0 6px ${lime})` }} />
     </svg>
   );
@@ -139,7 +140,7 @@ export default function Dashboard() {
   const [notifCount] = useState(3);
 
   return (
-    <div className="page" style={{ background: '#040806', display: 'block', overflowY: 'auto', height: '100dvh', paddingBottom: 90 }}>
+    <div className="page" style={{ background: '#040806', display: 'block', overflowY: 'auto', height: '100dvh', paddingBottom: 'calc(110px + env(safe-area-inset-bottom))' }}>
       <style>{`
         @keyframes shimmer { 0%,100%{opacity:0.5} 50%{opacity:1} }
         @keyframes fade-in { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
@@ -151,8 +152,8 @@ export default function Dashboard() {
         background: 'linear-gradient(180deg, #0e3a22 0%, #081f14 65%, #040806 100%)',
       }}>
         {/* Topo lines */}
-        <svg width="100%" height="320" viewBox="0 0 402 320"
-          style={{ position: 'absolute', top: 0, left: 0, opacity: 0.18, pointerEvents: 'none' }}>
+        <svg width="100%" height="340" viewBox="0 0 402 340"
+          style={{ position: 'absolute', top: 0, left: 0, opacity: 0.22, pointerEvents: 'none' }}>
           {[...Array(9)].map((_, i) => {
             const y = 40 + i * 36;
             const pts = Array.from({ length: 8 }, (_, j) =>
@@ -169,7 +170,7 @@ export default function Dashboard() {
         }} />
 
         {/* Top bar */}
-        <div style={{ position: 'relative', padding: '10px 22px 0', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ position: 'relative', padding: 'calc(env(safe-area-inset-top) + 10px) 22px 0', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{
               width: 38, height: 38, borderRadius: '50%',
@@ -214,7 +215,7 @@ export default function Dashboard() {
 
         {/* Revenue bloc */}
         <div style={{ position: 'relative', padding: '16px 22px 0', animation: loading ? 'none' : 'fade-in 0.4s ease' }}>
-          <div style={{ fontSize: 11, fontWeight: 700, color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', letterSpacing: 1 }}>
+          <div style={{ fontSize: 12, fontWeight: 700, color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', letterSpacing: 1 }}>
             CA aujourd'hui · {new Date().toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })}
           </div>
 
@@ -236,11 +237,11 @@ export default function Dashboard() {
           ) : (
             <div style={{ marginTop: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
               <span style={{
-                fontSize: 11, fontWeight: 800, color: lime,
+                fontSize: 12, fontWeight: 800, color: lime,
                 background: `${lime}1a`, padding: '3px 10px', borderRadius: 999,
                 display: 'inline-flex', alignItems: 'center', gap: 3,
               }}>↗ +15,2%</span>
-              <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.5)', fontWeight: 600 }}>
+              <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)', fontWeight: 600 }}>
                 vs hier · {salesCount} ventes
               </span>
             </div>
@@ -252,8 +253,8 @@ export default function Dashboard() {
               <Skel w="100%" h={44} radius={6} />
             ) : (
               <>
-                <Spark data={sparkData} w={358} h={44} />
-                <div style={{ marginTop: 4, display: 'flex', justifyContent: 'space-between', fontSize: 9, color: 'rgba(255,255,255,0.35)', fontWeight: 700 }}>
+                <Spark data={sparkData} />
+                <div style={{ marginTop: 4, display: 'flex', justifyContent: 'space-between', fontSize: 10, color: 'rgba(255,255,255,0.35)', fontWeight: 700 }}>
                   {['L','M','M','J','V','S','D'].map((d, i) => <span key={i}>{d}</span>)}
                 </div>
               </>
@@ -272,11 +273,11 @@ export default function Dashboard() {
                 background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.08)',
                 backdropFilter: 'blur(8px)',
               }}>
-                <div style={{ fontSize: 9, fontWeight: 700, color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', letterSpacing: 0.6 }}>{k.l}</div>
+                <div style={{ fontSize: 10, fontWeight: 700, color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', letterSpacing: 0.6 }}>{k.l}</div>
                 {loading ? (
                   <div style={{ marginTop: 4 }}><Skel w="80%" h={16} radius={4} /></div>
                 ) : (
-                  <div style={{ fontSize: 13, fontWeight: 800, color: k.c, marginTop: 3, fontFamily: 'JetBrains Mono, monospace' }}>
+                  <div style={{ fontSize: 14, fontWeight: 800, color: k.c, marginTop: 3, fontFamily: 'JetBrains Mono, monospace' }}>
                     {i === 0 && balanceHidden ? '••••••' : k.fmt ? fmt(k.v!) : k.v}{k.suffix ?? ''}
                   </div>
                 )}
@@ -341,19 +342,19 @@ export default function Dashboard() {
         {/* Actions rapides (5 boutons comme Aurora Pro) */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', gap: 8 }}>
           {[
-            { l: 'Catalogue', c: lime,      path: '/catalogue', icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 11V7a4 4 0 0 0-8 0v4M5 9h14l1 12H4L5 9z"/></svg> },
-            { l: 'Clients',   c: '#60a5fa', path: '/collect',   icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> },
-            { l: 'Retirer',   c: '#f5d04a', path: '/profile',   icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg> },
-            { l: 'Stats',     c: '#fb7185', path: '/stats',     icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> },
-            { l: 'Plus',      c: '#a78bfa', path: '/shop',      icon: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg> },
+            { l: 'Catalogue', c: lime,      path: '/catalogue', icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 11V7a4 4 0 0 0-8 0v4M5 9h14l1 12H4L5 9z"/></svg> },
+            { l: 'Clients',   c: '#60a5fa', path: '/collect',   icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> },
+            { l: 'Retirer',   c: '#f5d04a', path: '/profile',   icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg> },
+            { l: 'Stats',     c: '#fb7185', path: '/stats',     icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg> },
+            { l: 'Plus',      c: '#a78bfa', path: '/shop',      icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg> },
           ].map(({ l, c, path, icon }) => (
             <button key={l} onClick={() => navigate(path)} style={{
-              padding: '11px 4px 8px', borderRadius: 16,
+              padding: '12px 4px 10px', borderRadius: 16,
               background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)',
-              display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, cursor: 'pointer',
+              display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 7, cursor: 'pointer',
             }}>
-              <div style={{ width: 32, height: 32, borderRadius: 10, background: `${c}1f`, color: c, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{icon}</div>
-              <span style={{ fontSize: 9, fontWeight: 700, color: 'rgba(255,255,255,0.7)', letterSpacing: 0.2 }}>{l}</span>
+              <div style={{ width: 36, height: 36, borderRadius: 11, background: `${c}1f`, color: c, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{icon}</div>
+              <span style={{ fontSize: 10, fontWeight: 700, color: 'rgba(255,255,255,0.7)', letterSpacing: 0.2 }}>{l}</span>
             </button>
           ))}
         </div>
@@ -362,10 +363,10 @@ export default function Dashboard() {
         <div style={{ marginTop: 22 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
             <div>
-              <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.45)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.8 }}>Aujourd'hui</div>
-              <div style={{ fontSize: 16, fontWeight: 800, color: '#fff', marginTop: 2 }}>Encaissements en direct</div>
+              <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.45)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.8 }}>Aujourd'hui</div>
+              <div style={{ fontSize: 17, fontWeight: 800, color: '#fff', marginTop: 2 }}>Encaissements en direct</div>
             </div>
-            <button style={{ fontSize: 11, color: lime, fontWeight: 700, background: 'none', border: 'none', cursor: 'pointer' }}>Tout →</button>
+            <button style={{ fontSize: 13, color: lime, fontWeight: 700, background: 'none', border: 'none', cursor: 'pointer' }}>Tout →</button>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>

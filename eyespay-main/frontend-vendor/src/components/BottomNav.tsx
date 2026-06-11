@@ -85,7 +85,7 @@ export default function BottomNav() {
             style={{
               position: 'fixed',
               left: '50%',
-              bottom: 44,
+              bottom: 'calc(env(safe-area-inset-bottom) + 36px)',
               zIndex: 45,
               transform: open
                 ? `translate(calc(-50% + ${x}px), ${-y}px) scale(1)`
@@ -117,7 +117,7 @@ export default function BottomNav() {
       {/* ── Dock pill flottant (03 · Bouquet) ── */}
       <div style={{
         position: 'fixed',
-        left: '50%', bottom: 24,
+        left: '50%', bottom: 'calc(env(safe-area-inset-bottom) + 16px)',
         transform: 'translateX(-50%)',
         display: 'flex', alignItems: 'center', gap: 4, padding: 6,
         background: glassFill,
