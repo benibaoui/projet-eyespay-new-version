@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Eyespay — Profil utilisateur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; font-family: 'Inter', system-ui, sans-serif; color: #f0f4ef; overflow: hidden; }
+  body {
+    background:
+      radial-gradient(50% 50% at 30% 10%, rgba(74,222,128,0.10) 0%, transparent 70%),
+      radial-gradient(50% 50% at 80% 90%, rgba(163,230,53,0.06) 0%, transparent 70%),
+      #050a08;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .stage { position: relative; width: 402px; height: 874px; }
+  .device-scroll, .h-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+  .device-scroll::-webkit-scrollbar,
+  .h-scroll::-webkit-scrollbar { display: none; width: 0; height: 0; }
+</style>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" src="shared.jsx"></script>
+  <script type="text/babel" src="ios-frame.jsx"></script>
+  <script type="text/babel" src="tweaks-panel.jsx"></script>
+  <script type="text/babel" src="home-v3-plus.jsx"></script>
+  <script type="text/babel" src="conv-profile.jsx"></script>
+
+  <script type="text/babel">
+    const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+      "accent": "#a3e635"
+    }/*EDITMODE-END*/;
+
+    const CONTACT = { n: 'Adjoua Kouamé', phone: '+225 07 12 34 56 78' };
+
+    function App() {
+      const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+      const scrollRef = React.useRef(null);
+      const [scrolled, setScrolled] = React.useState(false);
+      React.useEffect(() => {
+        const el = scrollRef.current;
+        if (!el) return;
+        const h = () => setScrolled(el.scrollTop > 8);
+        el.addEventListener('scroll', h, { passive: true });
+        return () => el.removeEventListener('scroll', h);
+      }, []);
+      return (
+        <>
+          <div className="stage">
+            <IOSDevice width={402} height={874} dark={true}>
+              <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+                <div ref={scrollRef} className="device-scroll" style={{
+                  position: 'absolute', inset: 0, overflow: 'auto', overflowX: 'hidden',
+                }}>
+                  <ActionProfile accent={t.accent} contact={CONTACT} onBack={() => {}} />
+                </div>
+                <div style={{
+                  position: 'absolute', top: 0, left: 0, right: 0, height: 54, zIndex: 5,
+                  background: 'linear-gradient(180deg, rgba(5,10,8,0.78) 55%, rgba(5,10,8,0) 100%)',
+                  backdropFilter: 'blur(20px) saturate(150%)',
+                  pointerEvents: 'none',
+                  opacity: scrolled ? 1 : 0, transition: 'opacity 0.18s ease-out',
+                }} />
+              </div>
+            </IOSDevice>
+          </div>
+          <TweaksPanel title="Tweaks · Profil">
+            <TweakSection label="Apparence">
+              <TweakColor
+                label="Couleur d'accent"
+                value={t.accent}
+                options={['#4ade80', '#a3e635', '#facc15', '#60a5fa']}
+                onChange={v => setTweak('accent', v)}
+              />
+            </TweakSection>
+          </TweaksPanel>
+        </>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

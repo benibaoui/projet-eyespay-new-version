@@ -1,0 +1,464 @@
+{
+  "info": {
+    "_postman_id": "8b7f4b06-0cc0-4d05-9c88-9e4c0b4e8842",
+    "name": "EyesPay Backend",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Collection Postman pour l'API EyesPay Backend"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register Client",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Client Test\",\n  \"email\": \"{{clientEmail}}\",\n  \"telephone\": \"770000000\",\n  \"motDePasse\": \"{{clientPassword}}\",\n  \"typeCompte\": \"CLIENT\"\n}"
+            },
+            "url": {
+              "raw": "{{baseURL}}/auth/register"
+            }
+          }
+        },
+        {
+          "name": "Register Vendeur",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Vendeur Test\",\n  \"email\": \"{{vendeurEmail}}\",\n  \"telephone\": \"770000001\",\n  \"motDePasse\": \"{{vendeurPassword}}\",\n  \"typeCompte\": \"VENDEUR\",\n  \"nomBoutique\": \"Boutique Test\",\n  \"adresse\": \"Dakar, Sénégal\",\n  \"categorie\": \"Alimentation\",\n  \"description\": \"Boutique test pour vendeur\"\n}"
+            },
+            "url": {
+              "raw": "{{baseURL}}/auth/register"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{loginEmail}}\",\n  \"motDePasse\": \"{{loginPassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseURL}}/auth/login"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Portefeuilles",
+      "item": [
+        {
+          "name": "Create Portefeuille",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"utilisateurId\": \"{{userId}}\",\n  \"devise\": \"XOF\"\n}"
+            },
+            "url": {
+              "raw": "{{baseURL}}/portefeuilles"
+            }
+          }
+        },
+        {
+          "name": "List Portefeuilles",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseURL}}/portefeuilles"
+            }
+          }
+        },
+        {
+          "name": "Get Portefeuille by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseURL}}/portefeuilles/{{portefeuilleId}}"
+            }
+          }
+        },
+        {
+          "name": "Get Wallet Summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseURL}}/portefeuilles/{{portefeuilleId}}/summary"
+            }
+          }
+        },
+        {
+          "name": "Deposit to Wallet",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"montant\": 50000\n}"
+            },
+            "url": {
+              "raw": "{{baseURL}}/portefeuilles/{{portefeuilleId}}/deposer"
+            }
+          }
+        },
+        {
+          "name": "Withdraw from Wallet",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"montant\": 25000\n}"
+            },
+            "url": {
+              "raw": "{{baseURL}}/portefeuilles/{{portefeuilleId}}/retirer"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transactions",
+      "item": [
+        {
+          "name": "Initier Transaction",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"portefeuilleSourceId\": \"{{portefeuilleId}}\",\n  \"portefeuilleCibleId\": \"{{targetPortefeuilleId}}\",\n  \"montant\": 12000\n}"
+            },
+            "url": {
+              "raw": "{{baseURL}}/portefeuilles/transactions"
+            }
+          }
+        },
+        {
+          "name": "Confirmer Transaction",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseURL}}/portefeuilles/transactions/{{transactionId}}/confirmer"
+            }
+          }
+        },
+        {
+          "name": "Annuler Transaction",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseURL}}/portefeuilles/transactions/{{transactionId}}/annuler"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Boutiques",
+      "item": [
+        {
+          "name": "Create Boutique (VENDEUR)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"proprietaireId\": \"{{userId}}\",\n  \"nomBoutique\": \"Ma Boutique 2\",\n  \"adresse\": \"Dakar, Sénégal\",\n  \"categorie\": \"Alimentation\",\n  \"photoProfil\": \"https://example.com/profil.jpg\",\n  \"photoCouverture\": \"https://example.com/couverture.jpg\",\n  \"badges\": [\"nouveau\", \"populaire\"],\n  \"noteGlobale\": 4.5,\n  \"statut\": \"ACTIF\"\n}"
+            },
+            "url": {
+              "raw": "{{baseURL}}/portefeuilles/boutiques"
+            }
+          }
+        },
+        {
+          "name": "List Boutiques",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categorie\": \"Alimentation\"\n}"
+            },
+            "url": {
+              "raw": "{{baseURL}}/portefeuilles/boutiques"
+            }
+          }
+        },
+        {
+          "name": "View Boutique",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseURL}}/portefeuilles/boutiques/{{boutiqueId}}"
+            }
+          }
+        },
+        {
+          "name": "Generate Boutique QR Code",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseURL}}/portefeuilles/boutiques/{{boutiqueId}}/qrcode"
+            }
+          }
+        },
+        {
+          "name": "Update Boutique",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"badges\": [\"meilleur\"],\n  \"noteGlobale\": 4.8,\n  \"statut\": \"ACTIF\"\n}"
+            },
+            "url": {
+              "raw": "{{baseURL}}/portefeuilles/boutiques/{{boutiqueId}}"
+            }
+          }
+        },
+        {
+          "name": "Add Product to Boutique",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Produit Test\",\n  \"description\": \"Description du produit\",\n  \"prix\": 1500,\n  \"stock\": 10,\n  \"categorie\": \"Boissons\"\n}"
+            },
+            "url": {
+              "raw": "{{baseURL}}/portefeuilles/boutiques/{{boutiqueId}}/produits"
+            }
+          }
+        },
+        {
+          "name": "List Boutique Products",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseURL}}/portefeuilles/boutiques/{{boutiqueId}}/produits"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "KYC",
+      "item": [
+        {
+          "name": "Create KYC",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"utilisateurId\": \"{{userId}}\",\n  \"typeDocument\": \"CNI\",\n  \"photoDocument\": \"https://example.com/document.jpg\",\n  \"selfieVideo\": \"https://example.com/selfie.mp4\"\n}"
+            },
+            "url": {
+              "raw": "{{baseURL}}/portefeuilles/kyc"
+            }
+          }
+        },
+        {
+          "name": "Validate KYC",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseURL}}/portefeuilles/kyc/{{kycId}}/valider"
+            }
+          }
+        },
+        {
+          "name": "Reject KYC",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseURL}}/portefeuilles/kyc/{{kycId}}/rejeter"
+            }
+          }
+        },
+        {
+          "name": "Get KYC for User",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseURL}}/portefeuilles/utilisateurs/{{userId}}/kyc"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

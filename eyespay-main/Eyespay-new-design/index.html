@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Eyespay — Redesign exploration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #0a0e0c; font-family: 'Inter', system-ui, sans-serif; color: #f0f4ef; overflow: hidden; height: 100%; }
+  /* nicer canvas bg */
+  body { background:
+    radial-gradient(60% 50% at 20% 0%, rgba(74,222,128,0.12) 0%, transparent 70%),
+    radial-gradient(60% 50% at 80% 100%, rgba(163,230,53,0.08) 0%, transparent 70%),
+    #050a08;
+  }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+</style>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- Shared first -->
+  <script type="text/babel" src="shared.jsx"></script>
+  <!-- Frame + canvas -->
+  <script type="text/babel" src="ios-frame.jsx"></script>
+  <script type="text/babel" src="design-canvas.jsx"></script>
+  <!-- Variations -->
+  <script type="text/babel" src="home-variations.jsx"></script>
+  <script type="text/babel" src="tx-variations.jsx"></script>
+
+  <script type="text/babel">
+    // The iOS frame's internal screen area is ~390×844 for the default 402×874 device.
+    // We pass dark={true} so the bezel is dark, matching our greens/black designs.
+    function Frame({ children }) {
+      return (
+        <IOSDevice width={402} height={874} dark={true}>
+          <div style={{
+            position: 'absolute', inset: 0, overflow: 'hidden',
+            display: 'flex', justifyContent: 'center', alignItems: 'flex-start',
+          }}>
+            {children}
+          </div>
+        </IOSDevice>
+      );
+    }
+
+    function App() {
+      return (
+        <DesignCanvas initialZoom={0.7}>
+          <DCSection id="home" title="Home — Wallet"
+            subtitle="Hi-fi explorations on the main wallet screen, with the green-aurora direction.">
+            <DCArtboard id="home-aurora" label="V1 · Aurora Forest" width={402} height={874}>
+              <Frame><HomeAurora /></Frame>
+            </DCArtboard>
+            <DCArtboard id="home-pulse" label="V2 · Pulse Widget" width={402} height={874}>
+              <Frame><HomePulse /></Frame>
+            </DCArtboard>
+            <DCArtboard id="home-cinematic" label="V3 · Cinematic Hero" width={402} height={874}>
+              <Frame><HomeCinematic /></Frame>
+            </DCArtboard>
+          </DCSection>
+
+          <DCSection id="tx" title="Transactions — Historique"
+            subtitle="Three different data-viz takes on the transactions screen.">
+            <DCArtboard id="tx-chart" label="V1 · Chart-first" width={402} height={874}>
+              <Frame><TxChart /></Frame>
+            </DCArtboard>
+            <DCArtboard id="tx-donut" label="V2 · Category Donut" width={402} height={874}>
+              <Frame><TxDonut /></Frame>
+            </DCArtboard>
+            <DCArtboard id="tx-calendar" label="V3 · Calendar Heatmap (light)" width={402} height={874}>
+              <Frame><TxCalendar /></Frame>
+            </DCArtboard>
+          </DCSection>
+        </DesignCanvas>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

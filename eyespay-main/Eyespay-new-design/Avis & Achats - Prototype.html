@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Eyespay — Avis & Achats · Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; font-family: 'Inter', system-ui, sans-serif; color: #f0f4ef; overflow: hidden; }
+  body {
+    background:
+      radial-gradient(50% 50% at 28% 8%, rgba(74,222,128,0.10) 0%, transparent 70%),
+      radial-gradient(50% 50% at 82% 92%, rgba(163,230,53,0.06) 0%, transparent 70%),
+      #050a08;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .stage { position: relative; width: 402px; height: 874px; }
+  .scr, .hs { scrollbar-width: none; -ms-overflow-style: none; }
+  .scr::-webkit-scrollbar, .hs::-webkit-scrollbar { display: none; width: 0; height: 0; }
+  input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.34); }
+
+  @keyframes avFade { from { opacity: 0 } to { opacity: 1 } }
+  @keyframes avSlideUp { from { transform: translateY(100%) } to { transform: translateY(0) } }
+  @keyframes avPop { 0% { transform: scale(0.3); opacity: 0 } 100% { transform: scale(1); opacity: 1 } }
+  @keyframes avInFwd { from { transform: translateX(28px); opacity: 0 } to { transform: none; opacity: 1 } }
+  @keyframes avInBack { from { transform: translateX(-28px); opacity: 0 } to { transform: none; opacity: 1 } }
+  .scr-in-fwd { animation: avInFwd .26s cubic-bezier(.2,.8,.2,1); }
+  .scr-in-back { animation: avInBack .26s cubic-bezier(.2,.8,.2,1); }
+</style>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" src="shared.jsx"></script>
+  <script type="text/babel" src="ios-frame.jsx"></script>
+  <script type="text/babel" src="avis-core.jsx"></script>
+  <script type="text/babel" src="avis-screens-feed.jsx"></script>
+  <script type="text/babel" src="avis-screens-detail.jsx"></script>
+  <script type="text/babel" src="avis-profile.jsx"></script>
+  <script type="text/babel" src="avis-screens-shop.jsx"></script>
+  <script type="text/babel" src="avis-flows.jsx"></script>
+
+  <script type="text/babel">
+    const SCREENS = {
+      discover: DiscoverScreen,
+      foryou: ForYouScreen,
+      achats: AchatsScreen,
+      purchase: PurchaseScreen,
+      boutique: BoutiqueScreen,
+      product: ProductScreen,
+      profile: ProfileScreen,
+      search: SearchScreen,
+      compose: ComposeScreen,
+    };
+
+    function Toast({ msg }) {
+      return (
+        <div style={{
+          position: 'absolute', left: '50%', bottom: 96, transform: 'translateX(-50%)', zIndex: 95,
+          padding: '11px 20px', borderRadius: 999, fontSize: 13.5, fontWeight: 700, color: '#06231a',
+          background: EYESPAY.greenBright, boxShadow: '0 12px 30px rgba(0,0,0,0.5)', animation: 'avPop .25s ease',
+          whiteSpace: 'nowrap',
+        }}>{msg}</div>
+      );
+    }
+
+    function Router() {
+      const nav = useNav();
+      const Comp = SCREENS[nav.top.screen] || DiscoverScreen;
+      return (
+        <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: EYESPAY.bgDeep }}>
+          <div key={nav.depth + ':' + nav.top.screen} style={{ position: 'absolute', inset: 0 }}>
+            <Comp params={nav.top.params} />
+          </div>
+          <NavDrawer />
+          {nav.sheet && (nav.sheet.type === 'comments'
+            ? <CommentsSheet params={nav.sheet.params} />
+            : nav.sheet.type === 'media'
+            ? <MediaViewer params={nav.sheet.params} />
+            : <PaySheet params={nav.sheet.params} />)}
+          {nav.toast && <Toast msg={nav.toast} />}
+        </div>
+      );
+    }
+
+    function App() {
+      return (
+        <div className="stage">
+          <IOSDevice width={402} height={874} dark={true}>
+            <NavProvider initial="discover">
+              <Router />
+            </NavProvider>
+          </IOSDevice>
+        </div>
+      );
+    }
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

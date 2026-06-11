@@ -1,0 +1,466 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TypeCompte {
+  CLIENT
+  VENDEUR
+  ADMIN
+}
+
+enum StatutCompte {
+  ACTIF
+  SUSPENDU
+}
+
+enum StatutBoutique {
+  ACTIF
+  INACTIF
+}
+
+enum TypeDocument {
+  CNI
+  PASSEPORT
+  PERMIS
+}
+
+enum StatutKyc {
+  EN_ATTENTE
+  VALIDE
+  REJETE
+}
+
+model Utilisateur {
+  id          String       @id @default(uuid())
+  nom         String
+  email       String       @unique
+  telephone   String       @unique
+  identifiantEyespay String? @unique  // "EYP" + 9 chiffres, identifiant public unique
+  derniereConnexion  DateTime?         // dernière activité (présence) — pour "Vu à HH:MM"
+  motDePasse  String
+  photoProfil String?
+  provider    String?      // 'google' | 'apple' | null (connexion email classique)
+  pin         String?      // hash bcrypt du code PIN
+  typeCompte  TypeCompte   @default(CLIENT)
+  statut      StatutCompte @default(ACTIF)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  portefeuille    Portefeuille?
+  boutique        Boutique?       @relation("UtilisateurBoutique")
+  boutiques       Boutique[]      @relation("ProprietaireBoutiques")
+  kyc             KYC?
+
+  // ✅ Relations inverses ajoutées
+  reunionsAdmin       Reunion[]         @relation("AdminReunion")
+  messagesEnvoyes     Message[]         @relation("ExpediteurMessages")
+  messagesRecus       Message[]         @relation("DestinataireMessages")
+  publications        Publication[]     @relation("PublicationsAuteur")
+  notifications       Notification[]    @relation("NotificationsUtilisateur")
+  participations      Participation[]   @relation("ParticipationsMembre")
+  avisClients         AvisClient[]      @relation("AvisClientsUtilisateur")
+  likesAvis           LikeAvis[]        @relation("LikesAvisUtilisateur")
+  commentairesAvis    CommentaireAvis[] @relation("CommentairesAvisUtilisateur")
+}
+
+model KYC {
+  id            String       @id @default(uuid())
+  utilisateurId String       @unique
+  typeDocument  TypeDocument
+  photoDocument String
+  selfieVideo   String
+  statut        StatutKyc    @default(EN_ATTENTE)
+  dateVerif     DateTime     @default(now())
+
+  utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+}
+
+model Boutique {
+  id              String         @id @default(uuid())
+  utilisateurId   String?        @unique
+  proprietaireId  String
+  nomBoutique     String
+  adresse         String
+  categorie       String
+  photoProfil     String
+  photoCouverture String
+  badges          String[]
+  noteGlobale     Float
+  statut          StatutBoutique
+  qrCode          String?
+  description     String?        // accroche affichée sur la page boutique
+  hue             Int?           // teinte du placeholder dégradé quand pas de photo
+  verifie         Boolean        @default(false)  // badge "vérifié par Eyespay"
+
+  utilisateur  Utilisateur?  @relation("UtilisateurBoutique", fields: [utilisateurId], references: [id], onDelete: Cascade)
+  proprietaire Utilisateur   @relation("ProprietaireBoutiques", fields: [proprietaireId], references: [id], onDelete: Cascade)
+  produits     Produit[]
+
+  // ✅ Relation inverse ajoutée
+  avisClients  AvisClient[] @relation("AvisClientsBoutique")
+}
+
+model Produit {
+  id          String   @id @default(uuid())
+  boutiqueId  String
+  nom         String
+  description String
+  prix        Decimal  @db.Decimal(15, 2)
+  stock       Int      @default(0)
+  categorie   String
+  photo       String?  // URL/chemin de la photo produit (ou null → placeholder)
+  hue         Int?     // teinte du placeholder dégradé quand pas de photo
+
+  boutique Boutique @relation(fields: [boutiqueId], references: [id], onDelete: Cascade)
+}
+
+enum TypeTransaction {
+  ENVOI
+  PAIEMENT
+}
+
+enum StatutTransaction {
+  INITIE
+  CONFIRME
+  ANNULE
+}
+
+enum TypeOperation {
+  DEPOT
+  RETRAIT
+  ENVOI
+  RECEPTION
+}
+
+enum StatutEscrow {
+  INITIE
+  CONFIRME
+  REMBOURSE
+}
+
+enum StatutLitige {
+  OUVERT
+  EN_INSTRUCTION
+  EN_ATTENTE
+  RESOLU_ACHETEUR
+  RESOLU_VENDEUR
+  FERME
+}
+
+enum TypeDecision {
+  REMBOURSER_ACHETEUR
+  LIBERER_VENDEUR
+  PARTAGE
+}
+
+model Litige {
+  id             String       @id @default(uuid())
+  commandeId     String       @unique
+  acheteurId     String
+  vendeurId      String
+  montant        Decimal      @db.Decimal(15, 2)
+  motif          String
+  description    String
+  preuves        String[]
+  statut         StatutLitige @default(OUVERT)
+  decision       TypeDecision?
+  noteAdmin      String?
+  adminId        String?
+  dateOuverture  DateTime     @default(now())
+  dateResolution DateTime?
+  updatedAt      DateTime     @updatedAt
+
+  commande Commande @relation(fields: [commandeId], references: [id], onDelete: Cascade)
+  messages MessageLitige[]
+}
+
+model MessageLitige {
+  id        String   @id @default(uuid())
+  litigeId  String
+  auteurId  String
+  message   String
+  isAdmin   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  litige Litige @relation(fields: [litigeId], references: [id], onDelete: Cascade)
+}
+
+model Commande {
+  id               String       @id @default(uuid())
+  acheteurId       String
+  vendeurId        String
+  montantTotal     Decimal      @db.Decimal(15, 2)
+  statutEscrow     StatutEscrow @default(INITIE)
+  dateCommande     DateTime     @default(now())
+  dateLivraison    DateTime?
+  adresseLivraison String
+
+  litige Litige?
+}
+
+model Portefeuille {
+  id             String    @id @default(uuid())
+  utilisateurId  String    @unique
+  solde          Decimal   @default(0) @db.Decimal(15, 2)
+  devise         String    @default("XOF")
+  plafondEnvoi   Decimal   @default(200000) @db.Decimal(15, 2)
+  totalEnvoiMois Decimal   @default(0) @db.Decimal(15, 2)
+  resetMoisDate  DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  utilisateur           Utilisateur        @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+  envoyeurTransactions  Transaction[]      @relation("EnvoyeurTransactions")
+  recepteurTransactions Transaction[]      @relation("RecepteurTransactions")
+  historique            HistoriqueWallet[]
+  depots                DepotNaboo[]
+}
+
+model HistoriqueWallet {
+  id            String        @id @default(uuid())
+  walletId      String
+  typeOperation TypeOperation
+  montant       Decimal       @db.Decimal(15, 2)
+  soldeApres    Decimal       @db.Decimal(15, 2)
+  date          DateTime      @default(now())
+
+  portefeuille Portefeuille @relation(fields: [walletId], references: [id], onDelete: Cascade)
+}
+
+model Transaction {
+  id           String            @id @default(uuid())
+  envoyeurId   String
+  recepteurId  String
+  montant      Decimal           @db.Decimal(15, 2)
+  frais        Decimal           @default(0) @db.Decimal(15, 2)
+  statut       StatutTransaction @default(INITIE)
+  type         TypeTransaction
+  date         DateTime          @default(now())
+  nouveauSolde Decimal           @db.Decimal(15, 2)
+
+  envoyeur  Portefeuille       @relation("EnvoyeurTransactions", fields: [envoyeurId], references: [id], onDelete: Cascade)
+  recepteur Portefeuille       @relation("RecepteurTransactions", fields: [recepteurId], references: [id], onDelete: Cascade)
+  lignes    LigneTransaction[]
+
+  // ✅ Relation inverse ajoutée
+  avisClients AvisClient[] @relation("AvisClientsTransaction")
+}
+
+model LigneTransaction {
+  id            String  @id @default(uuid())
+  transactionId String
+  produitId     String
+  quantite      Int
+  prixUnitaire  Decimal @db.Decimal(15, 2)
+  sousTotal     Decimal @db.Decimal(15, 2)
+
+  transaction Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+}
+
+enum StatutReunion {
+  INITIE
+  EN_COURS
+  CLOTURE
+}
+
+model Reunion {
+  id              String        @id @default(uuid())
+  adminId         String
+  nom             String
+  montantCible    Decimal       @db.Decimal(15, 2)
+  montantCollecte Decimal       @default(0) @db.Decimal(15, 2)
+  dateEcheance    DateTime
+  statut          StatutReunion @default(INITIE)
+  membres         String[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  // ✅ Nom de relation explicite
+  admin          Utilisateur     @relation("AdminReunion", fields: [adminId], references: [id], onDelete: Cascade)
+
+  // ✅ Relation inverse ajoutée
+  participations Participation[] @relation("ParticipationsReunion")
+}
+
+enum TypeMessage {
+  TEXTE
+  PAIEMENT_ENVOYE
+  DEMANDE_ARGENT
+  QR_CODE
+  IMAGE
+  VIDEO
+  VOCAL
+  LOCALISATION
+  SYSTEME
+}
+
+model Message {
+  id             String      @id @default(uuid())
+  expediteurId   String
+  destinataireId String
+  type           TypeMessage @default(TEXTE)
+  contenu        String?
+  mediaUrl       String?
+  montant        Decimal?    @db.Decimal(15, 2)
+  transactionRef String?
+  lu             Boolean     @default(false)
+  dateEnvoi      DateTime    @default(now())
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  expediteur   Utilisateur @relation("ExpediteurMessages", fields: [expediteurId], references: [id], onDelete: Cascade)
+  destinataire Utilisateur @relation("DestinataireMessages", fields: [destinataireId], references: [id], onDelete: Cascade)
+}
+
+enum PublicationType {
+  TEXTE
+  IMAGE
+  VIDEO
+  AUTRE
+}
+
+model Publication {
+  id              String          @id @default(uuid())
+  auteurId        String
+  avisClientId    String
+  type            PublicationType
+  contenu         String
+  mediaUrl        String
+  liensPreuve     Boolean         @default(false)
+  nbJaimes        Int             @default(0)
+  nbCommentaires  Int             @default(0)
+  nbPartages      Int             @default(0)
+  datePublication DateTime
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  auteur     Utilisateur @relation("PublicationsAuteur", fields: [auteurId], references: [id], onDelete: Cascade)
+  avisClient AvisClient  @relation("PublicationsAvisClient", fields: [avisClientId], references: [id], onDelete: Cascade)
+}
+
+enum NotificationType {
+  INFO
+  ALERT
+  TRANSACTION
+  SYSTEM
+}
+
+model Notification {
+  id            String           @id @default(uuid())
+  utilisateurId String
+  type          NotificationType
+  message       String
+  lue           Boolean          @default(false)
+  entiteId      String
+  dateEnvoi     DateTime
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  utilisateur Utilisateur @relation("NotificationsUtilisateur", fields: [utilisateurId], references: [id], onDelete: Cascade)
+}
+
+enum StatutParticipation {
+  EN_ATTENTE
+  PAYE
+  ANNULE
+}
+
+model Participation {
+  id          String              @id @default(uuid())
+  reunionId   String
+  membreId    String
+  montantPaye Decimal             @db.Decimal(15, 2)
+  statut      StatutParticipation @default(EN_ATTENTE)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  reunion Reunion     @relation("ParticipationsReunion", fields: [reunionId], references: [id], onDelete: Cascade)
+  membre  Utilisateur @relation("ParticipationsMembre", fields: [membreId], references: [id], onDelete: Cascade)
+}
+
+model PasswordResetToken {
+  id        String   @id @default(uuid())
+  email     String
+  code      String
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([email])
+}
+
+enum StatutDepotNaboo {
+  EN_ATTENTE
+  CONFIRME
+  ECHOUE
+}
+
+model DepotNaboo {
+  id        String           @id @default(uuid())
+  walletId  String
+  orderId   String           @unique
+  montant   Decimal          @db.Decimal(15, 2)
+  methode   String
+  statut    StatutDepotNaboo @default(EN_ATTENTE)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  portefeuille Portefeuille @relation(fields: [walletId], references: [id], onDelete: Cascade)
+}
+
+model AvisClient {
+  id            String   @id @default(uuid())
+  utilisateurId String
+  boutiqueId    String
+  transactionId String
+  note          Int
+  commentaire   String
+  tags          String[]
+  photo         String?
+  video         String?
+  verifie       Boolean  @default(false)
+  dateAvis      DateTime
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  utilisateur  Utilisateur   @relation("AvisClientsUtilisateur", fields: [utilisateurId], references: [id], onDelete: Cascade)
+  boutique     Boutique      @relation("AvisClientsBoutique", fields: [boutiqueId], references: [id], onDelete: Cascade)
+  transaction  Transaction   @relation("AvisClientsTransaction", fields: [transactionId], references: [id], onDelete: Cascade)
+
+  // ✅ Relation inverse ajoutée
+  publications Publication[] @relation("PublicationsAvisClient")
+
+  // Social : j'aimes & commentaires sur l'avis (= post du fil communautaire)
+  likes        LikeAvis[]         @relation("LikesAvis")
+  commentaires CommentaireAvis[]  @relation("CommentairesAvis")
+}
+
+// Un "j'aime" d'un utilisateur sur un avis (unique par couple).
+model LikeAvis {
+  id            String   @id @default(uuid())
+  avisId        String
+  utilisateurId String
+  createdAt     DateTime @default(now())
+
+  avis        AvisClient  @relation("LikesAvis", fields: [avisId], references: [id], onDelete: Cascade)
+  utilisateur Utilisateur @relation("LikesAvisUtilisateur", fields: [utilisateurId], references: [id], onDelete: Cascade)
+
+  @@unique([avisId, utilisateurId])
+}
+
+// Un commentaire d'un utilisateur sous un avis.
+model CommentaireAvis {
+  id            String   @id @default(uuid())
+  avisId        String
+  utilisateurId String
+  contenu       String
+  createdAt     DateTime @default(now())
+
+  avis        AvisClient  @relation("CommentairesAvis", fields: [avisId], references: [id], onDelete: Cascade)
+  utilisateur Utilisateur @relation("CommentairesAvisUtilisateur", fields: [utilisateurId], references: [id], onDelete: Cascade)
+}

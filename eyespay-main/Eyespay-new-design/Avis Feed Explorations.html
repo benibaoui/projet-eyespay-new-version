@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Eyespay — Avis & Achats · Explorations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #0a0e0c; font-family: 'Inter', system-ui, sans-serif; color: #f0f4ef; overflow: hidden; height: 100%; }
+  body { background:
+    radial-gradient(60% 50% at 20% 0%, rgba(74,222,128,0.12) 0%, transparent 70%),
+    radial-gradient(60% 50% at 80% 100%, rgba(163,230,53,0.08) 0%, transparent 70%),
+    #050a08;
+  }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+</style>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" src="shared.jsx"></script>
+  <script type="text/babel" src="ios-frame.jsx"></script>
+  <script type="text/babel" src="design-canvas.jsx"></script>
+  <script type="text/babel" src="avis-feed.jsx"></script>
+
+  <script type="text/babel">
+    function Frame({ children }) {
+      return (
+        <IOSDevice width={402} height={874} dark={true}>
+          <div style={{
+            position: 'absolute', inset: 0, overflow: 'hidden',
+            display: 'flex', justifyContent: 'center', alignItems: 'flex-start',
+          }}>
+            {children}
+          </div>
+        </IOSDevice>
+      );
+    }
+
+    function App() {
+      return (
+        <DesignCanvas initialZoom={0.72}>
+          <DCSection id="avis" title="Avis & Achats — Page principale"
+            subtitle="Un fil communautaire où chaque post est un achat réel : on voit la personne, la boutique, l'article et le prix — vérifié par Eyespay. 4 directions pour la page d'accueil de cette partie.">
+            <DCArtboard id="v1" label="V1 · Reels social" width={402} height={874}>
+              <Frame><AvisV1 /></Frame>
+            </DCArtboard>
+            <DCArtboard id="v2" label="V2 · Reçu social (carte-héros)" width={402} height={874}>
+              <Frame><AvisV2 /></Frame>
+            </DCArtboard>
+            <DCArtboard id="v3" label="V3 · Mosaïque découverte" width={402} height={874}>
+              <Frame><AvisV3 /></Frame>
+            </DCArtboard>
+            <DCArtboard id="v4" label="V4 · Card stack premium" width={402} height={874}>
+              <Frame><AvisV4 /></Frame>
+            </DCArtboard>
+          </DCSection>
+        </DesignCanvas>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

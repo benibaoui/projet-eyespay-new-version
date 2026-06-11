@@ -1,0 +1,41 @@
+redirectsOrigin = "config"
+plugins = []
+headers = []
+
+[functions]
+
+[functions."*"]
+
+[build]
+publish = "C:\\Users\\Baoui\\Documents\\projet-eyespay-new-version\\projet-eyespay-new-version\\eyespay-main\\frontend-vendor\\dist"
+publishOrigin = "config"
+commandOrigin = "config"
+base = "C:\\Users\\Baoui\\Documents\\projet-eyespay-new-version\\projet-eyespay-new-version\\eyespay-main\\frontend-vendor"
+command = "npm run build"
+
+[build.environment]
+NODE_VERSION = "22"
+
+[build.processing]
+
+[build.processing.css]
+
+[build.processing.html]
+
+[build.processing.images]
+
+[build.processing.js]
+
+[build.services]
+
+[[redirects]]
+from = "/*"
+to = "/index.html"
+status = 200.0
+force = false
+
+[redirects.query]
+
+[redirects.conditions]
+
+[redirects.headers]

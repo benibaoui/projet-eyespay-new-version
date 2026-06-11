@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Eyespay — Dock flottant · 6 explorations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  html, body { margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+
+  @keyframes hintBob {
+    0%, 100% { transform: translate(-50%, 0); }
+    50% { transform: translate(-50%, -4px); }
+  }
+  .live-hint { animation: hintBob 1.6s ease-in-out infinite; }
+</style>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" src="shared.jsx"></script>
+  <script type="text/babel" src="design-canvas.jsx"></script>
+  <script type="text/babel" src="docks.jsx"></script>
+
+  <script type="text/babel">
+    // ── Section header note (used inside each artboard, top-left) ──
+    function DockBadge({ n, label, accent = EYESPAY.greenBright, tag }) {
+      return (
+        <div style={{
+          position: 'absolute', top: 18, left: 18, zIndex: 50,
+          display: 'flex', alignItems: 'center', gap: 8,
+          background: 'rgba(255,255,255,0.92)', color: '#0a1410',
+          padding: '6px 12px 6px 6px', borderRadius: 999,
+          boxShadow: '0 8px 20px rgba(0,0,0,0.25)',
+          fontFamily: 'Inter, sans-serif',
+        }}>
+          <span style={{
+            width: 24, height: 24, borderRadius: '50%',
+            background: accent, color: '#06231a',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            fontWeight: 900, fontSize: 11, fontFamily: 'JetBrains Mono, monospace',
+          }}>{n}</span>
+          <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: -0.2 }}>{label}</span>
+          {tag && (
+            <span style={{
+              fontSize: 9, fontWeight: 700, letterSpacing: 0.8,
+              padding: '2px 6px', borderRadius: 5,
+              background: 'rgba(10,20,16,0.08)', color: '#0a1410',
+              textTransform: 'uppercase',
+            }}>{tag}</span>
+          )}
+        </div>
+      );
+    }
+
+    // ── Concept card: pad + caption underneath each phone ──
+    function ConceptFrame({ n, label, tag, caption, children, w = 380 }) {
+      return (
+        <div style={{ position: 'relative', width: w, display: 'flex', flexDirection: 'column' }}>
+          <div style={{ position: 'relative' }}>
+            <DockBadge n={n} label={label} tag={tag} />
+            {children}
+          </div>
+          {caption && (
+            <div style={{ marginTop: 14, padding: '0 4px' }}>
+              <p style={{
+                margin: 0, fontSize: 13, lineHeight: 1.5, color: '#3b4a44',
+                fontFamily: 'Inter, sans-serif', textWrap: 'pretty',
+              }}>{caption}</p>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function ConceptRow({ children }) {
+      return (
+        <div style={{ display: 'flex', gap: 18, alignItems: 'flex-start' }}>{children}</div>
+      );
+    }
+
+    // ─── State label between two phones (resting → expanded) ───
+    function StateLabel({ left, right }) {
+      return (
+        <div style={{
+          position: 'absolute', top: 18, right: 18, zIndex: 50,
+          padding: '4px 9px', borderRadius: 6,
+          background: 'rgba(10,20,16,0.85)', color: '#fff',
+          fontFamily: 'JetBrains Mono, monospace', fontSize: 9.5,
+          fontWeight: 600, letterSpacing: 1, textTransform: 'uppercase',
+        }}>{left}{right && <span style={{ opacity: 0.5 }}> · {right}</span>}</div>
+      );
+    }
+
+    // ════════════════════════════════════════════════════════
+    // ARTBOARDS
+    // ════════════════════════════════════════════════════════
+
+    // 01 · LIQUID PILL ─────────────────────────────────────
+    function Art01() {
+      return (
+        <ConceptFrame n="01" label="Liquid Pill" tag="Refined classic"
+          caption="L’item actif déploie son label inline (iOS 26 / Liquid Glass). 5 ancres principales · le 5e slot « Plus » ouvre une feuille avec le reste. Lecture immédiate de la page en cours, sans surcharge.">
+          <PhoneStage screen="home">
+            <DockLiquidPill activeIdx={0} />
+          </PhoneStage>
+        </ConceptFrame>
+      );
+    }
+
+    // 02 · SPLIT FAB ───────────────────────────────────────
+    function Art02() {
+      return (
+        <ConceptFrame n="02" label="Split FAB" tag="Hero action"
+          caption="Deux pills en verre encadrent un FAB central « Payer ». L’action héro Eyespay devient la zone la plus magnétique (Cash App, Lydia, Revolut). 4 ancres + une 5e centrale géante.">
+          <PhoneStage screen="home">
+            <DockSplitFAB />
+          </PhoneStage>
+        </ConceptFrame>
+      );
+    }
+
+    // 03 · BOUQUET ─────────────────────────────────────────
+    function Art03() {
+      return (
+        <ConceptFrame n="03" label="Bouquet" tag="Live·Magic reveal"
+          caption="3 essentiels + un « + » lime. Tap → 8 destinations s’épanouissent en demi-cercle au-dessus du dock avec un stagger spring. Scale jusqu’à 10-12 entrées.">
+          <PhoneStage screen="home">
+            <DockBouquetLive />
+          </PhoneStage>
+        </ConceptFrame>
+      );
+    }
+
+    // 04 · ADAPTIVE ────────────────────────────────────────
+    function Art04() {
+      return (
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
+          <ConceptRow>
+            <div style={{ position: 'relative' }}>
+              <DockBadge n="04" label="Adaptive" tag="Context-aware" />
+              <StateLabel left="Wallet" />
+              <PhoneStage screen="home">
+                <DockAdaptive ctx="home" />
+              </PhoneStage>
+            </div>
+            <div style={{ position: 'relative' }}>
+              <StateLabel left="Avis & Achats" />
+              <PhoneStage screen="avis">
+                <DockAdaptive ctx="avis" />
+              </PhoneStage>
+            </div>
+            <div style={{ position: 'relative' }}>
+              <StateLabel left="Tontine" />
+              <PhoneStage screen="tontine">
+                <DockAdaptive ctx="tontine" />
+              </PhoneStage>
+            </div>
+          </ConceptRow>
+          <p style={{
+            margin: '14px 4px 0', fontSize: 13, lineHeight: 1.5, color: '#3b4a44',
+            fontFamily: 'Inter, sans-serif', textWrap: 'pretty', maxWidth: 1160,
+          }}>Une seule chrome glass · son contenu morphe selon le module. Un badge « contexte » au-dessus signale la zone (Wallet · Avis · Tontine…), et les 5 icônes deviennent les actions LOCALES de cette section. Zéro bruit, navigation toujours dense.</p>
+        </div>
+      );
+    }
+
+    // 05 · SWIPE STRIP ─────────────────────────────────────
+    function Art05() {
+      return (
+        <ConceptFrame n="05" label="Swipe Strip" tag="Pageable"
+          caption="Dock long-format avec mask de fade à droite : 5 visibles + peek de la 6e qui invite au scroll horizontal. 2 « pages » de 4-5 destinations, indicateur de page sous le dock. Solution honnête quand on a 8+ entrées.">
+          <PhoneStage screen="home">
+            <DockSwipeStrip />
+          </PhoneStage>
+        </ConceptFrame>
+      );
+    }
+
+    // 06 · BENTO TRAY ──────────────────────────────────────
+    function Art06() {
+      return (
+        <ConceptFrame n="06" label="Bento Tray" tag="Live·Spotlight"
+          caption="Une poignée bento dans le dock. Pull-up → un sheet glass avec ⌘K en haut et une grille bento de TOUTES les destinations (métadonnées : solde, badges, comptes actifs). Tap le scrim pour fermer.">
+          <PhoneStage screen="home">
+            <DockBentoTrayLive />
+          </PhoneStage>
+        </ConceptFrame>
+      );
+    }
+
+    function Art07() {
+      return (
+        <ConceptFrame n="07" label="Fusion · Bento Bloom" tag="Recommandé"
+          caption="Pill liquide à 5 ancres + un carré lime central qui fait éclore une grille bento colorée ancrée au dock (pas un sheet à part). Spotlight ⌘K, métadonnées par tuile, palette unique par destination. La grille « pousse » depuis le dock comme une fleur — magique mais sobre.">
+          <PhoneStage screen="home">
+            <DockFusionLive />
+          </PhoneStage>
+        </ConceptFrame>
+      );
+    }
+
+    // ════════════════════════════════════════════════════════
+    // App
+    // ════════════════════════════════════════════════════════
+    function App() {
+      return (
+        <DesignCanvas
+          title="Floating Dock · Eyespay"
+          subtitle="6 façons de loger Wallet · Avis · Tontine · Messages · Profil — et plus — dans un seul dock magique"
+        >
+          <DCSection id="hero" title="Refined / Classic" subtitle="Variations resserrées du dock actuel — un seul écran d’atterrissage à choisir">
+            <DCArtboard id="liquid"  label="01 · Liquid Pill"   width={380} height={870}><Art01 /></DCArtboard>
+            <DCArtboard id="split"   label="02 · Split FAB"     width={380} height={870}><Art02 /></DCArtboard>
+            <DCArtboard id="swipe"   label="05 · Swipe Strip"   width={380} height={870}><Art05 /></DCArtboard>
+          </DCSection>
+
+          <DCSection id="magic" title="Magic / Expressive · LIVE" subtitle="Concepts interactifs — tape directement sur le bouton pour voir l’animation">
+            <DCArtboard id="bouquet" label="03 · Bouquet · LIVE"  width={380} height={870}><Art03 /></DCArtboard>
+            <DCArtboard id="bento"   label="06 · Bento Tray · LIVE" width={380} height={870}><Art06 /></DCArtboard>
+          </DCSection>
+
+          <DCSection id="fusion" title="Fusion · Bento Bloom" subtitle="Le meilleur des deux : pill liquide + grille bento ancrée au dock">
+            <DCArtboard id="bbloom" label="07 · Fusion · LIVE"     width={380} height={870}><Art07 /></DCArtboard>
+          </DCSection>
+
+          <DCSection id="adaptive" title="Adaptive / Smart" subtitle="Un dock unique qui apprend à se taire — ou à parler — selon la page">
+            <DCArtboard id="adapt"   label="04 · Adaptive Dock"  width={1180} height={910}><Art04 /></DCArtboard>
+          </DCSection>
+        </DesignCanvas>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

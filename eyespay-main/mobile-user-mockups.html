@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EyesPay – Maquettes Mobile Utilisateur</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background:
+              radial-gradient(circle at 10% 10%, rgba(99,102,241,0.08), transparent 40%),
+              radial-gradient(circle at 90% 60%, rgba(16,185,129,0.05), transparent 40%),
+              #020617;
+            color: #cbd5e1;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+        .phone-shell {
+            width: 360px;
+            height: 740px;
+            border-radius: 42px;
+            background: #020617;
+            border: 1px solid rgba(99,102,241,0.15);
+            box-shadow: 0 30px 60px -20px rgba(0,0,0,0.8), 0 0 0 8px #0b1224, inset 0 0 0 1px rgba(255,255,255,0.02);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        .notch {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90px;
+            height: 22px;
+            background: #000;
+            border-radius: 999px;
+            z-index: 50;
+        }
+        .status-bar {
+            height: 44px;
+            padding: 14px 24px 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            color: #fff;
+            font-weight: 500;
+            z-index: 40;
+        }
+        .phone-body {
+            flex: 1;
+            overflow-y: auto;
+            position: relative;
+        }
+        .phone-body::-webkit-scrollbar { display: none; }
+        .label {
+            position: absolute;
+            bottom: -32px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 400;
+            letter-spacing: 0.05em;
+        }
+        .label .num {
+            color: #818cf8;
+            font-weight: 500;
+            margin-right: 6px;
+        }
+        .home-indicator {
+            position: absolute;
+            bottom: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 4px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.4);
+            z-index: 60;
+        }
+        .gradient-card {
+            background: linear-gradient(135deg, #4f46e5 0%, #6366f1 40%, #818cf8 100%);
+        }
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 78px;
+            background: rgba(2,6,23,0.92);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid rgba(99,102,241,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 0 16px 18px 16px;
+            z-index: 30;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #475569;
+            font-size: 10px;
+            font-weight: 400;
+        }
+        .nav-item.active { color: #818cf8; }
+        .nav-item.active .nav-dot {
+            width: 4px; height: 4px; border-radius: 999px; background: #818cf8;
+            position: absolute; top: -4px;
+        }
+        .nav-item .icon-wrap {
+            position: relative;
+            width: 28px; height: 28px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .fab {
+            width: 56px; height: 56px;
+            background: linear-gradient(135deg, #4f46e5, #818cf8);
+            border-radius: 999px;
+            display: flex; align-items: center; justify-content: center;
+            color: #fff;
+            box-shadow: 0 12px 24px -8px rgba(99,102,241,0.6), 0 0 0 4px rgba(2,6,23,1);
+            transform: translateY(-22px);
+        }
+        .glow-indigo {
+            background: radial-gradient(ellipse at center, rgba(99,102,241,0.25), transparent 70%);
+        }
+        .chip {
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-weight: 400;
+            white-space: nowrap;
+        }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+        .grid-phones {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, 360px);
+            gap: 90px 60px;
+            justify-content: center;
+            padding: 80px 40px 120px 40px;
+        }
+        .section-divider {
+            text-align: center;
+            margin: 60px 0 -40px 0;
+            color: #475569;
+            font-size: 12px;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+        }
+        .section-divider::before, .section-divider::after {
+            content: ""; display: inline-block; width: 80px; height: 1px;
+            background: linear-gradient(90deg, transparent, #334155, transparent);
+            vertical-align: middle; margin: 0 16px;
+        }
+        .qr-pattern {
+            background-image:
+                radial-gradient(circle at 25% 25%, #fff 1.5px, transparent 1.5px),
+                radial-gradient(circle at 75% 75%, #fff 1.5px, transparent 1.5px);
+            background-size: 8px 8px;
+        }
+        details > summary { list-style: none; cursor: pointer; }
+        details > summary::-webkit-details-marker { display: none; }
+    </style>
+</head>
+<body class="antialiased">
+
+<!-- HEADER -->
+<header class="pt-16 pb-8 px-8 text-center">
+    <div class="inline-flex items-center gap-3 mb-6">
+        <div class="w-10 h-10 rounded-xl bg-indigo-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
+            <i data-lucide="eye" class="w-6 h-6" stroke-width="1.5"></i>
+        </div>
+        <span class="text-2xl font-medium tracking-tight text-white">EyesPay</span>
+    </div>
+    <h1 class="text-4xl md:text-5xl font-medium tracking-tight text-white mb-3">Maquettes Mobile Utilisateur</h1>
+    <p class="text-slate-400 font-light max-w-xl mx-auto">Parcours complet : Onboarding, Portefeuille, Paiements, Boutiques, Tontines, Réseau social et Profil. Devise XOF.</p>
+    <div class="flex flex-wrap justify-center gap-2 mt-6">
+        <span class="chip bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">Mobile-first</span>
+        <span class="chip bg-slate-800 text-slate-300 border border-slate-700">Dark Mode</span>
+        <span class="chip bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">Inter</span>
+        <span class="chip bg-slate-800 text-slate-300 border border-slate-700">Tailwind + Lucide</span>
+    </div>
+</header>
+
+<!-- ============================================== -->
+<!-- SECTION 1 : ONBOARDING & AUTH -->
+<!-- ============================================== -->
+<div class="section-divider">01 — Onboarding &amp; Authentification</div>
+<div class="grid-phones">
+
+    <!-- 1. SPLASH / WELCOME -->
+    <div class="relative">
+        <div class="phone-shell">
+            <div class="notch"></div>
+            <div class="status-bar"><span>9:41</span><div class="flex gap-1.5 items-center"><i data-lucide="signal" class="w-3 h-3"></i><i data-lucide="wifi" class="w-3 h-3"></i><i data-lucide="battery-full" class="w-4 h-4"></i></div></div>
+            <div class="phone-body flex flex-col">
+                <!-- glow background -->
+                <div class="absolute top-0 left-0 right-0 h-2/3 glow-indigo opacity-60"></div>
+                <div class="relative flex-1 flex flex-col items-center justify-center px-8 text-center">
+                    <div class="w-24 h-24 rounded-3xl gradient-card flex items-center justify-center shadow-2xl shadow-indigo-500/40 mb-8">
+                        <i data-lucide="eye" class="w-12 h-12 text-white" stroke-width="1.5"></i>
+                    </div>
+                    <h2 class="text-3xl font-medium tracking-tight text-white mb-3">Bienvenue sur EyesPay</h2>
+                    <p class="text-slate-400 font-light text-sm leading-relaxed mb-10">Envoyez de l'argent, payez vos achats et créez des tontines en toute sécurité avec votre regard.</p>
+                    <div class="flex gap-2 mb-12">
+                        <span class="w-6 h-1.5 rounded-full bg-indigo-500"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-slate-700"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-slate-700"></span>
+                    </div>
+                </div>
+                <div class="relative px-6 pb-10 space-y-3">
+                    <button class="w-full py-3.5 rounded-2xl gradient-card text-white font-medium text-sm shadow-lg shadow-indigo-500/30">Commencer</button>
+                    <button class="w-full py-3.5 rounded-2xl bg-slate-900/60 border border-slate-800 text-slate-200 text-sm font-normal">J'ai déjà un compte</button>
+                </div>
+            </div>
+            <div class="home-indicator"></div>
+        </div>
+        <div class="label"><span class="num">01</span>Onboarding</div>
+    </div>
+
+    <!-- 2. LOGIN -->
+    <div class="relative">
+        <div class="phone-shell">
+            <div class="notch"></div>
+            <div class="status-bar"><span>9:41</span><div class="flex gap-1.5 items-center"><i data-lucide="signal" class="w-3 h-3"></i><i data-lucide="wifi" class="w-3 h-3"></i><i data-lucide="battery-full" class="w-4 h-4"></i></div></div>
+            <div class="phone-body px-6 pt-6">
+                <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center text-slate-400 mb-8"><i data-lucide="arrow-left" class="w-4 h-4" stroke-width="1.5"></i></button>
+                <h2 class="text-2xl font-medium tracking-tight text-white mb-1">Bon retour 👋</h2>
+                <p class="text-sm font-light text-slate-400 mb-8">Connectez-vous pour continuer</p>
+
+                <label class="text-xs font-light text-slate-500 mb-1.5 block">Téléphone ou email</label>
+                <div class="relative mb-4">
+                    <i data-lucide="user" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" stroke-width="1.5"></i>
+                    <input value="+225 07 12 34 56 78" class="w-full bg-slate-900/60 border border-slate-800 rounded-xl py-3 pl-11 pr-4 text-sm text-white focus:outline-none focus:border-indigo-500/50">
+                </div>
+
+                <label class="text-xs font-light text-slate-500 mb-1.5 block">Mot de passe</label>
+                <div class="relative mb-3">
+                    <i data-lucide="lock" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" stroke-width="1.5"></i>
+                    <input type="password" value="••••••••" class="w-full bg-slate-900/60 border border-slate-800 rounded-xl py-3 pl-11 pr-12 text-sm text-white focus:outline-none focus:border-indigo-500/50">
+                    <i data-lucide="eye-off" class="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" stroke-width="1.5"></i>
+                </div>
+                <div class="flex justify-end mb-6">
+                    <a class="text-xs text-indigo-400 font-light">Mot de passe oublié ?</a>
+                </div>
+
+                <button class="w-full py-3.5 rounded-2xl gradient-card text-white font-medium text-sm shadow-lg shadow-indigo-500/30 mb-4">Se connecter</button>
+
+                <div class="flex items-center gap-3 my-5">
+                    <div class="h-px flex-1 bg-slate-800"></div>
+                    <span class="text-xs text-slate-500 font-light">ou</span>
+                    <div class="h-px flex-1 bg-slate-800"></div>
+                </div>
+
+                <button class="w-full py-3 rounded-2xl bg-slate-900/60 border border-slate-800 text-slate-200 text-sm font-normal flex items-center justify-center gap-2 mb-3">
+                    <i data-lucide="fingerprint" class="w-4 h-4 text-indigo-400" stroke-width="1.5"></i>
+                    Empreinte digitale
+                </button>
+                <p class="text-center text-xs text-slate-500 font-light">Pas encore de compte ? <span class="text-indigo-400 font-normal">S'inscrire</span></p>
+            </div>
+            <div class="home-indicator"></div>
+        </div>
+        <div class="label"><span class="num">02</span>Connexion</div>
+    </div>
+
+    <!-- 3. SIGN UP -->
+    <div class="relative">
+        <div class="phone-shell">
+            <div class="notch"></div>
+            <div class="status-bar"><span>9:41</span><div class="flex gap-1.5 items-center"><i data-lucide="signal" class="w-3 h-3"></i><i data-lucide="wifi" class="w-3 h-3"></i><i data-lucide="battery-full" class="w-4 h-4"></i></div></div>
+            <div class="phone-body px-6 pt-6">
+                <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center text-slate-400 mb-6"><i data-lucide="arrow-left" class="w-4 h-4" stroke-width="1.5"></i></button>
+                <h2 class="text-2xl font-medium tracking-tight text-white mb-1">Créer un compte</h2>
+                <p class="text-sm font-light text-slate-400 mb-6">Étape 1 sur 3 — Informations</p>
+
+                <!-- Progress -->
+                <div class="flex gap-1.5 mb-7">
+                    <span class="flex-1 h-1 rounded-full bg-indigo-500"></span>
+                    <span class="flex-1 h-1 rounded-full bg-slate-800"></span>
+                    <span class="flex-1 h-1 rounded-full bg-slate-800"></span>
+                </div>
+
+                <!-- Type de compte -->
+                <p class="text-xs font-light text-slate-500 mb-2">Je suis un</p>
+                <div class="grid grid-cols-2 gap-2 mb-5">
+                    <button class="p-3 rounded-xl border border-indigo-500/40 bg-indigo-500/10 flex flex-col items-center gap-1.5">
+                        <i data-lucide="user" class="w-5 h-5 text-indigo-300" stroke-width="1.5"></i>
+                        <span class="text-xs font-medium text-white">Client</span>
+                    </button>
+                    <button class="p-3 rounded-xl border border-slate-800 bg-slate-900/40 flex flex-col items-center gap-1.5">
+                        <i data-lucide="store" class="w-5 h-5 text-slate-400" stroke-width="1.5"></i>
+                        <span class="text-xs font-normal text-slate-300">Vendeur</span>
+                    </button>
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <label class="text-xs font-light text-slate-500 mb-1 block">Nom complet</label>
+                        <input value="Aïcha Diallo" class="w-full bg-slate-900/60 border border-slate-800 rounded-xl py-3 px-4 text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="text-xs font-light text-slate-500 mb-1 block">Email</label>
+                        <input value="aicha.diallo@gmail.com" class="w-full bg-slate-900/60 border border-slate-800 rounded-xl py-3 px-4 text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="text-xs font-light text-slate-500 mb-1 block">Téléphone</label>
+                        <div class="flex gap-2">
+                            <button class="px-3 bg-slate-900/60 border border-slate-800 rounded-xl text-sm text-slate-200 flex items-center gap-1.5">🇨🇮 +225</button>
+                            <input value="07 12 34 56 78" class="flex-1 bg-slate-900/60 border border-slate-800 rounded-xl py-3 px-4 text-sm text-white">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-xs font-light text-slate-500 mb-1 block">Mot de passe</label>
+                        <input type="password" value="••••••••" class="w-full bg-slate-900/60 border border-slate-800 rounded-xl py-3 px-4 text-sm text-white">
+                    </div>
+                </div>
+
+                <button class="w-full py-3.5 rounded-2xl gradient-card text-white font-medium text-sm shadow-lg shadow-indigo-500/30 mt-6 mb-6">Continuer</button>
+            </div>
+            <div class="home-indicator"></div>
+        </div>
+        <div class="label"><span class="num">03</span>Inscription</div>
+    </div>
+
+    <!-- 4. KYC -->
+    <div class="relative">
+        <div class="phone-shell">
+            <div class="notch"></div>
+            <div class="status-bar"><span>9:41</span><div class="flex gap-1.5 items-center"><i data-lucide="signal" class="w-3 h-3"></i><i data-lucide="wifi" class="w-3 h-3"></i><i data-lucide="battery-full" class="w-4 h-4"></i></div></div>
+            <div class="phone-body px-6 pt-6">
+                <div class="flex items-center justify-between mb-6">
+                    <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center text-slate-400"><i data-lucide="arrow-left" class="w-4 h-4" stroke-width="1.5"></i></button>
+                    <button class="text-xs text-slate-500 font-light">Passer</button>
+                </div>
+                <h2 class="text-2xl font-medium tracking-tight text-white mb-1">Vérification d'identité</h2>
+                <p class="text-sm font-light text-slate-400 mb-6">Sécurisez votre compte en 2 minutes</p>
+
+                <div class="flex gap-1.5 mb-7">
+                    <span class="flex-1 h-1 rounded-full bg-indigo-500"></span>
+                    <span class="flex-1 h-1 rounded-full bg-indigo-500"></span>
+                    <span class="flex-1 h-1 rounded-full bg-slate-800"></span>
+                </div>
+
+                <p class="text-xs font-light text-slate-500 mb-3">Type de document</p>
+                <div class="space-y-2 mb-6">
+                    <button class="w-full p-3.5 rounded-xl border border-indigo-500/40 bg-indigo-500/10 flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-lg bg-indigo-500/20 flex items-center justify-center"><i data-lucide="credit-card" class="w-4 h-4 text-indigo-300" stroke-width="1.5"></i></div>
+                        <span class="flex-1 text-left text-sm font-medium text-white">Carte Nationale d'Identité</span>
+                        <i data-lucide="check-circle-2" class="w-5 h-5 text-indigo-400" stroke-width="1.5"></i>
+                    </button>
+                    <button class="w-full p-3.5 rounded-xl border border-slate-800 bg-slate-900/40 flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-lg bg-slate-800 flex items-center justify-center"><i data-lucide="book-open" class="w-4 h-4 text-slate-400" stroke-width="1.5"></i></div>
+                        <span class="flex-1 text-left text-sm font-normal text-slate-300">Passeport</span>
+                    </button>
+                    <button class="w-full p-3.5 rounded-xl border border-slate-800 bg-slate-900/40 flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-lg bg-slate-800 flex items-center justify-center"><i data-lucide="car" class="w-4 h-4 text-slate-400" stroke-width="1.5"></i></div>
+                        <span class="flex-1 text-left text-sm font-normal text-slate-300">Permis de conduire</span>
+                    </button>
+                </div>
+
+                <div class="border-2 border-dashed border-slate-800 rounded-2xl p-5 text-center mb-4">
+                    <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-900 flex items-center justify-center mb-3">
+                        <i data-lucide="camera" class="w-6 h-6 text-indigo-400" stroke-width="1.5"></i>
+                    </div>
+                    <p class="text-sm font-medium text-white mb-1">Photo recto-verso</p>
+                    <p class="text-xs font-light text-slate-500">Format JPG ou PNG · Max 5 Mo</p>
+                </div>
+
+                <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 flex gap-2 mb-4">
+                    <i data-lucide="info" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5" stroke-width="1.5"></i>
+                    <p class="text-xs font-light text-amber-200/80">Une selfie vidéo vous sera demandée à l'étape suivante.</p>
+                </div>
+
+                <button class="w-full py-3.5 rounded-2xl gradient-card text-white font-medium text-sm shadow-lg shadow-indigo-500/30 mb-6">Continuer</button>
+            </div>
+            <div class="home-indicator"></div>
+        </div>
+        <div class="label"><span class="num">04</span>Vérification KYC</div>
+    </div>
+
+</div>
+
+
+<!-- ============================================== -->
+<!-- SECTION 2 : PORTEFEUILLE & PAIEMENTS -->
+<!-- ============================================== -->
+<div class="section-divider">02 — Portefeuille &amp; Paiements</div>
+<div class="grid-phones">
+
+    <!-- 5. HOME / DASHBOARD -->
+    <div class="relative">
+        <div class="phone-shell">
+            <div class="notch"></div>
+            <div class="status-bar"><span>9:41</span><div class="flex gap-1.5 items-center"><i data-lucide="signal" class="w-3 h-3"></i><i data-lucide="wifi" class="w-3 h-3"></i><i data-lucide="battery-full" class="w-4 h-4"></i></div></div>
+            <div class="phone-body pb-24">
+                <!-- Header -->
+                <div class="px-5 pt-3 pb-5 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <img src="https://i.pravatar.cc/100?img=47" class="w-10 h-10 rounded-full border border-slate-700">
+                        <div>
+                            <p class="text-xs font-light text-slate-500">Bonjour</p>
+                            <p class="text-sm font-medium text-white">Aïcha Diallo</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="relative w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center">
+                            <i data-lucide="bell" class="w-4 h-4 text-slate-300" stroke-width="1.5"></i>
+                            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-indigo-500 border border-slate-950"></span>
+                        </button>
+                        <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center">
+                            <i data-lucide="scan-line" class="w-4 h-4 text-slate-300" stroke-width="1.5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Wallet Card -->
+                <div class="mx-5 rounded-3xl gradient-card p-5 relative overflow-hidden shadow-xl shadow-indigo-500/20">
+                    <div class="absolute -top-10 -right-10 w-32 h-32 bg-white/10 rounded-full"></div>
+                    <div class="absolute -bottom-12 -left-10 w-32 h-32 bg-white/5 rounded-full"></div>
+                    <div class="relative flex justify-between items-start mb-6">
+                        <div>
+                            <p class="text-xs font-light text-white/70 mb-1">Solde disponible</p>
+                            <div class="flex items-baseline gap-1.5">
+                                <span class="text-3xl font-medium text-white tracking-tight">485 320</span>
+                                <span class="text-sm font-light text-white/70">XOF</span>
+                            </div>
+                        </div>
+                        <button class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center"><i data-lucide="eye" class="w-3.5 h-3.5 text-white" stroke-width="1.5"></i></button>
+                    </div>
+                    <div class="relative flex items-center justify-between text-xs text-white/80 font-light">
+                        <div class="flex items-center gap-1.5">
+                            <i data-lucide="trending-up" class="w-3.5 h-3.5" stroke-width="1.5"></i>
+                            <span>+12 500 ce mois</span>
+                        </div>
+                        <span class="bg-white/15 px-2.5 py-1 rounded-full text-[10px] font-medium">Premium</span>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="grid grid-cols-4 gap-2 px-5 mt-5">
+                    <button class="flex flex-col items-center gap-1.5">
+                        <div class="w-12 h-12 rounded-2xl bg-slate-900/60 border border-slate-800 flex items-center justify-center">
+                            <i data-lucide="send" class="w-5 h-5 text-indigo-400" stroke-width="1.5"></i>
+                        </div>
+                        <span class="text-[10px] font-light text-slate-400">Envoyer</span>
+                    </button>
+                    <button class="flex flex-col items-center gap-1.5">
+                        <div class="w-12 h-12 rounded-2xl bg-slate-900/60 border border-slate-800 flex items-center justify-center">
+                            <i data-lucide="download" class="w-5 h-5 text-emerald-400" stroke-width="1.5"></i>
+                        </div>
+                        <span class="text-[10px] font-light text-slate-400">Recevoir</span>
+                    </button>
+                    <button class="flex flex-col items-center gap-1.5">
+                        <div class="w-12 h-12 rounded-2xl bg-slate-900/60 border border-slate-800 flex items-center justify-center">
+                            <i data-lucide="qr-code" class="w-5 h-5 text-amber-400" stroke-width="1.5"></i>
+                        </div>
+                        <span class="text-[10px] font-light text-slate-400">Payer</span>
+                    </button>
+                    <button class="flex flex-col items-center gap-1.5">
+                        <div class="w-12 h-12 rounded-2xl bg-slate-900/60 border border-slate-800 flex items-center justify-center">
+                            <i data-lucide="plus-circle" class="w-5 h-5 text-pink-400" stroke-width="1.5"></i>
+                        </div>
+                        <span class="text-[10px] font-light text-slate-400">Recharger</span>
+                    </button>
+                </div>
+
+                <!-- Tontine -->
+                <div class="mx-5 mt-5 p-4 rounded-2xl bg-slate-900/40 border border-slate-800/60 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-pink-500/10 flex items-center justify-center"><i data-lucide="users" class="w-5 h-5 text-pink-400" stroke-width="1.5"></i></div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-white">Tontine "Famille"</p>
+                        <p class="text-xs font-light text-slate-500">Prochain versement dans 4 jours</p>
+                    </div>
+                    <span class="chip bg-pink-500/10 text-pink-300 border border-pink-500/20">25 000</span>
+                </div>
+
+                <!-- Recent Transactions -->
+                <div class="px-5 mt-6">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="text-sm font-medium text-white">Transactions récentes</h3>
+                        <a class="text-xs text-indigo-400 font-light">Voir tout</a>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-900/30 border border-slate-800/60">
+                            <div class="w-9 h-9 rounded-full bg-emerald-500/10 flex items-center justify-center">
+                                <i data-lucide="arrow-down-left" class="w-4 h-4 text-emerald-400" stroke-width="1.5"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-normal text-slate-200 truncate">Kouamé Adjoua</p>
+                                <p class="text-xs font-light text-slate-500">Reçu · 09:12</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm font-medium text-emerald-400">+15 000</p>
+                                <p class="text-[10px] font-light text-slate-500">XOF</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-900/30 border border-slate-800/60">
+                            <div class="w-9 h-9 rounded-full bg-rose-500/10 flex items-center justify-center">
+                                <i data-lucide="shopping-bag" class="w-4 h-4 text-rose-400" stroke-width="1.5"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-normal text-slate-200 truncate">Boutique Le Marché</p>
+                                <p class="text-xs font-light text-slate-500">Hier · 18:45</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm font-medium text-rose-400">-7 500</p>
+                                <p class="text-[10px] font-light text-slate-500">XOF</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-900/30 border border-slate-800/60">
+                            <div class="w-9 h-9 rounded-full bg-indigo-500/10 flex items-center justify-center">
+                                <i data-lucide="send" class="w-4 h-4 text-indigo-400" stroke-width="1.5"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-normal text-slate-200 truncate">Moussa Traoré</p>
+                                <p class="text-xs font-light text-slate-500">Hier · 12:30</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm font-medium text-rose-400">-30 000</p>
+                                <p class="text-[10px] font-light text-slate-500">XOF</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Nav -->
+            <div class="bottom-nav">
+                <button class="nav-item active relative">
+                    <div class="icon-wrap"><span class="nav-dot"></span><i data-lucide="home" class="w-5 h-5" stroke-width="1.5"></i></div>
+                    <span>Accueil</span>
+                </button>
+                <button class="nav-item">
+                    <div class="icon-wrap"><i data-lucide="store" class="w-5 h-5" stroke-width="1.5"></i></div>
+                    <span>Boutiques</span>
+                </button>
+                <div class="fab"><i data-lucide="qr-code" class="w-6 h-6" stroke-width="1.5"></i></div>
+                <button class="nav-item">
+                    <div class="icon-wrap"><i data-lucide="users" class="w-5 h-5" stroke-width="1.5"></i></div>
+                    <span>Tontine</span>
+                </button>
+                <button class="nav-item">
+                    <div class="icon-wrap"><i data-lucide="user" class="w-5 h-5" stroke-width="1.5"></i></div>
+                    <span>Profil</span>
+                </button>
+            </div>
+            <div class="home-indicator"></div>
+        </div>
+        <div class="label"><span class="num">05</span>Accueil / Portefeuille</div>
+    </div>
+
+    <!-- 6. SEND MONEY -->
+    <div class="relative">
+        <div class="phone-shell">
+            <div class="notch"></div>
+            <div class="status-bar"><span>9:41</span><div class="flex gap-1.5 items-center"><i data-lucide="signal" class="w-3 h-3"></i><i data-lucide="wifi" class="w-3 h-3"></i><i data-lucide="battery-full" class="w-4 h-4"></i></div></div>
+            <div class="phone-body px-5 pt-3">
+                <div class="flex items-center justify-between mb-5">
+                    <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center text-slate-400"><i data-lucide="arrow-left" class="w-4 h-4" stroke-width="1.5"></i></button>
+                    <h2 class="text-base font-medium text-white">Envoyer de l'argent</h2>
+                    <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center text-slate-400"><i data-lucide="history" class="w-4 h-4" stroke-width="1.5"></i></button>
+                </div>
+
+                <!-- Amount -->
+                <div class="text-center py-6">
+                    <p class="text-xs font-light text-slate-500 mb-2">Montant à envoyer</p>
+                    <div class="flex items-baseline justify-center gap-2">
+                        <span class="text-5xl font-medium text-white tracking-tighter">30 000</span>
+                        <span class="text-sm font-light text-slate-400">XOF</span>
+                    </div>
+                    <p class="text-xs font-light text-emerald-400 mt-2">Solde après envoi : 455 320 XOF</p>
+                </div>
+
+                <!-- Quick amounts -->
+                <div class="flex gap-2 mb-5">
+                    <button class="flex-1 py-2 rounded-xl bg-slate-900/60 border border-slate-800 text-xs font-normal text-slate-300">5 000</button>
+                    <button class="flex-1 py-2 rounded-xl bg-slate-900/60 border border-slate-800 text-xs font-normal text-slate-300">10 000</button>
+                    <button class="flex-1 py-2 rounded-xl bg-indigo-500/10 border border-indigo-500/40 text-xs font-medium text-indigo-300">30 000</button>
+                    <button class="flex-1 py-2 rounded-xl bg-slate-900/60 border border-slate-800 text-xs font-normal text-slate-300">50 000</button>
+                </div>
+
+                <!-- Beneficiary -->
+                <p class="text-xs font-light text-slate-500 mb-2">Destinataire</p>
+                <div class="p-3.5 rounded-2xl bg-slate-900/60 border border-slate-800 flex items-center gap-3 mb-3">
+                    <img src="https://i.pravatar.cc/100?img=33" class="w-10 h-10 rounded-full border border-slate-700">
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-white">Moussa Traoré</p>
+                        <p class="text-xs font-light text-slate-500">+225 05 87 22 14 87</p>
+                    </div>
+                    <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400" stroke-width="1.5"></i>
+                </div>
+
+                <!-- Recents avatars -->
+                <p class="text-xs font-light text-slate-500 mb-2">Récents</p>
+                <div class="flex gap-3 mb-5 overflow-x-auto scrollbar-hide">
+                    <div class="flex flex-col items-center gap-1.5 shrink-0">
+                        <img src="https://i.pravatar.cc/100?img=12" class="w-12 h-12 rounded-full border-2 border-slate-700">
+                        <span class="text-[10px] font-light text-slate-400">Kouamé</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-1.5 shrink-0">
+                        <img src="https://i.pravatar.cc/100?img=15" class="w-12 h-12 rounded-full border-2 border-slate-700">
+                        <span class="text-[10px] font-light text-slate-400">Fatou</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-1.5 shrink-0">
+                        <img src="https://i.pravatar.cc/100?img=18" class="w-12 h-12 rounded-full border-2 border-slate-700">
+                        <span class="text-[10px] font-light text-slate-400">Yao</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-1.5 shrink-0">
+                        <img src="https://i.pravatar.cc/100?img=21" class="w-12 h-12 rounded-full border-2 border-slate-700">
+                        <span class="text-[10px] font-light text-slate-400">Awa</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-1.5 shrink-0">
+                        <div class="w-12 h-12 rounded-full bg-slate-900 border-2 border-dashed border-slate-700 flex items-center justify-center"><i data-lucide="plus" class="w-4 h-4 text-slate-400" stroke-width="1.5"></i></div>
+                        <span class="text-[10px] font-light text-slate-400">Ajouter</span>
+                    </div>
+                </div>
+
+                <!-- Note -->
+                <input placeholder="Ajouter une note (optionnel)" class="w-full bg-slate-900/60 border border-slate-800 rounded-xl py-3 px-4 text-sm text-white placeholder-slate-500 mb-4">
+
+                <!-- Summary -->
+                <div class="p-3 rounded-xl bg-slate-900/30 border border-slate-800/60 text-xs font-light text-slate-400 space-y-2 mb-5">
+                    <div class="flex justify-between"><span>Frais EyesPay</span><span class="text-slate-200">150 XOF</span></div>
+                    <div class="flex justify-between"><span>Total à débiter</span><span class="text-white font-medium">30 150 XOF</span></div>
+                </div>
+
+                <button class="w-full py-3.5 rounded-2xl gradient-card text-white font-medium text-sm shadow-lg shadow-indigo-500/30 mb-6 flex items-center justify-center gap-2">
+                    <i data-lucide="send" class="w-4 h-4" stroke-width="1.5"></i>
+                    Envoyer 30 000 XOF
+                </button>
+            </div>
+            <div class="home-indicator"></div>
+        </div>
+        <div class="label"><span class="num">06</span>Envoi d'argent</div>
+    </div>
+
+    <!-- 7. QR CODE / RECEIVE -->
+    <div class="relative">
+        <div class="phone-shell">
+            <div class="notch"></div>
+            <div class="status-bar"><span>9:41</span><div class="flex gap-1.5 items-center"><i data-lucide="signal" class="w-3 h-3"></i><i data-lucide="wifi" class="w-3 h-3"></i><i data-lucide="battery-full" class="w-4 h-4"></i></div></div>
+            <div class="phone-body px-5 pt-3">
+                <div class="flex items-center justify-between mb-5">
+                    <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center text-slate-400"><i data-lucide="x" class="w-4 h-4" stroke-width="1.5"></i></button>
+                    <h2 class="text-base font-medium text-white">Mon QR Code</h2>
+                    <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center text-slate-400"><i data-lucide="share-2" class="w-4 h-4" stroke-width="1.5"></i></button>
+                </div>
+
+                <!-- Tabs -->
+                <div class="flex p-1 bg-slate-900/60 border border-slate-800 rounded-2xl mb-6">
+                    <button class="flex-1 py-2 rounded-xl bg-indigo-500/20 text-indigo-300 text-xs font-medium">Recevoir</button>
+                    <button class="flex-1 py-2 rounded-xl text-slate-400 text-xs font-light">Scanner</button>
+                </div>
+
+                <!-- Profile mini -->
+                <div class="text-center mb-5">
+                    <img src="https://i.pravatar.cc/100?img=47" class="w-16 h-16 rounded-full mx-auto border-2 border-indigo-500/30 mb-2">
+                    <p class="text-sm font-medium text-white">Aïcha Diallo</p>
+                    <p class="text-xs font-light text-slate-500">@aicha.diallo</p>
+                </div>
+
+                <!-- QR Code Frame -->
+                <div class="relative mx-auto w-56 h-56 rounded-3xl bg-white p-4 mb-5 shadow-2xl shadow-indigo-500/20">
+                    <!-- Corners -->
+                    <div class="absolute top-3 left-3 w-6 h-6 border-t-4 border-l-4 border-indigo-500 rounded-tl-2xl"></div>
+                    <div class="absolute top-3 right-3 w-6 h-6 border-t-4 border-r-4 border-indigo-500 rounded-tr-2xl"></div>
+                    <div class="absolute bottom-3 left-3 w-6 h-6 border-b-4 border-l-4 border-indigo-500 rounded-bl-2xl"></div>
+                    <div class="absolute bottom-3 right-3 w-6 h-6 border-b-4 border-r-4 border-indigo-500 rounded-br-2xl"></div>
+                    <!-- Mock QR Pattern -->
+                    <div class="w-full h-full bg-white relative" style="background-image: linear-gradient(#000 1px, transparent 1px), linear-gradient(90deg, #000 1px, transparent 1px); background-size: 9px 9px; mask: radial-gradient(circle at 20% 20%, #000 8%, transparent 9%), radial-gradient(circle at 80% 20%, #000 8%, transparent 9%), radial-gradient(circle at 20% 80%, #000 8%, transparent 9%), linear-gradient(#000 0 0); mask-composite: add;">
+                    </div>
+                    <!-- Center logo -->
+                    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-2xl bg-indigo-500 flex items-center justify-center border-4 border-white">
+                        <i data-lucide="eye" class="w-6 h-6 text-white" stroke-width="1.5"></i>
+                    </div>
+                </div>
+
+                <!-- Account info -->
+                <div class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 mb-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-light text-slate-500">Identifiant EyesPay</span>
+                        <button class="text-xs text-indigo-400 font-medium flex items-center gap-1"><i data-lucide="copy" class="w-3 h-3" stroke-width="1.5"></i> Copier</button>
+                    </div>
+                    <p class="text-base font-medium text-white tracking-wider">EYE-2841-7763</p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 mb-6">
+                    <button class="py-3 rounded-2xl bg-slate-900/60 border border-slate-800 text-slate-200 text-xs font-normal flex items-center justify-center gap-2">
+                        <i data-lucide="download" class="w-4 h-4" stroke-width="1.5"></i> Télécharger
+                    </button>
+                    <button class="py-3 rounded-2xl gradient-card text-white text-xs font-medium flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/30">
+                        <i data-lucide="share-2" class="w-4 h-4" stroke-width="1.5"></i> Partager
+                    </button>
+                </div>
+            </div>
+            <div class="home-indicator"></div>
+        </div>
+        <div class="label"><span class="num">07</span>QR Code / Recevoir</div>
+    </div>
+
+    <!-- 8. TRANSACTIONS HISTORY -->
+    <div class="relative">
+        <div class="phone-shell">
+            <div class="notch"></div>
+            <div class="status-bar"><span>9:41</span><div class="flex gap-1.5 items-center"><i data-lucide="signal" class="w-3 h-3"></i><i data-lucide="wifi" class="w-3 h-3"></i><i data-lucide="battery-full" class="w-4 h-4"></i></div></div>
+            <div class="phone-body pb-24">
+                <div class="px-5 pt-3 pb-4 flex items-center justify-between">
+                    <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center text-slate-400"><i data-lucide="arrow-left" class="w-4 h-4" stroke-width="1.5"></i></button>
+                    <h2 class="text-base font-medium text-white">Historique</h2>
+                    <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center text-slate-400"><i data-lucide="filter" class="w-4 h-4" stroke-width="1.5"></i></button>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="px-5 grid grid-cols-2 gap-3 mb-5">
+                    <div class="p-3 rounded-2xl bg-emerald-500/5 border border-emerald-500/20">
+                        <div class="flex items-center gap-1.5 mb-1.5"><i data-lucide="arrow-down-left" class="w-3.5 h-3.5 text-emerald-400" stroke-width="1.5"></i><span class="text-[10px] font-light text-emerald-400">Reçu</span></div>
+                        <p class="text-base font-medium text-white">+128 500</p>
+                        <p class="text-[10px] font-light text-slate-500">Ce mois</p>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-rose-500/5 border border-rose-500/20">
+                        <div class="flex items-center gap-1.5 mb-1.5"><i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-rose-400" stroke-width="1.5"></i><span class="text-[10px] font-light text-rose-400">Envoyé</span></div>
+                        <p class="text-base font-medium text-white">-86 200</p>
+                        <p class="text-[10px] font-light text-slate-500">Ce mois</p>
+                    </div>
+                </div>
+
+                <!-- Tabs filtres -->
+                <div class="flex gap-2 px-5 mb-4 overflow-x-auto scrollbar-hide">
+                    <button class="chip bg-indigo-500/10 text-indigo-300 border border-indigo-500/40">Tout</button>
+                    <button class="chip bg-slate-900/60 text-slate-400 border border-slate-800">Envois</button>
+                    <button class="chip bg-slate-900/60 text-slate-400 border border-slate-800">Paiements</button>
+                    <button class="chip bg-slate-900/60 text-slate-400 border border-slate-800">Tontines</button>
+                </div>
+
+                <!-- Timeline -->
+                <div class="px-5 space-y-5">
+                    <div>
+                        <p class="text-xs font-light text-slate-500 uppercase tracking-widest mb-2">Aujourd'hui</p>
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-900/30 border border-slate-800/60">
+                                <div class="w-10 h-10 rounded-full bg-emerald-500/10 flex items-center justify-center"><i data-lucide="arrow-down-left" class="w-4 h-4 text-emerald-400" stroke-width="1.5"></i></div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-normal text-slate-200">Kouamé Adjoua</p>
+                                    <p class="text-xs font-light text-slate-500">Réception · Confirmé</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-sm font-medium text-emerald-400">+15 000</p>
+                                    <p class="text-[10px] font-light text-slate-500">09:12</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-900/30 border border-slate-800/60">
+                                <div class="w-10 h-10 rounded-full bg-amber-500/10 flex items-center justify-center"><i data-lucide="clock" class="w-4 h-4 text-amber-400" stroke-width="1.5"></i></div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-normal text-slate-200">Boutique Akwaba</p>
+                                    <p class="text-xs font-light text-slate-500">Paiement · <span class="text-amber-400">En attente</span></p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-sm font-medium text-slate-300">-12 500</p>
+                                    <p class="text-[10px] font-light text-slate-500">08:45</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <p class="text-xs font-light text-slate-500 uppercase tracking-widest mb-2">Hier · 14 mai</p>
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-900/30 border border-slate-800/60">
+                                <div class="w-10 h-10 rounded-full bg-rose-500/10 flex items-center justify-center"><i data-lucide="shopping-bag" class="w-4 h-4 text-rose-400" stroke-width="1.5"></i></div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-normal text-slate-200">Boutique Le Marché</p>
+                                    <p class="text-xs font-light text-slate-500">3 articles · Confirmé</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-sm font-medium text-rose-400">-7 500</p>
+                                    <p class="text-[10px] font-light text-slate-500">18:45</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-900/30 border border-slate-800/60">
+                                <div class="w-10 h-10 rounded-full bg-indigo-500/10 flex items-center justify-center"><i data-lucide="send" class="w-4 h-4 text-indigo-400" stroke-width="1.5"></i></div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-normal text-slate-200">Moussa Traoré</p>
+                                    <p class="text-xs font-light text-slate-500">Envoi · Confirmé</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-sm font-medium text-rose-400">-30 000</p>
+                                    <p class="text-[10px] font-light text-slate-500">12:30</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-900/30 border border-slate-800/60">
+                                <div class="w-10 h-10 rounded-full bg-pink-500/10 flex items-center justify-center"><i data-lucide="users" class="w-4 h-4 text-pink-400" stroke-width="1.5"></i></div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-normal text-slate-200">Tontine Famille</p>
+                                    <p class="text-xs font-light text-slate-500">Versement · Confirmé</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-sm font-medium text-rose-400">-25 000</p>
+                                    <p class="text-[10px] font-light text-slate-500">09:00</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="bottom-nav">
+                <button class="nav-item"><div class="icon-wrap"><i data-lucide="home" class="w-5 h-5" stroke-width="1.5"></i></div><span>Accueil</span></button>
+                <button class="nav-item"><div class="icon-wrap"><i data-lucide="store" class="w-5 h-5" stroke-width="1.5"></i></div><span>Boutiques</span></button>
+                <div class="fab"><i data-lucide="qr-code" class="w-6 h-6" stroke-width="1.5"></i></div>
+                <button class="nav-item"><div class="icon-wrap"><i data-lucide="users" class="w-5 h-5" stroke-width="1.5"></i></div><span>Tontine</span></button>
+                <button class="nav-item"><div class="icon-wrap"><i data-lucide="user" class="w-5 h-5" stroke-width="1.5"></i></div><span>Profil</span></button>
+            </div>
+            <div class="home-indicator"></div>
+        </div>
+        <div class="label"><span class="num">08</span>Historique</div>
+    </div>
+
+</div>
+
+
+<!-- ============================================== -->
+<!-- SECTION 3 : BOUTIQUES & SHOPPING -->
+<!-- ============================================== -->
+<div class="section-divider">03 — Boutiques &amp; Achats</div>
+<div class="grid-phones">
+
+    <!-- 9. SHOPS DISCOVER -->
+    <div class="relative">
+        <div class="phone-shell">
+            <div class="notch"></div>
+            <div class="status-bar"><span>9:41</span><div class="flex gap-1.5 items-center"><i data-lucide="signal" class="w-3 h-3"></i><i data-lucide="wifi" class="w-3 h-3"></i><i data-lucide="battery-full" class="w-4 h-4"></i></div></div>
+            <div class="phone-body pb-24">
+                <div class="px-5 pt-3 pb-4">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-xl font-medium text-white tracking-tight">Boutiques</h2>
+                        <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center text-slate-400"><i data-lucide="map-pin" class="w-4 h-4" stroke-width="1.5"></i></button>
+                    </div>
+                    <div class="relative">
+                        <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" stroke-width="1.5"></i>
+                        <input placeholder="Rechercher une boutique..." class="w-full bg-slate-900/60 border border-slate-800 rounded-2xl py-3 pl-11 pr-4 text-sm text-white placeholder-slate-500">
+                    </div>
+                </div>
+
+                <!-- Categories -->
+                <div class="px-5 flex gap-2 overflow-x-auto scrollbar-hide pb-4">
+                    <button class="chip bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">Tout</button>
+                    <button class="chip bg-slate-900/60 text-slate-400 border border-slate-800">🍔 Alimentation</button>
+                    <button class="chip bg-slate-900/60 text-slate-400 border border-slate-800">👕 Mode</button>
+                    <button class="chip bg-slate-900/60 text-slate-400 border border-slate-800">📱 Tech</button>
+                    <button class="chip bg-slate-900/60 text-slate-400 border border-slate-800">💄 Beauté</button>
+                </div>
+
+                <!-- Featured -->
+                <div class="px-5 mb-5">
+                    <div class="relative rounded-2xl overflow-hidden h-32 bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-600">
+                        <div class="absolute inset-0 p-4 flex flex-col justify-between text-white">
+                            <span class="chip bg-white/20 text-white border border-white/30 w-fit">Boutique du mois</span>
+                            <div>
+                                <p class="text-base font-medium">Akwaba Market</p>
+                                <p class="text-xs font-light opacity-80">-15% sur tout le rayon ❤️</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- List -->
+                <div class="px-5">
+                    <p class="text-sm font-medium text-white mb-3">Près de vous</p>
+                    <div class="space-y-3">
+                        <div class="flex gap-3 p-3 rounded-2xl bg-slate-900/30 border border-slate-800/60">
+                            <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-orange-500 to-rose-500 flex items-center justify-center text-2xl shrink-0">🍽️</div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-1.5 mb-0.5">
+                                    <p class="text-sm font-medium text-white truncate">Le Marché Yopougon</p>
+                                    <i data-lucide="badge-check" class="w-3.5 h-3.5 text-indigo-400" stroke-width="1.5"></i>
+                                </div>
+                                <div class="flex items-center gap-1.5 text-[11px] font-light text-slate-500">
+                                    <i data-lucide="star" class="w-3 h-3 text-amber-400 fill-amber-400" stroke-width="1.5"></i>
+                                    <span class="text-amber-400 font-normal">4.8</span>
+                                    <span>·</span>
+                                    <span>1.2 km</span>
+                                    <span>·</span>
+                                    <span>Alimentation</span>
+                                </div>
+                                <p class="text-xs font-light text-slate-400 mt-1.5 line-clamp-1">Produits frais, légumes locaux et plats préparés</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-3 p-3 rounded-2xl bg-slate-900/30 border border-slate-800/60">
+                            <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-2xl shrink-0">📱</div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-1.5 mb-0.5">
+                                    <p class="text-sm font-medium text-white truncate">TechStore CI</p>
+                                    <i data-lucide="badge-check" class="w-3.5 h-3.5 text-indigo-400" stroke-width="1.5"></i>
+                                </div>
+                                <div class="flex items-center gap-1.5 text-[11px] font-light text-slate-500">
+                                    <i data-lucide="star" class="w-3 h-3 text-amber-400 fill-amber-400" stroke-width="1.5"></i>
+                                    <span class="text-amber-400 font-normal">4.6</span>
+                                    <span>·</span>
+                                    <span>2.8 km</span>
+                                </div>
+                                <p class="text-xs font-light text-slate-400 mt-1.5 line-clamp-1">Smartphones, accessoires et réparation</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-3 p-3 rounded-2xl bg-slate-900/30 border border-slate-800/60">
+                            <div class="w-14 h-14 rounded-xl bg-gradient-to-br from-pink-500 to-fuchsia-500 flex items-center justify-center text-2xl shrink-0">💄</div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-1.5 mb-0.5">
+                                    <p class="text-sm font-medium text-white truncate">Bella Cosmetics</p>
+                                </div>
+                                <div class="flex items-center gap-1.5 text-[11px] font-light text-slate-500">
+                                    <i data-lucide="star" class="w-3 h-3 text-amber-400 fill-amber-400" stroke-width="1.5"></i>
+                                    <span class="text-amber-400 font-normal">4.4</span>
+                                    <span>·</span>
+                                    <span>3.5 km</span>
+                                </div>
+                                <p class="text-xs font-light text-slate-400 mt-1.5 line-clamp-1">Cosmétiques naturels et soins du visage</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="bottom-nav">
+                <button class="nav-item"><div class="icon-wrap"><i data-lucide="home" class="w-5 h-5" stroke-width="1.5"></i></div><span>Accueil</span></button>
+                <button class="nav-item active relative"><div class="icon-wrap"><span class="nav-dot"></span><i data-lucide="store" class="w-5 h-5" stroke-width="1.5"></i></div><span>Boutiques</span></button>
+                <div class="fab"><i data-lucide="qr-code" class="w-6 h-6" stroke-width="1.5"></i></div>
+                <button class="nav-item"><div class="icon-wrap"><i data-lucide="users" class="w-5 h-5" stroke-width="1.5"></i></div><span>Tontine</span></button>
+                <button class="nav-item"><div class="icon-wrap"><i data-lucide="user" class="w-5 h-5" stroke-width="1.5"></i></div><span>Profil</span></button>
+            </div>
+            <div class="home-indicator"></div>
+        </div>
+        <div class="label"><span class="num">09</span>Découverte Boutiques</div>
+    </div>
+
+    <!-- 10. SHOP DETAIL -->
+    <div class="relative">
+        <div class="phone-shell">
+            <div class="notch"></div>
+            <div class="status-bar"><span>9:41</span><div class="flex gap-1.5 items-center"><i data-lucide="signal" class="w-3 h-3"></i><i data-lucide="wifi" class="w-3 h-3"></i><i data-lucide="battery-full" class="w-4 h-4"></i></div></div>
+            <div class="phone-body">
+                <!-- Cover -->
+                <div class="relative h-40 bg-gradient-to-br from-orange-500 via-rose-500 to-pink-600">
+                    <div class="absolute top-0 left-0 right-0 p-4 pt-12 flex justify-between">
+                        <button class="w-9 h-9 rounded-full bg-black/30 backdrop-blur flex items-center justify-center text-white"><i data-lucide="arrow-left" class="w-4 h-4" stroke-width="1.5"></i></button>
+                        <div class="flex gap-2">
+                            <button class="w-9 h-9 rounded-full bg-black/30 backdrop-blur flex items-center justify-center text-white"><i data-lucide="share-2" class="w-4 h-4" stroke-width="1.5"></i></button>
+                            <button class="w-9 h-9 rounded-full bg-black/30 backdrop-blur flex items-center justify-center text-white"><i data-lucide="heart" class="w-4 h-4" stroke-width="1.5"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shop info -->
+                <div class="px-5 -mt-8 relative">
+                    <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 mb-4">
+                        <div class="flex items-start gap-3 mb-3">
+                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-orange-500 to-rose-500 flex items-center justify-center text-3xl border-4 border-slate-900 -mt-10 shrink-0">🍽️</div>
+                            <div class="flex-1 min-w-0 pt-1">
+                                <div class="flex items-center gap-1.5">
+                                    <h2 class="text-base font-medium text-white truncate">Le Marché Yopougon</h2>
+                                    <i data-lucide="badge-check" class="w-4 h-4 text-indigo-400" stroke-width="1.5"></i>
+                                </div>
+                                <p class="text-xs font-light text-slate-500">Alimentation · 1.2 km</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4 text-xs font-light text-slate-400">
+                            <div class="flex items-center gap-1"><i data-lucide="star" class="w-3 h-3 text-amber-400 fill-amber-400" stroke-width="1.5"></i><span class="text-amber-400 font-normal">4.8</span><span>(248)</span></div>
+                            <div class="flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3 text-emerald-400" stroke-width="1.5"></i><span class="text-emerald-400">Ouvert</span></div>
+                            <div class="flex items-center gap-1"><i data-lucide="truck" class="w-3 h-3" stroke-width="1.5"></i><span>Livraison</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Tabs -->
+                    <div class="flex gap-5 border-b border-slate-800 mb-4 px-1">
+                        <button class="pb-2 text-xs font-medium text-indigo-400 border-b-2 border-indigo-400 relative top-px">Produits</button>
+                        <button class="pb-2 text-xs font-light text-slate-400">Avis</button>
+                        <button class="pb-2 text-xs font-light text-slate-400">Infos</button>
+                    </div>
+
+                    <!-- Products grid -->
+                    <div class="grid grid-cols-2 gap-3 pb-6">
+                        <div class="rounded-2xl bg-slate-900/40 border border-slate-800/60 overflow-hidden">
+                            <div class="h-24 bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-4xl">🍅</div>
+                            <div class="p-2.5">
+                                <p class="text-xs font-medium text-white truncate">Tomates fraîches</p>
+                                <p class="text-[10px] font-light text-slate-500 mb-1.5">1 kg</p>
+                                <div class="flex justify-between items-center">
+                                    <p class="text-sm font-medium text-indigo-400">1 200 <span class="text-[10px] font-light text-slate-500">XOF</span></p>
+                                    <button class="w-6 h-6 rounded-full bg-indigo-500 flex items-center justify-center text-white"><i data-lucide="plus" class="w-3 h-3" stroke-width="2"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="rounded-2xl bg-slate-900/40 border border-slate-800/60 overflow-hidden">
+                            <div class="h-24 bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-4xl">🥬</div>
+                            <div class="p-2.5">
+                                <p class="text-xs font-medium text-white truncate">Salade verte</p>
+                                <p class="text-[10px] font-light text-slate-500 mb-1.5">Lot de 3</p>
+                                <div class="flex justify-between items-center">
+                                    <p class="text-sm font-medium text-indigo-400">800 <span class="text-[10px] font-light text-slate-500">XOF</span></p>
+                                    <button class="w-6 h-6 rounded-full bg-indigo-500 flex items-center justify-center text-white"><i data-lucide="plus" class="w-3 h-3" stroke-width="2"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="rounded-2xl bg-slate-900/40 border border-slate-800/60 overflow-hidden">
+                            <div class="h-24 bg-gradient-to-br from-yellow-400 to-amber-600 flex items-center justify-center text-4xl">🍌</div>
+                            <div class="p-2.5">
+                                <p class="text-xs font-medium text-white truncate">Bananes mûres</p>
+                                <p class="text-[10px] font-light text-slate-500 mb-1.5">1 régime</p>
+                                <div class="flex justify-between items-center">
+                                    <p class="text-sm font-medium text-indigo-400">2 500 <span class="text-[10px] font-light text-slate-500">XOF</span></p>
+                                    <button class="w-6 h-6 rounded-full bg-indigo-500 flex items-center justify-center text-white"><i data-lucide="plus" class="w-3 h-3" stroke-width="2"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="rounded-2xl bg-slate-900/40 border border-slate-800/60 overflow-hidden">
+                            <div class="h-24 bg-gradient-to-br from-orange-400 to-red-600 flex items-center justify-center text-4xl">🌶️</div>
+                            <div class="p-2.5">
+                                <p class="text-xs font-medium text-white truncate">Piments rouges</p>
+                                <p class="text-[10px] font-light text-slate-500 mb-1.5">500 g</p>
+                                <div class="flex justify-between items-center">
+                                    <p class="text-sm font-medium text-indigo-400">600 <span class="text-[10px] font-light text-slate-500">XOF</span></p>
+                                    <button class="w-6 h-6 rounded-full bg-indigo-500 flex items-center justify-center text-white"><i data-lucide="plus" class="w-3 h-3" stroke-width="2"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Floating cart -->
+                <div class="absolute bottom-4 left-4 right-4 p-3 rounded-2xl gradient-card shadow-2xl shadow-indigo-500/30 flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center"><i data-lucide="shopping-cart" class="w-4 h-4 text-white" stroke-width="1.5"></i></div>
+                    <div class="flex-1">
+                        <p class="text-xs font-light text-white/80">3 articles</p>
+                        <p class="text-sm font-medium text-white">4 800 XOF</p>
+                    </div>
+                    <button class="px-4 py-2 bg-white text-indigo-600 rounded-xl text-xs font-medium">Voir le panier</button>
+                </div>
+            </div>
+            <div class="home-indicator"></div>
+        </div>
+        <div class="label"><span class="num">10</span>Détail boutique</div>
+    </div>
+
+    <!-- 11. PAY MERCHANT / SCAN -->
+    <div class="relative">
+        <div class="phone-shell">
+            <div class="notch"></div>
+            <div class="status-bar"><span>9:41</span><div class="flex gap-1.5 items-center text-white"><i data-lucide="signal" class="w-3 h-3"></i><i data-lucide="wifi" class="w-3 h-3"></i><i data-lucide="battery-full" class="w-4 h-4"></i></div></div>
+            <div class="phone-body bg-black relative">
+                <!-- Camera mock -->
+                <div class="absolute inset-0 bg-gradient-to-b from-slate-900 via-slate-950 to-black"></div>
+                <div class="absolute inset-0" style="background: repeating-linear-gradient(45deg, rgba(255,255,255,0.02), rgba(255,255,255,0.02) 12px, transparent 12px, transparent 24px);"></div>
+
+                <div class="relative h-full flex flex-col p-5">
+                    <div class="flex items-center justify-between">
+                        <button class="w-9 h-9 rounded-full bg-black/50 backdrop-blur flex items-center justify-center text-white"><i data-lucide="x" class="w-4 h-4" stroke-width="1.5"></i></button>
+                        <h2 class="text-base font-medium text-white">Scanner pour payer</h2>
+                        <button class="w-9 h-9 rounded-full bg-black/50 backdrop-blur flex items-center justify-center text-white"><i data-lucide="zap" class="w-4 h-4" stroke-width="1.5"></i></button>
+                    </div>
+
+                    <!-- Scan area -->
+                    <div class="flex-1 flex items-center justify-center">
+                        <div class="relative w-64 h-64">
+                            <!-- corners -->
+                            <div class="absolute top-0 left-0 w-10 h-10 border-t-4 border-l-4 border-indigo-400 rounded-tl-3xl"></div>
+                            <div class="absolute top-0 right-0 w-10 h-10 border-t-4 border-r-4 border-indigo-400 rounded-tr-3xl"></div>
+                            <div class="absolute bottom-0 left-0 w-10 h-10 border-b-4 border-l-4 border-indigo-400 rounded-bl-3xl"></div>
+                            <div class="absolute bottom-0 right-0 w-10 h-10 border-b-4 border-r-4 border-indigo-400 rounded-br-3xl"></div>
+                            <!-- scan line -->
+                            <div class="absolute inset-x-0 top-1/2 h-1 bg-gradient-to-r from-transparent via-indigo-400 to-transparent shadow-[0_0_20px_4px_rgba(99,102,241,0.6)]"></div>
+                            <!-- inner glow -->
+                            <div class="absolute inset-8 rounded-2xl border border-indigo-500/20 backdrop-blur-sm"></div>
+                        </div>
+                    </div>
+
+                    <p class="text-center text-sm font-light text-slate-300 mb-4">Pointez votre appareil sur un QR EyesPay</p>
+
+                    <!-- Modes -->
+                    <div class="flex justify-center gap-3 mb-6">
+                        <button class="px-5 py-2 rounded-full bg-white/10 backdrop-blur text-white text-xs font-medium border border-white/20">QR Code</button>
+                        <button class="px-5 py-2 rounded-full bg-transparent text-slate-400 text-xs font-light">Code marchand</button>
+                    </div>
+
+                    <!-- Alternatives -->
+                    <div class="grid grid-cols-3 gap-3">
+                        <button class="p-3 rounded-2xl bg-slate-900/80 backdrop-blur border border-slate-800 flex flex-col items-center gap-1">
+                            <i data-lucide="image" class="w-5 h-5 text-slate-300" stroke-width="1.5"></i>
+                            <span class="text-[10px] font-light text-slate-400">Galerie</span>
+                        </button>
+                        <button class="p-3 rounded-2xl bg-slate-900/80 backdrop-blur border border-slate-800 flex flex-col items-center gap-1">
+                            <i data-lucide="phone" class="w-5 h-5 text-slate-300" stroke-width="1.5"></i>
+                            <span class="text-[10px] font-light text-slate-400">Numéro</span>
+                        </button>
+                        <button class="p-3 rounded-2xl bg-slate-900/80 backdrop-blur border border-slate-800 flex flex-col items-center gap-1">
+                            <i data-lucide="contact" class="w-5 h-5 text-slate-300" stroke-width="1.5"></i>
+                            <span class="text-[10px] font-light text-slate-400">Contacts</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="home-indicator"></div>
+        </div>
+        <div class="label"><span class="num">11</span>Scanner / Payer marchand</div>
+    </div>
+
+    <!-- 12. PAYMENT CONFIRMATION -->
+    <div class="relative">
+        <div class="phone-shell">
+            <div class="notch"></div>
+            <div class="status-bar"><span>9:41</span><div class="flex gap-1.5 items-center"><i data-lucide="signal" class="w-3 h-3"></i><i data-lucide="wifi" class="w-3 h-3"></i><i data-lucide="battery-full" class="w-4 h-4"></i></div></div>
+            <div class="phone-body flex flex-col">
+                <!-- Success Animation -->
+                <div class="relative flex-1 flex flex-col items-center justify-center px-6 text-center">
+                    <div class="absolute top-1/4 left-1/2 -translate-x-1/2 w-64 h-64 bg-emerald-500/10 blur-3xl rounded-full"></div>
+                    <div class="relative w-24 h-24 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center mb-6 shadow-2xl shadow-emerald-500/20">
+                        <div class="w-16 h-16 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-500/40">
+                            <i data-lucide="check" class="w-8 h-8 text-white" stroke-width="2.5"></i>
+                        </div>
+                    </div>
+                    <h2 class="text-2xl font-medium tracking-tight text-white mb-2">Paiement réussi 🎉</h2>
+                    <p class="text-sm font-light text-slate-400 mb-6">Votre paiement a été effectué avec succès</p>
+
+                    <div class="text-center mb-7">
+                        <p class="text-4xl font-medium text-white tracking-tighter">7 500 <span class="text-base font-light text-slate-400">XOF</span></p>
+                        <p class="text-xs font-light text-slate-500 mt-1">vers Boutique Le Marché</p>
+                    </div>
+
+                    <!-- Receipt -->
+                    <div class="w-full p-4 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-3 text-left">
+                        <div class="flex justify-between items-center pb-3 border-b border-slate-800">
+                            <div class="flex items-center gap-2">
+                                <div class="w-7 h-7 rounded-lg bg-orange-500/20 flex items-center justify-center text-sm">🍽️</div>
+                                <div>
+                                    <p class="text-xs font-medium text-white">Le Marché Yopougon</p>
+                                    <p class="text-[10px] font-light text-slate-500">Marchand vérifié</p>
+                                </div>
+                            </div>
+                            <i data-lucide="badge-check" class="w-4 h-4 text-indigo-400" stroke-width="1.5"></i>
+                        </div>
+                        <div class="space-y-2 text-xs font-light">
+                            <div class="flex justify-between"><span class="text-slate-500">Référence</span><span class="text-slate-200 font-normal">EYE-PAY-8821</span></div>
+                            <div class="flex justify-between"><span class="text-slate-500">Date</span><span class="text-slate-200 font-normal">15 mai 2026, 09:42</span></div>
+                            <div class="flex justify-between"><span class="text-slate-500">Articles</span><span class="text-slate-200 font-normal">3 articles</span></div>
+                            <div class="flex justify-between"><span class="text-slate-500">Frais</span><span class="text-slate-200 font-normal">0 XOF</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="px-6 pb-10 space-y-3">
+                    <button class="w-full py-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/40 text-indigo-300 text-sm font-medium flex items-center justify-center gap-2">
+                        <i data-lucide="star" class="w-4 h-4" stroke-width="1.5"></i>
+                        Laisser un avis
+                    </button>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button class="py-3 rounded-2xl bg-slate-900/60 border border-slate-800 text-slate-200 text-xs font-normal flex items-center justify-center gap-2">
+                            <i data-lucide="share-2" class="w-4 h-4" stroke-width="1.5"></i> Partager
+                        </button>
+                        <button class="py-3 rounded-2xl gradient-card text-white text-xs font-medium shadow-lg shadow-indigo-500/30">Terminer</button>
+                    </div>
+                </div>
+            </div>
+            <div class="home-indicator"></div>
+        </div>
+        <div class="label"><span class="num">12</span>Confirmation paiement</div>
+    </div>
+
+</div>
+
+
+<!-- ============================================== -->
+<!-- SECTION 4 : TONTINE & SOCIAL -->
+<!-- ============================================== -->
+<div class="section-divider">04 — Tontines &amp; Social</div>
+<div class="grid-phones">
+
+    <!-- 13. TONTINE LIST -->
+    <div class="relative">
+        <div class="phone-shell">
+            <div class="notch"></div>
+            <div class="status-bar"><span>9:41</span><div class="flex gap-1.5 items-center"><i data-lucide="signal" class="w-3 h-3"></i><i data-lucide="wifi" class="w-3 h-3"></i><i data-lucide="battery-full" class="w-4 h-4"></i></div></div>
+            <div class="phone-body pb-24">
+                <div class="px-5 pt-3 pb-4">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h2 class="text-xl font-medium text-white tracking-tight">Mes Tontines</h2>
+                            <p class="text-xs font-light text-slate-500 mt-0.5">3 groupes actifs</p>
+                        </div>
+                        <button class="w-10 h-10 rounded-full gradient-card flex items-center justify-center text-white shadow-lg shadow-indigo-500/30"><i data-lucide="plus" class="w-5 h-5" stroke-width="1.5"></i></button>
+                    </div>
+
+                    <!-- Stats -->
+                    <div class="p-4 rounded-2xl bg-gradient-to-br from-pink-500/10 via-purple-500/5 to-indigo-500/10 border border-pink-500/20">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-light text-slate-400">Total épargné</span>
+                            <i data-lucide="piggy-bank" class="w-4 h-4 text-pink-400" stroke-width="1.5"></i>
+                        </div>
+                        <p class="text-2xl font-medium text-white">175 000 <span class="text-sm font-light text-slate-400">XOF</span></p>
+                        <div class="flex items-center gap-1.5 mt-1.5 text-xs font-light text-emerald-400">
+                            <i data-lucide="trending-up" class="w-3.5 h-3.5" stroke-width="1.5"></i>
+                            <span>+25 000 ce mois</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter tabs -->
+                <div class="px-5 flex gap-2 mb-4">
+                    <button class="chip bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">Actives (3)</button>
+                    <button class="chip bg-slate-900/60 text-slate-400 border border-slate-800">Terminées</button>
+                    <button class="chip bg-slate-900/60 text-slate-400 border border-slate-800">Invitations</button>
+                </div>
+
+                <!-- Tontine cards -->
+                <div class="px-5 space-y-3">
+                    <div class="p-4 rounded-2xl bg-slate-900/40 border border-slate-800/60">
+                        <div class="flex items-start gap-3 mb-3">
+                            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center text-xl shrink-0">👨‍👩‍👧</div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-medium text-white">Tontine Famille</p>
+                                <p class="text-[11px] font-light text-slate-500">8 membres · Mensuel</p>
+                            </div>
+                            <span class="chip bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">En cours</span>
+                        </div>
+                        <div class="mb-2">
+                            <div class="flex justify-between text-xs font-light mb-1.5">
+                                <span class="text-slate-400">Objectif 400 000</span>
+                                <span class="text-indigo-300 font-medium">75%</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-pink-500 to-indigo-500 rounded-full" style="width: 75%"></div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between pt-2">
+                            <div class="flex -space-x-2">
+                                <img src="https://i.pravatar.cc/40?img=10" class="w-6 h-6 rounded-full border-2 border-slate-900">
+                                <img src="https://i.pravatar.cc/40?img=11" class="w-6 h-6 rounded-full border-2 border-slate-900">
+                                <img src="https://i.pravatar.cc/40?img=12" class="w-6 h-6 rounded-full border-2 border-slate-900">
+                                <div class="w-6 h-6 rounded-full bg-slate-800 border-2 border-slate-900 flex items-center justify-center text-[9px] font-medium text-slate-300">+5</div>
+                            </div>
+                            <p class="text-[11px] font-light text-amber-400">⏱ Échéance dans 4j</p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-900/40 border border-slate-800/60">
+                        <div class="flex items-start gap-3 mb-3">
+                            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-600 flex items-center justify-center text-xl shrink-0">💼</div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-medium text-white">Tontine Collègues</p>
+                                <p class="text-[11px] font-light text-slate-500">12 membres · Hebdomadaire</p>
+                            </div>
+                            <span class="chip bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">En cours</span>
+                        </div>
+                        <div class="mb-2">
+                            <div class="flex justify-between text-xs font-light mb-1.5">
+                                <span class="text-slate-400">Objectif 600 000</span>
+                                <span class="text-indigo-300 font-medium">40%</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-blue-500 to-cyan-500 rounded-full" style="width: 40%"></div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between pt-2">
+                            <div class="flex -space-x-2">
+                                <img src="https://i.pravatar.cc/40?img=22" class="w-6 h-6 rounded-full border-2 border-slate-900">
+                                <img src="https://i.pravatar.cc/40?img=23" class="w-6 h-6 rounded-full border-2 border-slate-900">
+                                <img src="https://i.pravatar.cc/40?img=24" class="w-6 h-6 rounded-full border-2 border-slate-900">
+                                <div class="w-6 h-6 rounded-full bg-slate-800 border-2 border-slate-900 flex items-center justify-center text-[9px] font-medium text-slate-300">+9</div>
+                            </div>
+                            <p class="text-[11px] font-light text-slate-500">Échéance 30j</p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-900/40 border border-slate-800/60">
+                        <div class="flex items-start gap-3 mb-3">
+                            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-xl shrink-0">🎓</div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-medium text-white">École des enfants</p>
+                                <p class="text-[11px] font-light text-slate-500">5 membres · Trimestriel</p>
+                            </div>
+                            <span class="chip bg-amber-500/10 text-amber-300 border border-amber-500/20">À payer</span>
+                        </div>
+                        <div class="mb-2">
+                            <div class="flex justify-between text-xs font-light mb-1.5">
+                                <span class="text-slate-400">Objectif 250 000</span>
+                                <span class="text-indigo-300 font-medium">92%</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-amber-500 to-orange-500 rounded-full" style="width: 92%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="bottom-nav">
+                <button class="nav-item"><div class="icon-wrap"><i data-lucide="home" class="w-5 h-5" stroke-width="1.5"></i></div><span>Accueil</span></button>
+                <button class="nav-item"><div class="icon-wrap"><i data-lucide="store" class="w-5 h-5" stroke-width="1.5"></i></div><span>Boutiques</span></button>
+                <div class="fab"><i data-lucide="qr-code" class="w-6 h-6" stroke-width="1.5"></i></div>
+                <button class="nav-item active relative"><div class="icon-wrap"><span class="nav-dot"></span><i data-lucide="users" class="w-5 h-5" stroke-width="1.5"></i></div><span>Tontine</span></button>
+                <button class="nav-item"><div class="icon-wrap"><i data-lucide="user" class="w-5 h-5" stroke-width="1.5"></i></div><span>Profil</span></button>
+            </div>
+            <div class="home-indicator"></div>
+        </div>
+        <div class="label"><span class="num">13</span>Liste des Tontines</div>
+    </div>
+
+    <!-- 14. TONTINE DETAIL -->
+    <div class="relative">
+        <div class="phone-shell">
+            <div class="notch"></div>
+            <div class="status-bar"><span>9:41</span><div class="flex gap-1.5 items-center"><i data-lucide="signal" class="w-3 h-3"></i><i data-lucide="wifi" class="w-3 h-3"></i><i data-lucide="battery-full" class="w-4 h-4"></i></div></div>
+            <div class="phone-body">
+                <div class="px-5 pt-3 pb-4 flex items-center justify-between">
+                    <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center text-slate-400"><i data-lucide="arrow-left" class="w-4 h-4" stroke-width="1.5"></i></button>
+                    <h2 class="text-base font-medium text-white">Détail Tontine</h2>
+                    <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center text-slate-400"><i data-lucide="more-horizontal" class="w-4 h-4" stroke-width="1.5"></i></button>
+                </div>
+
+                <!-- Hero -->
+                <div class="mx-5 p-5 rounded-3xl bg-gradient-to-br from-pink-500/20 via-purple-500/10 to-indigo-500/20 border border-pink-500/30 relative overflow-hidden mb-5">
+                    <div class="absolute -top-8 -right-8 w-32 h-32 bg-pink-500/20 blur-3xl rounded-full"></div>
+                    <div class="relative">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center text-2xl">👨‍👩‍👧</div>
+                            <div>
+                                <h3 class="text-lg font-medium text-white tracking-tight">Tontine Famille</h3>
+                                <p class="text-xs font-light text-slate-400">Créée par Mamadou Diallo</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 mb-4">
+                            <div>
+                                <p class="text-[10px] font-light text-slate-500 uppercase tracking-wider mb-1">Collecté</p>
+                                <p class="text-lg font-medium text-white">300 000 <span class="text-xs font-light text-slate-400">XOF</span></p>
+                            </div>
+                            <div>
+                                <p class="text-[10px] font-light text-slate-500 uppercase tracking-wider mb-1">Objectif</p>
+                                <p class="text-lg font-medium text-slate-300">400 000 <span class="text-xs font-light text-slate-400">XOF</span></p>
+                            </div>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-black/30 overflow-hidden mb-1.5">
+                            <div class="h-full bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 rounded-full" style="width: 75%"></div>
+                        </div>
+                        <p class="text-right text-[10px] font-medium text-white">75%</p>
+                    </div>
+                </div>
+
+                <!-- Action -->
+                <div class="mx-5 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center gap-3 mb-5">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center"><i data-lucide="clock" class="w-5 h-5 text-amber-400" stroke-width="1.5"></i></div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-white">Versement dans 4 jours</p>
+                        <p class="text-xs font-light text-amber-200/70">25 000 XOF · 20 mai 2026</p>
+                    </div>
+                    <button class="px-3 py-1.5 bg-amber-500 text-amber-950 rounded-lg text-xs font-medium">Payer</button>
+                </div>
+
+                <!-- Members -->
+                <div class="px-5 mb-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-sm font-medium text-white">Membres (8)</h4>
+                        <button class="text-xs text-indigo-400 font-light">+ Inviter</button>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-900/40 border border-slate-800/60">
+                            <img src="https://i.pravatar.cc/100?img=10" class="w-9 h-9 rounded-full border border-slate-700">
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-normal text-slate-200">Mamadou Diallo</p>
+                                <p class="text-[11px] font-light text-slate-500">Administrateur</p>
+                            </div>
+                            <span class="chip bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">Payé</span>
+                        </div>
+                        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-900/40 border border-slate-800/60">
+                            <img src="https://i.pravatar.cc/100?img=47" class="w-9 h-9 rounded-full border border-slate-700">
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-normal text-slate-200">Aïcha Diallo <span class="text-[10px] text-slate-500">(vous)</span></p>
+                                <p class="text-[11px] font-light text-slate-500">Membre</p>
+                            </div>
+                            <span class="chip bg-amber-500/10 text-amber-300 border border-amber-500/20">En attente</span>
+                        </div>
+                        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-900/40 border border-slate-800/60">
+                            <img src="https://i.pravatar.cc/100?img=33" class="w-9 h-9 rounded-full border border-slate-700">
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-normal text-slate-200">Fatou Konaté</p>
+                                <p class="text-[11px] font-light text-slate-500">Membre</p>
+                            </div>
+                            <span class="chip bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">Payé</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="home-indicator"></div>
+        </div>
+        <div class="label"><span class="num">14</span>Détail Tontine</div>
+    </div>
+
+    <!-- 15. SOCIAL FEED -->
+    <div class="relative">
+        <div class="phone-shell">
+            <div class="notch"></div>
+            <div class="status-bar"><span>9:41</span><div class="flex gap-1.5 items-center"><i data-lucide="signal" class="w-3 h-3"></i><i data-lucide="wifi" class="w-3 h-3"></i><i data-lucide="battery-full" class="w-4 h-4"></i></div></div>
+            <div class="phone-body pb-24">
+                <div class="sticky top-0 bg-slate-950/95 backdrop-blur-md z-10 px-5 pt-3 pb-3 border-b border-slate-800/60 flex items-center justify-between">
+                    <h2 class="text-xl font-medium text-white tracking-tight">Fil d'actualité</h2>
+                    <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center text-slate-400"><i data-lucide="bell" class="w-4 h-4" stroke-width="1.5"></i></button>
+                </div>
+
+                <!-- Stories -->
+                <div class="flex gap-3 px-5 py-4 overflow-x-auto scrollbar-hide">
+                    <div class="flex flex-col items-center gap-1.5 shrink-0">
+                        <div class="w-14 h-14 rounded-full p-0.5 bg-gradient-to-br from-pink-500 via-fuchsia-500 to-indigo-500"><img src="https://i.pravatar.cc/100?img=47" class="w-full h-full rounded-full border-2 border-slate-950"></div>
+                        <span class="text-[10px] font-light text-slate-300">Vous</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-1.5 shrink-0">
+                        <div class="w-14 h-14 rounded-full p-0.5 bg-gradient-to-br from-pink-500 via-fuchsia-500 to-indigo-500"><img src="https://i.pravatar.cc/100?img=33" class="w-full h-full rounded-full border-2 border-slate-950"></div>
+                        <span class="text-[10px] font-light text-slate-400">Fatou</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-1.5 shrink-0">
+                        <div class="w-14 h-14 rounded-full p-0.5 bg-gradient-to-br from-pink-500 via-fuchsia-500 to-indigo-500"><img src="https://i.pravatar.cc/100?img=12" class="w-full h-full rounded-full border-2 border-slate-950"></div>
+                        <span class="text-[10px] font-light text-slate-400">Kouamé</span>
+                    </div>
+                    <div class="flex flex-col items-center gap-1.5 shrink-0">
+                        <div class="w-14 h-14 rounded-full p-0.5 bg-slate-700"><img src="https://i.pravatar.cc/100?img=22" class="w-full h-full rounded-full border-2 border-slate-950"></div>
+                        <span class="text-[10px] font-light text-slate-400">Awa</span>
+                    </div>
+                </div>
+
+                <!-- Post 1 (review) -->
+                <div class="px-5 mb-5">
+                    <div class="rounded-2xl bg-slate-900/40 border border-slate-800/60 overflow-hidden">
+                        <div class="p-3 flex items-center gap-3">
+                            <img src="https://i.pravatar.cc/100?img=33" class="w-9 h-9 rounded-full border border-slate-700">
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-1">
+                                    <p class="text-sm font-medium text-white">Fatou Konaté</p>
+                                    <i data-lucide="badge-check" class="w-3.5 h-3.5 text-indigo-400" stroke-width="1.5"></i>
+                                </div>
+                                <p class="text-[11px] font-light text-slate-500">il y a 2h · ⭐ Avis vérifié</p>
+                            </div>
+                            <button><i data-lucide="more-horizontal" class="w-4 h-4 text-slate-400" stroke-width="1.5"></i></button>
+                        </div>
+                        <div class="px-3 pb-3">
+                            <div class="flex items-center gap-1 mb-2">
+                                <i data-lucide="star" class="w-3.5 h-3.5 text-amber-400 fill-amber-400" stroke-width="1.5"></i>
+                                <i data-lucide="star" class="w-3.5 h-3.5 text-amber-400 fill-amber-400" stroke-width="1.5"></i>
+                                <i data-lucide="star" class="w-3.5 h-3.5 text-amber-400 fill-amber-400" stroke-width="1.5"></i>
+                                <i data-lucide="star" class="w-3.5 h-3.5 text-amber-400 fill-amber-400" stroke-width="1.5"></i>
+                                <i data-lucide="star" class="w-3.5 h-3.5 text-amber-400 fill-amber-400" stroke-width="1.5"></i>
+                                <span class="text-xs font-medium text-amber-400 ml-1">5.0</span>
+                                <span class="text-[11px] font-light text-slate-500">· Boutique Le Marché</span>
+                            </div>
+                            <p class="text-sm font-light text-slate-200 leading-relaxed">Livraison rapide et produits frais ! Les tomates étaient parfaites pour mon attiéké du dimanche 🍅 Je recommande vraiment cette boutique.</p>
+                        </div>
+                        <div class="h-44 bg-gradient-to-br from-orange-500 via-rose-500 to-red-600 flex items-center justify-center text-6xl">🍅</div>
+                        <div class="p-3 flex items-center justify-between text-slate-400">
+                            <div class="flex items-center gap-5 text-sm">
+                                <button class="flex items-center gap-1.5"><i data-lucide="heart" class="w-4 h-4" stroke-width="1.5"></i><span class="text-xs font-light">128</span></button>
+                                <button class="flex items-center gap-1.5"><i data-lucide="message-circle" class="w-4 h-4" stroke-width="1.5"></i><span class="text-xs font-light">24</span></button>
+                                <button class="flex items-center gap-1.5"><i data-lucide="share-2" class="w-4 h-4" stroke-width="1.5"></i><span class="text-xs font-light">12</span></button>
+                            </div>
+                            <button><i data-lucide="bookmark" class="w-4 h-4" stroke-width="1.5"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Promo Card -->
+                <div class="px-5 mb-5">
+                    <div class="rounded-2xl bg-gradient-to-br from-indigo-500/20 to-purple-500/10 border border-indigo-500/30 p-4 relative overflow-hidden">
+                        <span class="chip bg-indigo-500/30 text-indigo-200 border border-indigo-400/40 w-fit mb-2">📢 Publicité</span>
+                        <p class="text-sm font-medium text-white mt-1">Tech Store CI — Soldes</p>
+                        <p class="text-xs font-light text-slate-300 mt-1 mb-3">Jusqu'à -30% sur les smartphones cette semaine !</p>
+                        <button class="px-4 py-1.5 bg-indigo-500 rounded-lg text-xs font-medium text-white">Découvrir</button>
+                    </div>
+                </div>
+
+                <!-- Post 2 -->
+                <div class="px-5 mb-5">
+                    <div class="rounded-2xl bg-slate-900/40 border border-slate-800/60 p-3">
+                        <div class="flex items-center gap-3 mb-3">
+                            <img src="https://i.pravatar.cc/100?img=12" class="w-9 h-9 rounded-full border border-slate-700">
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-white">Kouamé Adjoua</p>
+                                <p class="text-[11px] font-light text-slate-500">Hier · Public</p>
+                            </div>
+                        </div>
+                        <p class="text-sm font-light text-slate-200 leading-relaxed">Notre tontine de famille a atteint 75% de l'objectif 🎉 Merci à tous pour votre engagement !</p>
+                        <div class="mt-3 p-3 rounded-xl bg-slate-950/60 border border-slate-800 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center text-xl">👨‍👩‍👧</div>
+                            <div class="flex-1">
+                                <p class="text-xs font-medium text-white">Tontine Famille</p>
+                                <p class="text-[10px] font-light text-slate-500">300 000 / 400 000 XOF</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="bottom-nav">
+                <button class="nav-item"><div class="icon-wrap"><i data-lucide="home" class="w-5 h-5" stroke-width="1.5"></i></div><span>Accueil</span></button>
+                <button class="nav-item"><div class="icon-wrap"><i data-lucide="store" class="w-5 h-5" stroke-width="1.5"></i></div><span>Boutiques</span></button>
+                <div class="fab"><i data-lucide="qr-code" class="w-6 h-6" stroke-width="1.5"></i></div>
+                <button class="nav-item"><div class="icon-wrap"><i data-lucide="users" class="w-5 h-5" stroke-width="1.5"></i></div><span>Tontine</span></button>
+                <button class="nav-item"><div class="icon-wrap"><i data-lucide="user" class="w-5 h-5" stroke-width="1.5"></i></div><span>Profil</span></button>
+            </div>
+            <div class="home-indicator"></div>
+        </div>
+        <div class="label"><span class="num">15</span>Fil social (Avis &amp; Pubs)</div>
+    </div>
+
+    <!-- 16. CHAT / MESSAGES -->
+    <div class="relative">
+        <div class="phone-shell">
+            <div class="notch"></div>
+            <div class="status-bar"><span>9:41</span><div class="flex gap-1.5 items-center"><i data-lucide="signal" class="w-3 h-3"></i><i data-lucide="wifi" class="w-3 h-3"></i><i data-lucide="battery-full" class="w-4 h-4"></i></div></div>
+            <div class="phone-body flex flex-col">
+                <!-- Header -->
+                <div class="px-5 pt-3 pb-3 border-b border-slate-800/60 flex items-center gap-3">
+                    <button class="text-slate-400"><i data-lucide="arrow-left" class="w-5 h-5" stroke-width="1.5"></i></button>
+                    <div class="relative">
+                        <img src="https://i.pravatar.cc/100?img=33" class="w-10 h-10 rounded-full border border-slate-700">
+                        <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 border-2 border-slate-950"></span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-white">Fatou Konaté</p>
+                        <p class="text-[11px] font-light text-emerald-400">En ligne</p>
+                    </div>
+                    <button class="text-slate-400"><i data-lucide="phone" class="w-4 h-4" stroke-width="1.5"></i></button>
+                    <button class="text-slate-400"><i data-lucide="more-vertical" class="w-4 h-4" stroke-width="1.5"></i></button>
+                </div>
+
+                <!-- Messages -->
+                <div class="flex-1 px-5 py-4 space-y-3 overflow-y-auto">
+                    <div class="text-center"><span class="text-[10px] font-light text-slate-500 bg-slate-900/60 px-3 py-1 rounded-full">Aujourd'hui</span></div>
+
+                    <div class="flex gap-2 items-end">
+                        <img src="https://i.pravatar.cc/100?img=33" class="w-6 h-6 rounded-full">
+                        <div class="max-w-[70%]">
+                            <div class="px-3.5 py-2.5 rounded-2xl rounded-bl-md bg-slate-900/80 border border-slate-800">
+                                <p class="text-sm font-light text-slate-200">Salut Aïcha ! Tu as bien reçu mon paiement ?</p>
+                            </div>
+                            <p class="text-[10px] font-light text-slate-500 mt-1 ml-2">09:12</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col items-end gap-1">
+                        <div class="max-w-[70%]">
+                            <div class="px-3.5 py-2.5 rounded-2xl rounded-br-md gradient-card">
+                                <p class="text-sm font-light text-white">Oui parfait merci 🙏</p>
+                            </div>
+                            <p class="text-[10px] font-light text-slate-500 mt-1 mr-2 text-right">09:13 · Lu</p>
+                        </div>
+                    </div>
+
+                    <!-- Payment bubble -->
+                    <div class="flex flex-col items-end gap-1">
+                        <div class="max-w-[80%]">
+                            <div class="p-3 rounded-2xl rounded-br-md bg-gradient-to-br from-emerald-500/20 to-emerald-600/10 border border-emerald-500/30">
+                                <div class="flex items-center gap-2 mb-1.5">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400" stroke-width="1.5"></i>
+                                    <span class="text-[10px] font-medium text-emerald-300 uppercase tracking-wider">Paiement reçu</span>
+                                </div>
+                                <p class="text-base font-medium text-white">+15 000 XOF</p>
+                                <p class="text-[10px] font-light text-slate-400 mt-1">Réf: EYE-PAY-7721</p>
+                            </div>
+                            <p class="text-[10px] font-light text-slate-500 mt-1 mr-2 text-right">09:15</p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2 items-end">
+                        <img src="https://i.pravatar.cc/100?img=33" class="w-6 h-6 rounded-full">
+                        <div class="max-w-[70%]">
+                            <div class="px-3.5 py-2.5 rounded-2xl rounded-bl-md bg-slate-900/80 border border-slate-800">
+                                <p class="text-sm font-light text-slate-200">On se voit demain pour la tontine ? 😊</p>
+                            </div>
+                            <p class="text-[10px] font-light text-slate-500 mt-1 ml-2">09:18</p>
+                        </div>
+                    </div>
+
+                    <!-- typing indicator -->
+                    <div class="flex gap-2 items-end">
+                        <img src="https://i.pravatar.cc/100?img=33" class="w-6 h-6 rounded-full">
+                        <div class="px-4 py-3 rounded-2xl rounded-bl-md bg-slate-900/80 border border-slate-800 flex gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Input -->
+                <div class="px-3 pb-6 pt-2 border-t border-slate-800/60 flex items-center gap-2">
+                    <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center text-indigo-400"><i data-lucide="plus" class="w-4 h-4" stroke-width="1.5"></i></button>
+                    <div class="flex-1 relative">
+                        <input placeholder="Message..." class="w-full bg-slate-900/60 border border-slate-800 rounded-full py-2.5 pl-4 pr-12 text-sm text-white placeholder-slate-500">
+                        <button class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500"><i data-lucide="smile" class="w-4 h-4" stroke-width="1.5"></i></button>
+                    </div>
+                    <button class="w-9 h-9 rounded-full gradient-card flex items-center justify-center text-white"><i data-lucide="send" class="w-4 h-4" stroke-width="1.5"></i></button>
+                </div>
+            </div>
+            <div class="home-indicator"></div>
+        </div>
+        <div class="label"><span class="num">16</span>Messagerie</div>
+    </div>
+
+</div>
+
+
+<!-- ============================================== -->
+<!-- SECTION 5 : PROFIL & NOTIFICATIONS -->
+<!-- ============================================== -->
+<div class="section-divider">05 — Profil &amp; Notifications</div>
+<div class="grid-phones">
+
+    <!-- 17. NOTIFICATIONS -->
+    <div class="relative">
+        <div class="phone-shell">
+            <div class="notch"></div>
+            <div class="status-bar"><span>9:41</span><div class="flex gap-1.5 items-center"><i data-lucide="signal" class="w-3 h-3"></i><i data-lucide="wifi" class="w-3 h-3"></i><i data-lucide="battery-full" class="w-4 h-4"></i></div></div>
+            <div class="phone-body">
+                <div class="px-5 pt-3 pb-4 flex items-center justify-between">
+                    <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center text-slate-400"><i data-lucide="arrow-left" class="w-4 h-4" stroke-width="1.5"></i></button>
+                    <h2 class="text-base font-medium text-white">Notifications</h2>
+                    <button class="text-xs text-indigo-400 font-light">Tout lire</button>
+                </div>
+
+                <div class="px-5 flex gap-2 mb-4 overflow-x-auto scrollbar-hide">
+                    <button class="chip bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">Tout (5)</button>
+                    <button class="chip bg-slate-900/60 text-slate-400 border border-slate-800">Transactions</button>
+                    <button class="chip bg-slate-900/60 text-slate-400 border border-slate-800">Alertes</button>
+                    <button class="chip bg-slate-900/60 text-slate-400 border border-slate-800">Système</button>
+                </div>
+
+                <div class="px-5 space-y-2">
+                    <p class="text-xs font-light text-slate-500 uppercase tracking-widest mt-2 mb-1">Nouveau</p>
+                    <div class="flex gap-3 p-3 rounded-2xl bg-indigo-500/5 border border-indigo-500/20 relative">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 flex items-center justify-center shrink-0"><i data-lucide="arrow-down-left" class="w-5 h-5 text-emerald-400" stroke-width="1.5"></i></div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-medium text-white">Paiement reçu</p>
+                            <p class="text-xs font-light text-slate-400 mt-0.5">Vous avez reçu <span class="text-emerald-400 font-normal">15 000 XOF</span> de Kouamé Adjoua</p>
+                            <p class="text-[10px] font-light text-slate-500 mt-1.5">il y a 12 min</p>
+                        </div>
+                        <span class="absolute top-3 right-3 w-2 h-2 rounded-full bg-indigo-500"></span>
+                    </div>
+
+                    <div class="flex gap-3 p-3 rounded-2xl bg-indigo-500/5 border border-indigo-500/20 relative">
+                        <div class="w-10 h-10 rounded-xl bg-amber-500/15 flex items-center justify-center shrink-0"><i data-lucide="clock" class="w-5 h-5 text-amber-400" stroke-width="1.5"></i></div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-medium text-white">Rappel tontine</p>
+                            <p class="text-xs font-light text-slate-400 mt-0.5">Votre versement de 25 000 XOF est dû dans 4 jours pour <span class="text-pink-400 font-normal">Tontine Famille</span>.</p>
+                            <p class="text-[10px] font-light text-slate-500 mt-1.5">il y a 1h</p>
+                        </div>
+                        <span class="absolute top-3 right-3 w-2 h-2 rounded-full bg-indigo-500"></span>
+                    </div>
+
+                    <p class="text-xs font-light text-slate-500 uppercase tracking-widest mt-4 mb-1">Plus tôt</p>
+
+                    <div class="flex gap-3 p-3 rounded-2xl bg-slate-900/30 border border-slate-800/60">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-500/15 flex items-center justify-center shrink-0"><i data-lucide="badge-check" class="w-5 h-5 text-indigo-400" stroke-width="1.5"></i></div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-normal text-slate-200">KYC validé</p>
+                            <p class="text-xs font-light text-slate-500 mt-0.5">Votre identité a été vérifiée avec succès. Plafond augmenté à 500 000 XOF/mois.</p>
+                            <p class="text-[10px] font-light text-slate-500 mt-1.5">Hier · 14:22</p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3 p-3 rounded-2xl bg-slate-900/30 border border-slate-800/60">
+                        <div class="w-10 h-10 rounded-xl bg-rose-500/15 flex items-center justify-center shrink-0"><i data-lucide="alert-triangle" class="w-5 h-5 text-rose-400" stroke-width="1.5"></i></div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-normal text-slate-200">Connexion détectée</p>
+                            <p class="text-xs font-light text-slate-500 mt-0.5">Nouvelle connexion depuis Chrome · Abidjan. Si ce n'était pas vous, sécurisez votre compte.</p>
+                            <p class="text-[10px] font-light text-slate-500 mt-1.5">14 mai · 08:01</p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3 p-3 rounded-2xl bg-slate-900/30 border border-slate-800/60">
+                        <div class="w-10 h-10 rounded-xl bg-fuchsia-500/15 flex items-center justify-center shrink-0"><i data-lucide="gift" class="w-5 h-5 text-fuchsia-400" stroke-width="1.5"></i></div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-normal text-slate-200">Promo Tech Store</p>
+                            <p class="text-xs font-light text-slate-500 mt-0.5">-30% sur les smartphones cette semaine. Profitez-en avant dimanche !</p>
+                            <p class="text-[10px] font-light text-slate-500 mt-1.5">13 mai</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="home-indicator"></div>
+        </div>
+        <div class="label"><span class="num">17</span>Notifications</div>
+    </div>
+
+    <!-- 18. PROFILE -->
+    <div class="relative">
+        <div class="phone-shell">
+            <div class="notch"></div>
+            <div class="status-bar"><span>9:41</span><div class="flex gap-1.5 items-center"><i data-lucide="signal" class="w-3 h-3"></i><i data-lucide="wifi" class="w-3 h-3"></i><i data-lucide="battery-full" class="w-4 h-4"></i></div></div>
+            <div class="phone-body pb-24">
+                <div class="px-5 pt-3 pb-4 flex items-center justify-between">
+                    <h2 class="text-xl font-medium text-white tracking-tight">Profil</h2>
+                    <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center text-slate-400"><i data-lucide="settings" class="w-4 h-4" stroke-width="1.5"></i></button>
+                </div>
+
+                <!-- Profile Card -->
+                <div class="mx-5 p-5 rounded-3xl bg-gradient-to-br from-indigo-500/15 via-purple-500/10 to-slate-900/20 border border-indigo-500/30 mb-5 relative overflow-hidden">
+                    <div class="absolute -top-8 -right-8 w-32 h-32 bg-indigo-500/20 blur-3xl rounded-full"></div>
+                    <div class="relative flex items-center gap-4 mb-4">
+                        <div class="relative">
+                            <img src="https://i.pravatar.cc/200?img=47" class="w-16 h-16 rounded-2xl border-2 border-indigo-500/40">
+                            <button class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-indigo-500 border-2 border-slate-950 flex items-center justify-center"><i data-lucide="pen-line" class="w-3 h-3 text-white" stroke-width="1.5"></i></button>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <h3 class="text-lg font-medium text-white truncate">Aïcha Diallo</h3>
+                                <i data-lucide="badge-check" class="w-4 h-4 text-indigo-400" stroke-width="1.5"></i>
+                            </div>
+                            <p class="text-xs font-light text-slate-400">@aicha.diallo · ID EYE-2841-7763</p>
+                            <span class="chip bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 mt-2 inline-block">Compte Premium</span>
+                        </div>
+                    </div>
+                    <div class="relative grid grid-cols-3 gap-2 pt-3 border-t border-indigo-500/20 text-center">
+                        <div>
+                            <p class="text-base font-medium text-white">87</p>
+                            <p class="text-[10px] font-light text-slate-400">Transactions</p>
+                        </div>
+                        <div class="border-x border-slate-700/50">
+                            <p class="text-base font-medium text-white">3</p>
+                            <p class="text-[10px] font-light text-slate-400">Tontines</p>
+                        </div>
+                        <div>
+                            <p class="text-base font-medium text-emerald-400">90</p>
+                            <p class="text-[10px] font-light text-slate-400">Score</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Menu groups -->
+                <div class="px-5 space-y-2">
+                    <p class="text-[10px] font-medium text-slate-500 uppercase tracking-widest px-1 mb-1">Mon compte</p>
+                    <div class="rounded-2xl bg-slate-900/40 border border-slate-800/60 divide-y divide-slate-800/60">
+                        <button class="flex items-center gap-3 p-3.5 w-full">
+                            <div class="w-9 h-9 rounded-xl bg-indigo-500/10 flex items-center justify-center"><i data-lucide="user" class="w-4 h-4 text-indigo-400" stroke-width="1.5"></i></div>
+                            <span class="flex-1 text-left text-sm font-normal text-slate-200">Informations personnelles</span>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500" stroke-width="1.5"></i>
+                        </button>
+                        <button class="flex items-center gap-3 p-3.5 w-full">
+                            <div class="w-9 h-9 rounded-xl bg-emerald-500/10 flex items-center justify-center"><i data-lucide="shield-check" class="w-4 h-4 text-emerald-400" stroke-width="1.5"></i></div>
+                            <span class="flex-1 text-left text-sm font-normal text-slate-200">Vérification d'identité</span>
+                            <span class="chip bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 mr-1">Validé</span>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500" stroke-width="1.5"></i>
+                        </button>
+                        <button class="flex items-center gap-3 p-3.5 w-full">
+                            <div class="w-9 h-9 rounded-xl bg-amber-500/10 flex items-center justify-center"><i data-lucide="credit-card" class="w-4 h-4 text-amber-400" stroke-width="1.5"></i></div>
+                            <span class="flex-1 text-left text-sm font-normal text-slate-200">Moyens de paiement</span>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500" stroke-width="1.5"></i>
+                        </button>
+                    </div>
+
+                    <p class="text-[10px] font-medium text-slate-500 uppercase tracking-widest px-1 mt-4 mb-1">Sécurité</p>
+                    <div class="rounded-2xl bg-slate-900/40 border border-slate-800/60 divide-y divide-slate-800/60">
+                        <button class="flex items-center gap-3 p-3.5 w-full">
+                            <div class="w-9 h-9 rounded-xl bg-rose-500/10 flex items-center justify-center"><i data-lucide="lock" class="w-4 h-4 text-rose-400" stroke-width="1.5"></i></div>
+                            <span class="flex-1 text-left text-sm font-normal text-slate-200">Mot de passe</span>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500" stroke-width="1.5"></i>
+                        </button>
+                        <button class="flex items-center gap-3 p-3.5 w-full">
+                            <div class="w-9 h-9 rounded-xl bg-cyan-500/10 flex items-center justify-center"><i data-lucide="fingerprint" class="w-4 h-4 text-cyan-400" stroke-width="1.5"></i></div>
+                            <span class="flex-1 text-left text-sm font-normal text-slate-200">Biométrie</span>
+                            <span class="w-9 h-5 rounded-full bg-emerald-500 relative"><span class="absolute right-0.5 top-0.5 w-4 h-4 rounded-full bg-white"></span></span>
+                        </button>
+                        <button class="flex items-center gap-3 p-3.5 w-full">
+                            <div class="w-9 h-9 rounded-xl bg-purple-500/10 flex items-center justify-center"><i data-lucide="scale" class="w-4 h-4 text-purple-400" stroke-width="1.5"></i></div>
+                            <span class="flex-1 text-left text-sm font-normal text-slate-200">Mes litiges</span>
+                            <span class="chip bg-rose-500/10 text-rose-300 border border-rose-500/20 mr-1">1</span>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500" stroke-width="1.5"></i>
+                        </button>
+                    </div>
+
+                    <p class="text-[10px] font-medium text-slate-500 uppercase tracking-widest px-1 mt-4 mb-1">Préférences</p>
+                    <div class="rounded-2xl bg-slate-900/40 border border-slate-800/60 divide-y divide-slate-800/60">
+                        <button class="flex items-center gap-3 p-3.5 w-full">
+                            <div class="w-9 h-9 rounded-xl bg-slate-800 flex items-center justify-center"><i data-lucide="globe" class="w-4 h-4 text-slate-300" stroke-width="1.5"></i></div>
+                            <span class="flex-1 text-left text-sm font-normal text-slate-200">Langue</span>
+                            <span class="text-xs font-light text-slate-400 mr-1">Français</span>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500" stroke-width="1.5"></i>
+                        </button>
+                        <button class="flex items-center gap-3 p-3.5 w-full">
+                            <div class="w-9 h-9 rounded-xl bg-slate-800 flex items-center justify-center"><i data-lucide="help-circle" class="w-4 h-4 text-slate-300" stroke-width="1.5"></i></div>
+                            <span class="flex-1 text-left text-sm font-normal text-slate-200">Centre d'aide</span>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500" stroke-width="1.5"></i>
+                        </button>
+                        <button class="flex items-center gap-3 p-3.5 w-full">
+                            <div class="w-9 h-9 rounded-xl bg-slate-800 flex items-center justify-center"><i data-lucide="log-out" class="w-4 h-4 text-rose-400" stroke-width="1.5"></i></div>
+                            <span class="flex-1 text-left text-sm font-normal text-rose-400">Déconnexion</span>
+                        </button>
+                    </div>
+
+                    <p class="text-center text-[10px] font-light text-slate-600 mt-6 mb-2">EyesPay v1.0.0</p>
+                </div>
+            </div>
+            <div class="bottom-nav">
+                <button class="nav-item"><div class="icon-wrap"><i data-lucide="home" class="w-5 h-5" stroke-width="1.5"></i></div><span>Accueil</span></button>
+                <button class="nav-item"><div class="icon-wrap"><i data-lucide="store" class="w-5 h-5" stroke-width="1.5"></i></div><span>Boutiques</span></button>
+                <div class="fab"><i data-lucide="qr-code" class="w-6 h-6" stroke-width="1.5"></i></div>
+                <button class="nav-item"><div class="icon-wrap"><i data-lucide="users" class="w-5 h-5" stroke-width="1.5"></i></div><span>Tontine</span></button>
+                <button class="nav-item active relative"><div class="icon-wrap"><span class="nav-dot"></span><i data-lucide="user" class="w-5 h-5" stroke-width="1.5"></i></div><span>Profil</span></button>
+            </div>
+            <div class="home-indicator"></div>
+        </div>
+        <div class="label"><span class="num">18</span>Profil &amp; Paramètres</div>
+    </div>
+
+    <!-- 19. LEAVE REVIEW -->
+    <div class="relative">
+        <div class="phone-shell">
+            <div class="notch"></div>
+            <div class="status-bar"><span>9:41</span><div class="flex gap-1.5 items-center"><i data-lucide="signal" class="w-3 h-3"></i><i data-lucide="wifi" class="w-3 h-3"></i><i data-lucide="battery-full" class="w-4 h-4"></i></div></div>
+            <div class="phone-body px-5 pt-3">
+                <div class="flex items-center justify-between mb-6">
+                    <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center text-slate-400"><i data-lucide="x" class="w-4 h-4" stroke-width="1.5"></i></button>
+                    <h2 class="text-base font-medium text-white">Laisser un avis</h2>
+                    <button class="text-xs text-slate-500 font-light">Plus tard</button>
+                </div>
+
+                <!-- Shop -->
+                <div class="p-4 rounded-2xl bg-slate-900/40 border border-slate-800/60 flex items-center gap-3 mb-6">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-500 to-rose-500 flex items-center justify-center text-2xl">🍽️</div>
+                    <div class="flex-1">
+                        <p class="text-sm font-medium text-white">Le Marché Yopougon</p>
+                        <p class="text-xs font-light text-slate-500">Achat le 15 mai · 7 500 XOF</p>
+                    </div>
+                    <i data-lucide="badge-check" class="w-5 h-5 text-indigo-400" stroke-width="1.5"></i>
+                </div>
+
+                <!-- Rating -->
+                <p class="text-center text-sm font-medium text-white mb-1">Comment était votre expérience ?</p>
+                <p class="text-center text-xs font-light text-slate-500 mb-4">Votre avis aide la communauté</p>
+                <div class="flex justify-center gap-2 mb-6">
+                    <i data-lucide="star" class="w-9 h-9 text-amber-400 fill-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.5)]" stroke-width="1"></i>
+                    <i data-lucide="star" class="w-9 h-9 text-amber-400 fill-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.5)]" stroke-width="1"></i>
+                    <i data-lucide="star" class="w-9 h-9 text-amber-400 fill-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.5)]" stroke-width="1"></i>
+                    <i data-lucide="star" class="w-9 h-9 text-amber-400 fill-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.5)]" stroke-width="1"></i>
+                    <i data-lucide="star" class="w-9 h-9 text-slate-700" stroke-width="1"></i>
+                </div>
+                <p class="text-center text-xs font-medium text-amber-400 mb-6">Très bien · 4 / 5</p>
+
+                <!-- Tags -->
+                <p class="text-xs font-light text-slate-500 mb-2">Qu'avez-vous aimé ?</p>
+                <div class="flex flex-wrap gap-2 mb-5">
+                    <button class="chip bg-indigo-500/10 text-indigo-300 border border-indigo-500/30">✓ Livraison rapide</button>
+                    <button class="chip bg-indigo-500/10 text-indigo-300 border border-indigo-500/30">✓ Bonne qualité</button>
+                    <button class="chip bg-slate-900/60 text-slate-400 border border-slate-800">Bon accueil</button>
+                    <button class="chip bg-slate-900/60 text-slate-400 border border-slate-800">Prix corrects</button>
+                    <button class="chip bg-slate-900/60 text-slate-400 border border-slate-800">Propre</button>
+                </div>
+
+                <!-- Comment -->
+                <p class="text-xs font-light text-slate-500 mb-2">Votre commentaire</p>
+                <textarea rows="4" class="w-full bg-slate-900/60 border border-slate-800 rounded-2xl py-3 px-4 text-sm text-white placeholder-slate-500 mb-4 resize-none" placeholder="Partagez votre expérience...">Livraison rapide et tomates parfaites pour mon attiéké 🍅</textarea>
+
+                <!-- Media -->
+                <p class="text-xs font-light text-slate-500 mb-2">Ajouter des photos/vidéos</p>
+                <div class="flex gap-2 mb-5">
+                    <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-orange-500 to-rose-500 flex items-center justify-center text-2xl relative">
+                        🍅
+                        <button class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-rose-500 text-white flex items-center justify-center text-[10px]">×</button>
+                    </div>
+                    <button class="w-16 h-16 rounded-xl bg-slate-900/60 border border-dashed border-slate-700 flex flex-col items-center justify-center gap-0.5">
+                        <i data-lucide="camera" class="w-4 h-4 text-slate-500" stroke-width="1.5"></i>
+                        <span class="text-[9px] font-light text-slate-500">Photo</span>
+                    </button>
+                    <button class="w-16 h-16 rounded-xl bg-slate-900/60 border border-dashed border-slate-700 flex flex-col items-center justify-center gap-0.5">
+                        <i data-lucide="video" class="w-4 h-4 text-slate-500" stroke-width="1.5"></i>
+                        <span class="text-[9px] font-light text-slate-500">Vidéo</span>
+                    </button>
+                </div>
+
+                <!-- Share -->
+                <label class="flex items-center gap-3 p-3 rounded-xl bg-slate-900/40 border border-slate-800/60 mb-4">
+                    <span class="w-9 h-5 rounded-full bg-indigo-500 relative shrink-0"><span class="absolute right-0.5 top-0.5 w-4 h-4 rounded-full bg-white"></span></span>
+                    <span class="text-xs font-light text-slate-300">Partager sur le fil EyesPay</span>
+                </label>
+
+                <button class="w-full py-3.5 rounded-2xl gradient-card text-white font-medium text-sm shadow-lg shadow-indigo-500/30 mb-6">Publier l'avis</button>
+            </div>
+            <div class="home-indicator"></div>
+        </div>
+        <div class="label"><span class="num">19</span>Avis client</div>
+    </div>
+
+    <!-- 20. DISPUTE (LITIGE) -->
+    <div class="relative">
+        <div class="phone-shell">
+            <div class="notch"></div>
+            <div class="status-bar"><span>9:41</span><div class="flex gap-1.5 items-center"><i data-lucide="signal" class="w-3 h-3"></i><i data-lucide="wifi" class="w-3 h-3"></i><i data-lucide="battery-full" class="w-4 h-4"></i></div></div>
+            <div class="phone-body">
+                <div class="px-5 pt-3 pb-4 flex items-center justify-between">
+                    <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center text-slate-400"><i data-lucide="arrow-left" class="w-4 h-4" stroke-width="1.5"></i></button>
+                    <h2 class="text-base font-medium text-white">Litige #LTG-441</h2>
+                    <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center text-slate-400"><i data-lucide="more-horizontal" class="w-4 h-4" stroke-width="1.5"></i></button>
+                </div>
+
+                <!-- Status -->
+                <div class="px-5 mb-5">
+                    <div class="p-4 rounded-2xl bg-gradient-to-br from-amber-500/10 to-rose-500/10 border border-amber-500/30 mb-4">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center"><i data-lucide="scale" class="w-5 h-5 text-amber-400" stroke-width="1.5"></i></div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-white">En instruction</p>
+                                <p class="text-[11px] font-light text-slate-400">Ouvert le 13 mai · Réponse sous 48h</p>
+                            </div>
+                        </div>
+                        <!-- Steps -->
+                        <div class="flex items-center justify-between text-[10px] font-light">
+                            <div class="flex flex-col items-center gap-1 flex-1">
+                                <div class="w-6 h-6 rounded-full bg-emerald-500 flex items-center justify-center"><i data-lucide="check" class="w-3 h-3 text-white" stroke-width="2"></i></div>
+                                <span class="text-emerald-400">Ouvert</span>
+                            </div>
+                            <div class="flex-1 h-px bg-emerald-500 -mx-1"></div>
+                            <div class="flex flex-col items-center gap-1 flex-1">
+                                <div class="w-6 h-6 rounded-full bg-amber-500 flex items-center justify-center animate-pulse"><i data-lucide="loader" class="w-3 h-3 text-white" stroke-width="2"></i></div>
+                                <span class="text-amber-400">Instruction</span>
+                            </div>
+                            <div class="flex-1 h-px bg-slate-700 -mx-1"></div>
+                            <div class="flex flex-col items-center gap-1 flex-1">
+                                <div class="w-6 h-6 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center"><span class="text-slate-500 text-[10px]">3</span></div>
+                                <span class="text-slate-500">Décision</span>
+                            </div>
+                            <div class="flex-1 h-px bg-slate-700 -mx-1"></div>
+                            <div class="flex flex-col items-center gap-1 flex-1">
+                                <div class="w-6 h-6 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center"><span class="text-slate-500 text-[10px]">4</span></div>
+                                <span class="text-slate-500">Résolu</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Order details -->
+                    <p class="text-[10px] font-medium text-slate-500 uppercase tracking-widest mb-2">Commande concernée</p>
+                    <div class="p-3.5 rounded-2xl bg-slate-900/40 border border-slate-800/60 flex items-center gap-3 mb-4">
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-xl">📱</div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-medium text-white truncate">TechStore CI</p>
+                            <p class="text-[11px] font-light text-slate-500">CMD-7821 · 1 article</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-sm font-medium text-rose-400">85 000</p>
+                            <p class="text-[10px] font-light text-slate-500">En séquestre</p>
+                        </div>
+                    </div>
+
+                    <!-- Motif -->
+                    <p class="text-[10px] font-medium text-slate-500 uppercase tracking-widest mb-2">Motif</p>
+                    <div class="p-3 rounded-2xl bg-slate-900/40 border border-slate-800/60 mb-4">
+                        <p class="text-sm font-medium text-white mb-1">Produit non conforme</p>
+                        <p class="text-xs font-light text-slate-400 leading-relaxed">Le téléphone reçu présente un écran fissuré, différent de la description "neuf" annoncée par le vendeur.</p>
+                    </div>
+
+                    <!-- Messages -->
+                    <p class="text-[10px] font-medium text-slate-500 uppercase tracking-widest mb-2">Conversation</p>
+                    <div class="space-y-3">
+                        <div class="flex gap-2 items-start">
+                            <div class="w-7 h-7 rounded-full bg-indigo-500/20 flex items-center justify-center shrink-0"><i data-lucide="shield" class="w-3.5 h-3.5 text-indigo-400" stroke-width="1.5"></i></div>
+                            <div class="flex-1">
+                                <p class="text-[10px] font-medium text-indigo-300 mb-1">EyesPay Support · 14 mai 10:30</p>
+                                <div class="p-3 rounded-xl bg-indigo-500/5 border border-indigo-500/20">
+                                    <p class="text-xs font-light text-slate-300">Bonjour Aïcha, votre litige a été ouvert. Merci d'ajouter des photos comme preuves.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex gap-2 items-start">
+                            <img src="https://i.pravatar.cc/100?img=47" class="w-7 h-7 rounded-full shrink-0">
+                            <div class="flex-1">
+                                <p class="text-[10px] font-medium text-slate-300 mb-1">Vous · 14 mai 11:42</p>
+                                <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-800">
+                                    <p class="text-xs font-light text-slate-300">Voici les photos de l'écran fissuré 📸</p>
+                                </div>
+                                <div class="flex gap-2 mt-2">
+                                    <div class="w-14 h-14 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center text-2xl">📱</div>
+                                    <div class="w-14 h-14 rounded-lg bg-gradient-to-br from-slate-600 to-slate-800 flex items-center justify-center text-2xl">📷</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="w-full mt-5 py-3 rounded-2xl bg-slate-900/60 border border-slate-800 text-slate-200 text-xs font-normal flex items-center justify-center gap-2 mb-6">
+                        <i data-lucide="message-square" class="w-4 h-4" stroke-width="1.5"></i>
+                        Ajouter un message
+                    </button>
+                </div>
+            </div>
+            <div class="home-indicator"></div>
+        </div>
+        <div class="label"><span class="num">20</span>Litige (Dispute)</div>
+    </div>
+
+</div>
+
+
+<!-- ============================================== -->
+<!-- FOOTER -->
+<!-- ============================================== -->
+<footer class="text-center py-16 px-8 border-t border-slate-900 mt-20">
+    <p class="text-slate-500 text-sm font-light mb-2">Maquettes EyesPay — Application mobile utilisateur</p>
+    <p class="text-slate-600 text-xs font-light">20 écrans · Tailwind + Lucide · Conçu pour iOS &amp; Android</p>
+</footer>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>lucide.createIcons();</script>
+</body>
+</html>

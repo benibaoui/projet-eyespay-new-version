@@ -1,0 +1,17 @@
+services:
+  postgres-eyespay:
+    image: postgres:15
+    container_name: postgres-eyespay
+    restart: unless-stopped
+    ports:
+      - '5433:5432'
+    environment:
+      POSTGRES_DB: eyespay_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    volumes:
+      - postgres-eyespay-data:/var/lib/postgresql/data
+
+volumes:
+  postgres-eyespay-data:
+    driver: local

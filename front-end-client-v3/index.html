@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <!-- PWA iOS -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Eyespay" />
+    <link rel="apple-touch-icon" href="/icon-512.png" />
+    <link rel="apple-touch-startup-image" href="/icon-512.png" />
+    <!-- PWA Android + manifest -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#040806" />
+    <link rel="manifest" href="/manifest.json" />
+    <title>Eyespay · V3</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #040806;
+        -webkit-user-select: none; user-select: none;
+        -webkit-touch-callout: none;
+        -webkit-tap-highlight-color: transparent;
+        overscroll-behavior: none;
+      }
+      /* #root en position:fixed + inset:0 :
+         1) Couvre EXACTEMENT l'écran physique (zone home indicator incluse
+            via viewport-fit=cover) → AUCUNE barre noire en bas.
+         2) Un élément fixed avec top+bottom définis a une hauteur calculée
+            définie → les pages enfants en `minHeight:100%` se calculent
+            correctement → pages pleines, jamais coupées.
+         3) overflow-y:auto → les pages longues scrollent normalement.
+         Pas de dvh, pas de display:flex, pas de script de hauteur. */
+      #root {
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        -webkit-overflow-scrolling: touch;
+        background: #040806;
+      }
+      :root {
+        --sat: env(safe-area-inset-top, 0px);
+        --sab: env(safe-area-inset-bottom, 0px);
+        --sal: env(safe-area-inset-left, 0px);
+        --sar: env(safe-area-inset-right, 0px);
+        --vvh: 100dvh;
+      }
+      input, textarea { -webkit-user-select: text; user-select: text; -webkit-appearance: none; appearance: none; }
+      .h-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+      .h-scroll::-webkit-scrollbar { display: none; width: 0; height: 0; }
+      .device-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+      .device-scroll::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+      /* Shimmer skeleton utility */
+      @keyframes shimmer {
+        0% { background-position: -200% 0; }
+        100% { background-position: 200% 0; }
+      }
+      .shimmer-bg {
+        background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.10) 50%, rgba(255,255,255,0.04) 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.6s infinite linear;
+      }
+
+      /* Premium touch/click tactile feedback button */
+      .clickable-action {
+        cursor: pointer !important;
+        transition: transform 0.12s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.12s ease !important;
+        user-select: none;
+      }
+      .clickable-action:active {
+        transform: scale(0.96) !important;
+        opacity: 0.82 !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+    <script>
+      /* ──────────────────────────────────────────────────────────
+         Fix clavier mobile — SANS barre fixe ni réservation de zone.
+         Objectif : que les pages ne "restent pas soulevées" après la
+         fermeture du clavier, et que le champ focalisé reste visible.
+
+         Principe :
+         - On NE touche à AUCUN style global (pas de dvh, pas de hauteur
+           fixe) → la barre noire ne peut pas réapparaître.
+         - À la fermeture du clavier (blur), on remet le document
+           exactement à sa place (scroll fenêtre à 0) pour annuler tout
+           décalage résiduel laissé par iOS.
+         - À l'ouverture (focus), on amène doucement le champ dans la
+           vue, sans forcer de "saut".
+         ────────────────────────────────────────────────────────── */
+      (function () {
+        function isField(el) {
+          if (!el) return false;
+          var tag = el.tagName;
+          return tag === 'INPUT' || tag === 'TEXTAREA' || el.isContentEditable;
+        }
+
+        /* Quand un champ reçoit le focus : le rendre visible en douceur.
+           On attend un court instant que le clavier soit affiché. */
+        document.addEventListener('focusin', function (e) {
+          if (!isField(e.target)) return;
+          var el = e.target;
+          setTimeout(function () {
+            if (typeof el.scrollIntoView === 'function') {
+              el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            }
+          }, 300);
+        });
+
+        /* Quand le champ perd le focus (clavier qui se ferme) :
+           on annule tout décalage résiduel du document. */
+        document.addEventListener('focusout', function (e) {
+          if (!isField(e.target)) return;
+          setTimeout(function () {
+            /* Aucun autre champ actif → on remet la fenêtre à plat. */
+            if (!isField(document.activeElement)) {
+              window.scrollTo(0, 0);
+              if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
+            }
+          }, 100);
+        });
+
+        /* Sécurité supplémentaire : si le viewport visuel change (clavier
+           qui se ferme) et qu'aucun champ n'est focalisé, on remet à 0. */
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener('resize', function () {
+            if (!isField(document.activeElement)) {
+              window.scrollTo(0, 0);
+            }
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

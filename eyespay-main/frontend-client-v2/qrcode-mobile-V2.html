@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EyesPay V2 - QR Code Mobile</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 20px;
+      padding: 40px;
+      text-align: center;
+      max-width: 400px;
+      width: 90%;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+    }
+    .logo {
+      font-size: 28px;
+      font-weight: 700;
+      color: #6366f1;
+      margin-bottom: 6px;
+      letter-spacing: -0.5px;
+    }
+    .subtitle {
+      font-size: 13px;
+      color: #94a3b8;
+      margin-bottom: 32px;
+    }
+    #qrcode {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 28px;
+    }
+    #qrcode canvas, #qrcode img {
+      border-radius: 12px;
+      border: 6px solid #fff;
+    }
+    .url-box {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 14px;
+      color: #6366f1;
+      word-break: break-all;
+      margin-bottom: 20px;
+      font-weight: 500;
+    }
+    .instructions {
+      font-size: 12px;
+      color: #64748b;
+      line-height: 1.6;
+    }
+    .instructions strong {
+      color: #94a3b8;
+    }
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: #22c55e;
+      border-radius: 50%;
+      margin-right: 6px;
+      animation: pulse 1.5s infinite;
+    }
+    .status {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #22c55e;
+      margin-top: 20px;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">EyesPay V2</div>
+    <div class="subtitle">Frontend Client — Accès mobile</div>
+    <div id="qrcode"></div>
+    <div class="url-box" id="url-display"></div>
+    <div class="instructions">
+      <strong>Comment l'utiliser :</strong><br>
+      Assurez-vous que votre mobile est sur le <strong>même réseau WiFi</strong>,
+      puis scannez le QR code avec l'appareil photo.
+    </div>
+    <div class="status">
+      <span class="dot"></span> Serveur actif
+    </div>
+  </div>
+
+  <script>
+    const url = "http://192.168.1.11:5175";
+    document.getElementById("url-display").textContent = url;
+    new QRCode(document.getElementById("qrcode"), {
+      text: url,
+      width: 220,
+      height: 220,
+      colorDark: "#000000",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.H
+    });
+  </script>
+</body>
+</html>

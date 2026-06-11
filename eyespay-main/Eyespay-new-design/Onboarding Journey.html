@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Eyespay — Parcours d'onboarding (J0 → J30)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; font-family: 'Inter', system-ui, sans-serif; color: #f0f4ef; }
+  body {
+    background:
+      radial-gradient(60% 40% at 20% 10%, rgba(74,222,128,0.08) 0%, transparent 70%),
+      radial-gradient(50% 50% at 80% 90%, rgba(163,230,53,0.05) 0%, transparent 70%),
+      #050a08;
+  }
+  .device-scroll, .h-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+  .device-scroll::-webkit-scrollbar,
+  .h-scroll::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+  /* iframe wrapper to embed existing pages inside artboards */
+  .full-iframe-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 28px; }
+  .full-iframe-wrap iframe {
+    position: absolute;
+    width: 412px; height: 854px;
+    left: 50%; top: 0;
+    transform: translateX(-50%) scale(0.92);
+    transform-origin: top center;
+    border: 0;
+  }
+  .open-pill {
+    position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+    padding: 6px 12px; border-radius: 999px;
+    background: rgba(0,0,0,0.65); backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.18);
+    color: #fff; font-size: 11px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 4px;
+    text-decoration: none; z-index: 5;
+  }
+</style>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+  <template id="__bundler_thumbnail" data-bg-color="#050a08">
+    <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#4ade80" />
+          <stop offset="100%" stop-color="#16a34a" />
+        </linearGradient>
+      </defs>
+      <rect width="1200" height="800" fill="#050a08" />
+      <g transform="translate(360 200)">
+        <rect x="0" y="0" width="120" height="240" rx="22" fill="url(#g)" opacity="0.85" />
+        <rect x="180" y="0" width="120" height="240" rx="22" fill="url(#g)" opacity="0.65" />
+        <rect x="360" y="0" width="120" height="240" rx="22" fill="url(#g)" opacity="0.45" />
+      </g>
+      <text x="600" y="600" font-family="Inter, sans-serif" font-size="56" font-weight="800" fill="#a3e635" text-anchor="middle" letter-spacing="-1">Eyespay</text>
+      <text x="600" y="650" font-family="Inter, sans-serif" font-size="22" font-weight="600" fill="rgba(255,255,255,0.55)" text-anchor="middle">Onboarding Journey</text>
+    </svg>
+  </template>
+
+  <div id="root"></div>
+
+  <script type="text/babel" src="shared.jsx"></script>
+  <script type="text/babel" src="design-canvas.jsx"></script>
+  <script type="text/babel" src="journey-shared.jsx"></script>
+  <script type="text/babel" src="journey-profile-messages.jsx"></script>
+  <script type="text/babel" src="journey-messages-flow.jsx"></script>
+  <script type="text/babel" src="journey-notif-invest.jsx"></script>
+  <script type="text/babel" src="journey-wallet-home.jsx"></script>
+
+  <script type="text/babel">
+    const ACCENT = '#a3e635';
+
+    // Wrapper for an existing page rendered via iframe
+    function FullPage({ src, label }) {
+      return (
+        <div className="full-iframe-wrap">
+          <iframe src={src} title={label} />
+          <a className="open-pill" href={src} target="_blank" rel="noopener">
+            Voir en grand ↗
+          </a>
+        </div>
+      );
+    }
+
+    // Artboard dims (same for all so the visual rhythm is consistent)
+    const W = 410, H = 800;
+
+    function App() {
+      return (
+        <DesignCanvas
+          title="Parcours d'onboarding Eyespay"
+          subtitle="De l'inscription à l'utilisateur actif — chaque ligne = une fonctionnalité, chaque colonne = un stade."
+        >
+          {/* ─── Accueil ─── */}
+          <DCSection
+            id="accueil"
+            title="① Accueil"
+            subtitle="Du vide total à deux versions d'utilisateur actif — l'utilisateur choisit son style d'app après l'inscription"
+          >
+            <DCArtboard id="accueil-j0" label="Jour 0 · Compte créé" width={W} height={H}>
+              <FullPage src="Home Wallet V3 Plus v2 - New User.html" label="Home Empty" />
+            </DCArtboard>
+            <DCArtboard id="accueil-choice" label="Jour 0 · Choix d'interface" width={W} height={H}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}>
+                <InterfaceChoice accent={ACCENT} />
+              </div>
+            </DCArtboard>
+            <DCArtboard id="accueil-j1" label="Jour 1 · 1er dépôt confirmé" width={W} height={H}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}>
+                <HomeJ1 accent={ACCENT} />
+              </div>
+            </DCArtboard>
+            <DCArtboard id="accueil-j7" label="Jour 7+ · Actif · Mode détaillé" width={W} height={H}>
+              <FullPage src="Home Wallet V3 Plus v2.html" label="Home Active" />
+            </DCArtboard>
+            <DCArtboard id="accueil-j7-simple" label="Jour 7+ · Actif · Mode simple" width={W} height={H}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}>
+                <HomeJ7Simple accent={ACCENT} />
+              </div>
+            </DCArtboard>
+          </DCSection>
+
+          {/* ─── Portefeuille (mouvements) ─── */}
+          <DCSection
+            id="wallet"
+            title="② Portefeuille · Mouvements"
+            subtitle="L'historique des transactions, du néant à un journal riche"
+          >
+            <DCArtboard id="wallet-j0" label="Jour 0 · Aucune transaction" width={W} height={H}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}>
+                <WalletEmpty accent={ACCENT} />
+              </div>
+            </DCArtboard>
+            <DCArtboard id="wallet-j1" label="Jour 1 · 1re transaction" width={W} height={H}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}>
+                <WalletFirst accent={ACCENT} />
+              </div>
+            </DCArtboard>
+            <DCArtboard id="wallet-j7" label="Jour 7+ · Historique complet" width={W} height={H}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}>
+                <WalletActive accent={ACCENT} />
+              </div>
+            </DCArtboard>
+          </DCSection>
+
+          {/* ─── Profil ─── */}
+          <DCSection
+            id="profil"
+            title="③ Profil"
+            subtitle="De « compte non vérifié » au profil premium signé"
+          >
+            <DCArtboard id="profil-j0" label="Jour 0 · 0/5 champs" width={W} height={H}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}>
+                <ProfileEmpty accent={ACCENT} />
+              </div>
+            </DCArtboard>
+            <DCArtboard id="profil-j2" label="Jour 2 · KYC en cours" width={W} height={H}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}>
+                <ProfilePartial accent={ACCENT} />
+              </div>
+            </DCArtboard>
+            <DCArtboard id="profil-j7" label="Jour 7+ · Vérifié & complet" width={W} height={H}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}>
+                <ProfileComplete accent={ACCENT} />
+              </div>
+            </DCArtboard>
+          </DCSection>
+
+          {/* ─── Messages ─── */}
+          <DCSection
+            id="messages"
+            title="④ Messages · Flux connecté"
+            subtitle="Tape « Démarrer une discussion » → suis chaque écran jusqu'au fil actif. C'est une vraie app, tout est lié."
+          >
+            <DCArtboard id="msg-j0" label="J0 · Aucune discussion" width={W} height={H}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}>
+                <MessagesEmpty accent={ACCENT} />
+              </div>
+            </DCArtboard>
+            <DCArtboard id="msg-pick" label="↳ Choisir un contact" width={W} height={H}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}>
+                <MessagesPickContact accent={ACCENT} />
+              </div>
+            </DCArtboard>
+            <DCArtboard id="msg-empty-conv" label="↳ Discussion ouverte · vide" width={W} height={H}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}>
+                <MessagesEmptyConv accent={ACCENT} />
+              </div>
+            </DCArtboard>
+            <DCArtboard id="msg-composer" label="↳ Composer un envoi" width={W} height={H}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}>
+                <MessagesSendComposer accent={ACCENT} />
+              </div>
+            </DCArtboard>
+            <DCArtboard id="msg-success" label="↳ Envoi réussi · trophée" width={W} height={H}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}>
+                <MessagesSendSuccess accent={ACCENT} />
+              </div>
+            </DCArtboard>
+            <DCArtboard id="msg-j1" label="J1 · 1er message envoyé" width={W} height={H}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}>
+                <MessagesFirst accent={ACCENT} />
+              </div>
+            </DCArtboard>
+            <DCArtboard id="msg-j3" label="J3 · Croissance · 3 contacts" width={W} height={H}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}>
+                <MessagesGrowing accent={ACCENT} />
+              </div>
+            </DCArtboard>
+            <DCArtboard id="msg-j7" label="J7+ · Fil actif complet" width={W} height={H}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}>
+                <MessagesActive accent={ACCENT} />
+              </div>
+            </DCArtboard>
+          </DCSection>
+
+          {/* ─── Notifications ─── */}
+          <DCSection
+            id="notifs"
+            title="⑤ Notifications"
+            subtitle="Du silence à un fil d'alertes structuré par catégorie"
+          >
+            <DCArtboard id="notif-j0" label="Jour 0 · Calme plat" width={W} height={H}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}>
+                <NotificationsEmpty accent={ACCENT} />
+              </div>
+            </DCArtboard>
+            <DCArtboard id="notif-j1" label="Jour 1 · 1res alertes" width={W} height={H}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}>
+                <NotificationsFirst accent={ACCENT} />
+              </div>
+            </DCArtboard>
+            <DCArtboard id="notif-j7" label="Jour 7+ · Fil groupé" width={W} height={H}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}>
+                <NotificationsActive accent={ACCENT} />
+              </div>
+            </DCArtboard>
+          </DCSection>
+
+          {/* ─── Investissements ─── */}
+          <DCSection
+            id="invest"
+            title="⑥ Investissements"
+            subtitle="Du onboarding à un portefeuille diversifié avec performance"
+          >
+            <DCArtboard id="inv-j0" label="Jour 0 · Choix du profil" width={W} height={H}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}>
+                <InvestEmpty accent={ACCENT} />
+              </div>
+            </DCArtboard>
+            <DCArtboard id="inv-j3" label="Jour 3 · 1re position" width={W} height={H}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}>
+                <InvestFirst accent={ACCENT} />
+              </div>
+            </DCArtboard>
+            <DCArtboard id="inv-j30" label="Jour 30+ · Portefeuille diversifié" width={W} height={H}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}>
+                <InvestActive accent={ACCENT} />
+              </div>
+            </DCArtboard>
+          </DCSection>
+        </DesignCanvas>
+      );
+    }
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

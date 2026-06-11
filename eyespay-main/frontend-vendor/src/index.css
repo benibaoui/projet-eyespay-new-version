@@ -1,0 +1,92 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+@layer components {
+  .input {
+    @apply w-full bg-slate-900/60 border border-slate-800 rounded-xl py-3 px-4 pl-10 text-sm font-light text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition-all;
+    box-shadow: none;
+  }
+  .input:focus {
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+  }
+
+  /* Page wrapper: occupe tout l'écran y compris sous la barre système */
+  .page {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+
+  /* Bottom nav fixe avec safe area */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: #040806;
+  font-family: 'Inter', sans-serif;
+  color: #f0f4ef;
+}
+
+.mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 10px; }
+
+@keyframes scanline {
+  0%, 100% { top: 8%; opacity: 1; }
+  50% { top: 88%; opacity: 0.5; }
+}
+
+.scan-line {
+  position: absolute;
+  left: 8%; right: 8%; height: 2px;
+  background: linear-gradient(90deg, transparent, #a3e635, transparent);
+  box-shadow: 0 0 12px #a3e635, 0 0 24px #a3e635;
+  animation: scanline 2.5s ease-in-out infinite;
+}
+
+@keyframes slide-hint {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(8px); }
+}
+
+.slide-hint { animation: slide-hint 1.8s ease-in-out infinite; }
+
+input, select, textarea {
+  font-family: 'Inter', sans-serif;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}

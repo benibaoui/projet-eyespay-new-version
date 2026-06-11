@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EyesPay Pro — Dashboard & Encaissement Vendeur</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background:
+                radial-gradient(1200px 600px at 10% -10%, rgba(16, 185, 129, 0.08), transparent 60%),
+                radial-gradient(1000px 500px at 100% 100%, rgba(20, 184, 166, 0.06), transparent 60%),
+                #020617;
+            color: #cbd5e1;
+            min-height: 100vh;
+        }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #334155; }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Phone frame */
+        .phone {
+            width: 340px;
+            height: 720px;
+            border-radius: 36px;
+            background: #020617;
+            border: 1px solid #1e293b;
+            box-shadow: 0 30px 60px -20px rgba(0,0,0,0.6), 0 0 0 8px rgba(15, 23, 42, 0.4), inset 0 0 0 1px rgba(255,255,255,0.02);
+            overflow: hidden;
+            position: relative;
+        }
+        .phone-notch { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 110px; height: 24px; background: #000; border-radius: 16px; z-index: 30; }
+        .phone-content { position: absolute; inset: 0; padding-top: 44px; overflow-y: auto; overflow-x: hidden; }
+        .phone-content::-webkit-scrollbar { display: none; }
+        .status-bar {
+            position: absolute; top: 0; left: 0; right: 0; height: 44px;
+            padding: 14px 28px 0; display: flex; justify-content: space-between; align-items: center;
+            font-size: 13px; font-weight: 500; color: #f8fafc; z-index: 20; pointer-events: none;
+        }
+
+        /* Inputs / buttons */
+        .input {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid #1e293b;
+            border-radius: 12px;
+            padding: 12px 14px 12px 42px;
+            font-size: 14px;
+            font-weight: 300;
+            color: #f1f5f9;
+        }
+        .input::placeholder { color: #475569; }
+        .input:focus { outline: none; border-color: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12); }
+        .input-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #64748b; }
+
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white; font-weight: 500; font-size: 14px;
+            padding: 13px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            box-shadow: 0 8px 20px -8px rgba(16, 185, 129, 0.5);
+        }
+        .btn-ghost {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.6); border: 1px solid #1e293b;
+            color: #e2e8f0; font-weight: 400; font-size: 14px;
+            padding: 12px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+
+        /* Section labels */
+        .screen-label { color: #64748b; font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; margin-top: 14px; }
+        .screen-title { color: #e2e8f0; font-size: 13px; font-weight: 400; margin-top: 2px; }
+
+        /* Logo */
+        .logo-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; background: rgba(15, 23, 42, 0.6); border: 1px solid #1e293b; border-radius: 999px; }
+
+        .blob { position: absolute; border-radius: 50%; filter: blur(60px); pointer-events: none; }
+
+        /* Numpad key */
+        .key {
+            aspect-ratio: 1.5/1;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(30, 41, 59, 0.6);
+            border-radius: 14px;
+            font-size: 20px;
+            font-weight: 500;
+            color: #f1f5f9;
+            transition: all 0.1s;
+        }
+        .key:active { background: rgba(16, 185, 129, 0.15); border-color: #10b981; }
+
+        /* Scan animation */
+        @keyframes scanline {
+            0%, 100% { top: 8%; opacity: 1; }
+            50% { top: 88%; opacity: 0.5; }
+        }
+        .scan-line {
+            position: absolute;
+            left: 8%; right: 8%; height: 2px;
+            background: linear-gradient(90deg, transparent, #10b981, transparent);
+            box-shadow: 0 0 12px #10b981, 0 0 24px #10b981;
+            animation: scanline 2.5s ease-in-out infinite;
+        }
+
+        /* QR code visual (CSS art) */
+        .qr-grid {
+            display: grid;
+            grid-template-columns: repeat(15, 1fr);
+            gap: 2px;
+            background: white;
+            padding: 12px;
+            border-radius: 12px;
+        }
+        .qr-grid > div { aspect-ratio: 1/1; background: #020617; }
+        .qr-grid > .empty { background: transparent; }
+    </style>
+</head>
+<body class="antialiased pb-24">
+
+<!-- HEADER -->
+<header class="max-w-[1600px] mx-auto px-6 md:px-10 pt-10 pb-12">
+    <div class="flex flex-col md:flex-row items-start md:items-end justify-between gap-6">
+        <div>
+            <div class="logo-pill">
+                <div class="w-7 h-7 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white">
+                    <i data-lucide="store" class="w-4 h-4" stroke-width="2"></i>
+                </div>
+                <span class="text-sm font-medium text-white">EyesPay <span class="text-emerald-400 font-normal">Pro</span></span>
+            </div>
+            <h1 class="mt-5 text-3xl md:text-4xl font-medium tracking-tight text-white">Dashboard Vendeur & Encaissement</h1>
+            <p class="mt-3 text-slate-400 font-light max-w-2xl text-sm md:text-base">
+                Après validation KYC : tableau de bord, aperçu boutique, et les deux modes d'encaissement —
+                <span class="text-emerald-400 font-medium">scan du QR client</span> ou
+                <span class="text-emerald-400 font-medium">lien de paiement à partager</span>.
+            </p>
+        </div>
+    </div>
+</header>
+
+<!-- LEGEND -->
+<div class="max-w-[1600px] mx-auto px-6 md:px-10 mb-10">
+    <div class="flex flex-wrap items-center gap-2 text-xs font-light text-slate-400 bg-slate-900/30 border border-slate-800/60 rounded-2xl p-3">
+        <span class="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">Flux</span>
+        <span>Boutique activée</span><i data-lucide="arrow-right" class="w-3 h-3" stroke-width="1.5"></i>
+        <span>Dashboard</span><i data-lucide="arrow-right" class="w-3 h-3" stroke-width="1.5"></i>
+        <span>Aperçu boutique</span><i data-lucide="arrow-right" class="w-3 h-3" stroke-width="1.5"></i>
+        <span class="text-emerald-400">Encaisser →</span>
+        <span>Scan QR</span><i data-lucide="arrow-right" class="w-3 h-3" stroke-width="1.5"></i>
+        <span>Montant</span><i data-lucide="arrow-right" class="w-3 h-3" stroke-width="1.5"></i>
+        <span>Confirmation</span><i data-lucide="arrow-right" class="w-3 h-3" stroke-width="1.5"></i>
+        <span>Succès</span>
+        <span class="ml-2 text-emerald-400">| Lien :</span>
+        <span>Création</span><i data-lucide="arrow-right" class="w-3 h-3" stroke-width="1.5"></i>
+        <span>Partage</span>
+    </div>
+</div>
+
+<!-- GRID -->
+<div class="max-w-[1600px] mx-auto px-6 md:px-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-14 justify-items-center">
+
+    <!-- ====================================================== -->
+    <!-- 1. BOUTIQUE ACTIVÉE                                    -->
+    <!-- ====================================================== -->
+    <div class="flex flex-col items-center">
+        <div class="phone">
+            <div class="phone-notch"></div>
+            <div class="status-bar">
+                <span>9:41</span>
+                <div class="flex items-center gap-1.5">
+                    <i data-lucide="signal" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="wifi" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="battery-full" class="w-4 h-4" stroke-width="2"></i>
+                </div>
+            </div>
+            <div class="phone-content">
+                <div class="blob bg-emerald-500/30 w-72 h-72 -top-20 -right-24"></div>
+                <div class="blob bg-teal-500/20 w-56 h-56 bottom-20 -left-20"></div>
+
+                <div class="relative h-full flex flex-col px-6 pt-6 pb-6">
+                    <div class="flex justify-end">
+                        <button class="text-slate-400"><i data-lucide="x" class="w-5 h-5" stroke-width="1.5"></i></button>
+                    </div>
+
+                    <div class="flex-1 flex flex-col items-center justify-center">
+                        <!-- Confetti dots -->
+                        <div class="relative">
+                            <span class="absolute -top-8 -left-8 w-2 h-2 rounded-full bg-emerald-400"></span>
+                            <span class="absolute -top-4 left-16 w-1.5 h-1.5 rounded-full bg-teal-400"></span>
+                            <span class="absolute top-12 -left-10 w-2 h-2 rounded-full bg-emerald-300"></span>
+                            <span class="absolute -bottom-2 right-10 w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                            <span class="absolute -top-6 right-2 w-1 h-1 rounded-full bg-teal-300"></span>
+
+                            <div class="absolute inset-0 rounded-full bg-emerald-500/30 blur-2xl"></div>
+                            <div class="relative w-28 h-28 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-2xl shadow-emerald-500/30">
+                                <i data-lucide="badge-check" class="w-14 h-14 text-white" stroke-width="1.5"></i>
+                            </div>
+                        </div>
+
+                        <h2 class="mt-8 text-3xl font-medium text-white tracking-tight text-center leading-tight">
+                            Boutique<br>activée 🎉
+                        </h2>
+                        <p class="mt-4 text-sm font-light text-slate-400 text-center leading-relaxed px-2">
+                            Bienvenue dans EyesPay Pro, <span class="text-emerald-400 font-medium">Maison Diallo</span>. Vous pouvez maintenant recevoir des paiements.
+                        </p>
+
+                        <!-- Mini summary -->
+                        <div class="mt-8 w-full bg-slate-900/40 border border-slate-800/60 rounded-2xl p-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-light text-slate-400">Vos avantages débloqués</span>
+                                <span class="text-[10px] font-medium text-emerald-400 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20">PRO</span>
+                            </div>
+                            <div class="mt-3 space-y-2">
+                                <div class="flex items-center gap-2 text-xs font-light text-slate-300">
+                                    <i data-lucide="qr-code" class="w-3.5 h-3.5 text-emerald-400" stroke-width="1.5"></i>
+                                    QR Code boutique généré
+                                </div>
+                                <div class="flex items-center gap-2 text-xs font-light text-slate-300">
+                                    <i data-lucide="wallet" class="w-3.5 h-3.5 text-emerald-400" stroke-width="1.5"></i>
+                                    Portefeuille marchand actif
+                                </div>
+                                <div class="flex items-center gap-2 text-xs font-light text-slate-300">
+                                    <i data-lucide="link" class="w-3.5 h-3.5 text-emerald-400" stroke-width="1.5"></i>
+                                    Liens de paiement illimités
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <button class="btn-primary">
+                            Aller au tableau de bord
+                            <i data-lucide="arrow-right" class="w-4 h-4" stroke-width="2"></i>
+                        </button>
+                        <button class="btn-ghost">
+                            <i data-lucide="play-circle" class="w-4 h-4 text-emerald-400" stroke-width="1.5"></i>
+                            Visite guidée (2 min)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <p class="screen-label">Écran 1</p>
+        <p class="screen-title">Boutique activée</p>
+    </div>
+
+    <!-- ====================================================== -->
+    <!-- 2. DASHBOARD                                           -->
+    <!-- ====================================================== -->
+    <div class="flex flex-col items-center">
+        <div class="phone">
+            <div class="phone-notch"></div>
+            <div class="status-bar">
+                <span>9:41</span>
+                <div class="flex items-center gap-1.5">
+                    <i data-lucide="signal" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="wifi" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="battery-full" class="w-4 h-4" stroke-width="2"></i>
+                </div>
+            </div>
+            <div class="phone-content">
+                <div class="relative min-h-full flex flex-col pb-20">
+                    <!-- Header -->
+                    <div class="px-5 pt-4 pb-3 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <img src="https://i.pravatar.cc/100?img=47" class="w-9 h-9 rounded-full border border-emerald-500/30">
+                            <div>
+                                <p class="text-[10px] font-light text-slate-400 leading-none">Bonjour 👋</p>
+                                <p class="text-sm font-medium text-white mt-0.5">Aïcha</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center relative">
+                                <i data-lucide="bell" class="w-4 h-4 text-slate-300" stroke-width="1.5"></i>
+                                <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500 border border-slate-950"></span>
+                            </button>
+                            <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center">
+                                <i data-lucide="qr-code" class="w-4 h-4 text-emerald-400" stroke-width="1.5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Balance card -->
+                    <div class="mx-5 mt-2 rounded-3xl p-5 relative overflow-hidden" style="background: linear-gradient(135deg, #064e3b 0%, #047857 50%, #0d9488 100%);">
+                        <!-- Pattern -->
+                        <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle, white 1px, transparent 1px); background-size: 16px 16px;"></div>
+                        <div class="absolute -top-8 -right-8 w-32 h-32 rounded-full bg-white/10 blur-2xl"></div>
+
+                        <div class="relative">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] font-light text-emerald-100/80">Solde portefeuille</span>
+                                <button class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center">
+                                    <i data-lucide="eye" class="w-3.5 h-3.5 text-white" stroke-width="1.5"></i>
+                                </button>
+                            </div>
+                            <p class="mt-2 text-3xl font-medium text-white tracking-tight">
+                                847 250 <span class="text-base font-light text-emerald-100/80">XOF</span>
+                            </p>
+                            <div class="mt-3 flex items-center gap-2">
+                                <span class="text-[11px] font-light text-emerald-100 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/10">
+                                    <i data-lucide="trending-up" class="w-3 h-3" stroke-width="2"></i>
+                                    +12,4 % cette semaine
+                                </span>
+                            </div>
+
+                            <div class="mt-4 flex items-center gap-2">
+                                <button class="flex-1 bg-white/15 backdrop-blur text-white text-xs font-medium py-2 rounded-xl flex items-center justify-center gap-1.5">
+                                    <i data-lucide="arrow-down-to-line" class="w-3.5 h-3.5" stroke-width="2"></i>
+                                    Retirer
+                                </button>
+                                <button class="flex-1 bg-white text-emerald-700 text-xs font-semibold py-2 rounded-xl flex items-center justify-center gap-1.5">
+                                    <i data-lucide="zap" class="w-3.5 h-3.5" stroke-width="2.5"></i>
+                                    Encaisser
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick stats -->
+                    <div class="mx-5 mt-4 grid grid-cols-3 gap-2">
+                        <div class="p-3 rounded-xl bg-slate-900/40 border border-slate-800/60">
+                            <p class="text-[9px] font-light text-slate-500 uppercase tracking-wider">Ventes/j</p>
+                            <p class="text-sm font-medium text-white mt-1">23</p>
+                            <p class="text-[9px] font-medium text-emerald-400 mt-0.5">+8</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-900/40 border border-slate-800/60">
+                            <p class="text-[9px] font-light text-slate-500 uppercase tracking-wider">CA/j</p>
+                            <p class="text-sm font-medium text-white mt-1">142k</p>
+                            <p class="text-[9px] font-medium text-emerald-400 mt-0.5">+15%</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-900/40 border border-slate-800/60">
+                            <p class="text-[9px] font-light text-slate-500 uppercase tracking-wider">Note</p>
+                            <p class="text-sm font-medium text-white mt-1 flex items-center gap-0.5">4,8 <i data-lucide="star" class="w-3 h-3 fill-emerald-400 text-emerald-400" stroke-width="1.5"></i></p>
+                            <p class="text-[9px] font-light text-slate-500 mt-0.5">128 avis</p>
+                        </div>
+                    </div>
+
+                    <!-- Actions rapides -->
+                    <div class="mx-5 mt-5">
+                        <p class="text-xs font-medium text-slate-300 mb-2">Actions rapides</p>
+                        <div class="grid grid-cols-4 gap-2">
+                            <button class="flex flex-col items-center gap-1.5 p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+                                <div class="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center">
+                                    <i data-lucide="scan-line" class="w-4 h-4 text-emerald-400" stroke-width="1.5"></i>
+                                </div>
+                                <span class="text-[9px] font-medium text-emerald-300">Scanner</span>
+                            </button>
+                            <button class="flex flex-col items-center gap-1.5 p-2.5 rounded-xl bg-slate-900/40 border border-slate-800/60">
+                                <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center">
+                                    <i data-lucide="link" class="w-4 h-4 text-slate-300" stroke-width="1.5"></i>
+                                </div>
+                                <span class="text-[9px] font-light text-slate-300">Lien</span>
+                            </button>
+                            <button class="flex flex-col items-center gap-1.5 p-2.5 rounded-xl bg-slate-900/40 border border-slate-800/60">
+                                <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center">
+                                    <i data-lucide="package" class="w-4 h-4 text-slate-300" stroke-width="1.5"></i>
+                                </div>
+                                <span class="text-[9px] font-light text-slate-300">Produits</span>
+                            </button>
+                            <button class="flex flex-col items-center gap-1.5 p-2.5 rounded-xl bg-slate-900/40 border border-slate-800/60">
+                                <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center">
+                                    <i data-lucide="bar-chart-3" class="w-4 h-4 text-slate-300" stroke-width="1.5"></i>
+                                </div>
+                                <span class="text-[9px] font-light text-slate-300">Stats</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Transactions récentes -->
+                    <div class="mx-5 mt-5">
+                        <div class="flex items-center justify-between">
+                            <p class="text-xs font-medium text-slate-300">Transactions récentes</p>
+                            <button class="text-[10px] font-medium text-emerald-400">Tout voir</button>
+                        </div>
+
+                        <div class="mt-2 space-y-2">
+                            <div class="p-3 rounded-xl bg-slate-900/40 border border-slate-800/60 flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
+                                    <i data-lucide="arrow-down-left" class="w-4 h-4 text-emerald-400" stroke-width="2"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-xs font-medium text-white truncate">Fatou S.</p>
+                                    <p class="text-[10px] font-light text-slate-500 mt-0.5">Scan QR · il y a 5 min</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-xs font-medium text-emerald-400">+15 000</p>
+                                    <p class="text-[9px] font-light text-slate-500">XOF</p>
+                                </div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-900/40 border border-slate-800/60 flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
+                                    <i data-lucide="link" class="w-4 h-4 text-emerald-400" stroke-width="2"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-xs font-medium text-white truncate">Lien #LP-3421</p>
+                                    <p class="text-[10px] font-light text-slate-500 mt-0.5">Payé · 11:23</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-xs font-medium text-emerald-400">+42 500</p>
+                                    <p class="text-[9px] font-light text-slate-500">XOF</p>
+                                </div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-900/40 border border-slate-800/60 flex items-center gap-3 opacity-70">
+                                <div class="w-9 h-9 rounded-full bg-orange-500/10 border border-orange-500/20 flex items-center justify-center shrink-0">
+                                    <i data-lucide="clock" class="w-4 h-4 text-orange-400" stroke-width="2"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-xs font-medium text-white truncate">Lien #LP-3420</p>
+                                    <p class="text-[10px] font-light text-slate-500 mt-0.5">En attente · 10:45</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-xs font-medium text-slate-400">28 000</p>
+                                    <p class="text-[9px] font-light text-slate-500">XOF</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Nav -->
+                    <div class="absolute bottom-0 left-0 right-0 h-16 bg-slate-950/80 backdrop-blur border-t border-slate-800/60 flex items-center justify-around px-2">
+                        <button class="flex flex-col items-center gap-0.5">
+                            <i data-lucide="home" class="w-5 h-5 text-emerald-400" stroke-width="2"></i>
+                            <span class="text-[9px] font-medium text-emerald-400">Accueil</span>
+                        </button>
+                        <button class="flex flex-col items-center gap-0.5">
+                            <i data-lucide="store" class="w-5 h-5 text-slate-500" stroke-width="1.5"></i>
+                            <span class="text-[9px] font-light text-slate-500">Boutique</span>
+                        </button>
+                        <button class="flex flex-col items-center gap-0.5 -mt-6">
+                            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/40 border-2 border-slate-950">
+                                <i data-lucide="zap" class="w-5 h-5 text-white" stroke-width="2.5"></i>
+                            </div>
+                        </button>
+                        <button class="flex flex-col items-center gap-0.5">
+                            <i data-lucide="receipt" class="w-5 h-5 text-slate-500" stroke-width="1.5"></i>
+                            <span class="text-[9px] font-light text-slate-500">Ventes</span>
+                        </button>
+                        <button class="flex flex-col items-center gap-0.5">
+                            <i data-lucide="user" class="w-5 h-5 text-slate-500" stroke-width="1.5"></i>
+                            <span class="text-[9px] font-light text-slate-500">Profil</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <p class="screen-label">Écran 2</p>
+        <p class="screen-title">Dashboard vendeur</p>
+    </div>
+
+    <!-- ====================================================== -->
+    <!-- 3. APERÇU BOUTIQUE                                     -->
+    <!-- ====================================================== -->
+    <div class="flex flex-col items-center">
+        <div class="phone">
+            <div class="phone-notch"></div>
+            <div class="status-bar">
+                <span>9:41</span>
+                <div class="flex items-center gap-1.5">
+                    <i data-lucide="signal" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="wifi" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="battery-full" class="w-4 h-4" stroke-width="2"></i>
+                </div>
+            </div>
+            <div class="phone-content">
+                <div class="relative min-h-full pb-4">
+                    <!-- Cover -->
+                    <div class="relative h-32 bg-gradient-to-br from-emerald-500/40 via-teal-600/30 to-slate-900 overflow-hidden">
+                        <div class="absolute inset-0 opacity-30" style="background-image: radial-gradient(circle, white 1px, transparent 1px); background-size: 20px 20px;"></div>
+                        <div class="absolute top-3 left-3 right-3 flex items-center justify-between">
+                            <button class="w-8 h-8 rounded-full bg-slate-950/60 backdrop-blur flex items-center justify-center border border-white/10">
+                                <i data-lucide="arrow-left" class="w-4 h-4 text-white" stroke-width="2"></i>
+                            </button>
+                            <div class="flex gap-1.5">
+                                <button class="w-8 h-8 rounded-full bg-slate-950/60 backdrop-blur flex items-center justify-center border border-white/10">
+                                    <i data-lucide="pen-line" class="w-3.5 h-3.5 text-white" stroke-width="1.5"></i>
+                                </button>
+                                <button class="w-8 h-8 rounded-full bg-slate-950/60 backdrop-blur flex items-center justify-center border border-white/10">
+                                    <i data-lucide="share-2" class="w-3.5 h-3.5 text-white" stroke-width="1.5"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Preview badge -->
+                        <div class="absolute bottom-3 right-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/80 backdrop-blur border border-emerald-500/30">
+                            <i data-lucide="eye" class="w-3 h-3 text-emerald-400" stroke-width="1.5"></i>
+                            <span class="text-[10px] font-medium text-emerald-300">Aperçu client</span>
+                        </div>
+                    </div>
+
+                    <!-- Logo + info -->
+                    <div class="px-5 -mt-8 relative">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 border-4 border-slate-950 flex items-center justify-center shadow-lg">
+                            <i data-lucide="store" class="w-7 h-7 text-white" stroke-width="1.5"></i>
+                        </div>
+                        <div class="flex items-start justify-between mt-3">
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <h1 class="text-lg font-semibold text-white tracking-tight">Maison Diallo</h1>
+                                    <i data-lucide="badge-check" class="w-4 h-4 text-emerald-400 fill-emerald-400/20" stroke-width="2"></i>
+                                </div>
+                                <p class="text-[11px] font-light text-slate-400 mt-0.5">Mode & Accessoires · Médina, Dakar</p>
+                                <div class="flex items-center gap-2 mt-1.5">
+                                    <div class="flex items-center gap-0.5">
+                                        <i data-lucide="star" class="w-3 h-3 fill-emerald-400 text-emerald-400" stroke-width="1.5"></i>
+                                        <span class="text-[11px] font-medium text-white">4,8</span>
+                                        <span class="text-[10px] font-light text-slate-500">(128)</span>
+                                    </div>
+                                    <span class="text-slate-700">·</span>
+                                    <span class="text-[10px] font-light text-slate-400">312 ventes</span>
+                                </div>
+                            </div>
+                            <button class="w-8 h-8 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center">
+                                <i data-lucide="qr-code" class="w-4 h-4 text-emerald-400" stroke-width="1.5"></i>
+                            </button>
+                        </div>
+
+                        <!-- Badges -->
+                        <div class="flex flex-wrap gap-1.5 mt-3">
+                            <span class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-300 text-[10px] font-medium border border-emerald-500/20">✓ Vérifié</span>
+                            <span class="px-2 py-0.5 rounded-md bg-slate-800/60 text-slate-300 text-[10px] font-light border border-slate-700/40">Top vendeur</span>
+                            <span class="px-2 py-0.5 rounded-md bg-slate-800/60 text-slate-300 text-[10px] font-light border border-slate-700/40">Livraison rapide</span>
+                        </div>
+
+                        <!-- Tabs -->
+                        <div class="flex items-center gap-5 border-b border-slate-800 mt-5 -mx-5 px-5">
+                            <button class="pb-2.5 text-xs font-medium text-emerald-400 border-b-2 border-emerald-400 relative top-px">Produits <span class="text-slate-500 font-light">24</span></button>
+                            <button class="pb-2.5 text-xs font-light text-slate-400">À propos</button>
+                            <button class="pb-2.5 text-xs font-light text-slate-400">Avis</button>
+                            <button class="pb-2.5 text-xs font-light text-slate-400">Photos</button>
+                        </div>
+
+                        <!-- Products grid -->
+                        <div class="mt-4 grid grid-cols-2 gap-3">
+                            <div class="rounded-xl overflow-hidden border border-slate-800/60 bg-slate-900/40">
+                                <div class="aspect-square bg-gradient-to-br from-amber-500/30 via-orange-500/20 to-slate-900 flex items-center justify-center">
+                                    <i data-lucide="shirt" class="w-10 h-10 text-amber-300/60" stroke-width="1"></i>
+                                </div>
+                                <div class="p-2.5">
+                                    <p class="text-[11px] font-medium text-white truncate">Boubou brodé</p>
+                                    <div class="flex items-center justify-between mt-1">
+                                        <span class="text-[11px] font-semibold text-emerald-400">25 000 XOF</span>
+                                        <span class="text-[9px] font-light text-slate-500">8 en stock</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="rounded-xl overflow-hidden border border-slate-800/60 bg-slate-900/40">
+                                <div class="aspect-square bg-gradient-to-br from-rose-500/30 via-pink-500/20 to-slate-900 flex items-center justify-center">
+                                    <i data-lucide="gem" class="w-10 h-10 text-rose-300/60" stroke-width="1"></i>
+                                </div>
+                                <div class="p-2.5">
+                                    <p class="text-[11px] font-medium text-white truncate">Collier perles</p>
+                                    <div class="flex items-center justify-between mt-1">
+                                        <span class="text-[11px] font-semibold text-emerald-400">12 500 XOF</span>
+                                        <span class="text-[9px] font-light text-slate-500">15 en stock</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="rounded-xl overflow-hidden border border-slate-800/60 bg-slate-900/40">
+                                <div class="aspect-square bg-gradient-to-br from-violet-500/30 via-indigo-500/20 to-slate-900 flex items-center justify-center">
+                                    <i data-lucide="footprints" class="w-10 h-10 text-violet-300/60" stroke-width="1"></i>
+                                </div>
+                                <div class="p-2.5">
+                                    <p class="text-[11px] font-medium text-white truncate">Sandales cuir</p>
+                                    <div class="flex items-center justify-between mt-1">
+                                        <span class="text-[11px] font-semibold text-emerald-400">18 000 XOF</span>
+                                        <span class="text-[9px] font-light text-slate-500">3 en stock</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="rounded-xl border-2 border-dashed border-slate-700 bg-slate-900/20 aspect-square flex flex-col items-center justify-center gap-2 hover:border-emerald-500/40">
+                                <div class="w-10 h-10 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center">
+                                    <i data-lucide="plus" class="w-5 h-5 text-emerald-400" stroke-width="2"></i>
+                                </div>
+                                <p class="text-[10px] font-medium text-slate-300">Ajouter</p>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <p class="screen-label">Écran 3</p>
+        <p class="screen-title">Aperçu boutique (vue vendeur)</p>
+    </div>
+
+    <!-- ====================================================== -->
+    <!-- 4. ENCAISSER — CHOIX                                   -->
+    <!-- ====================================================== -->
+    <div class="flex flex-col items-center">
+        <div class="phone">
+            <div class="phone-notch"></div>
+            <div class="status-bar">
+                <span>9:41</span>
+                <div class="flex items-center gap-1.5">
+                    <i data-lucide="signal" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="wifi" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="battery-full" class="w-4 h-4" stroke-width="2"></i>
+                </div>
+            </div>
+            <div class="phone-content">
+                <div class="blob bg-emerald-500/20 w-72 h-72 -top-24 left-1/2 -translate-x-1/2"></div>
+
+                <div class="relative h-full flex flex-col px-6 pt-4 pb-6">
+                    <div class="flex items-center justify-between">
+                        <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center">
+                            <i data-lucide="x" class="w-4 h-4 text-slate-300" stroke-width="1.5"></i>
+                        </button>
+                        <h2 class="text-base font-medium text-white">Encaisser</h2>
+                        <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center">
+                            <i data-lucide="history" class="w-4 h-4 text-slate-300" stroke-width="1.5"></i>
+                        </button>
+                    </div>
+
+                    <p class="mt-6 text-xs font-light text-slate-400">Choisissez votre méthode</p>
+
+                    <div class="mt-3 space-y-3">
+                        <!-- Option 1: Scan QR -->
+                        <button class="w-full p-4 rounded-2xl border border-emerald-500/40 bg-gradient-to-br from-emerald-500/15 to-emerald-500/5 text-left relative overflow-hidden">
+                            <div class="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-emerald-500/20 blur-2xl"></div>
+                            <div class="relative flex items-start gap-3">
+                                <div class="w-11 h-11 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center shrink-0">
+                                    <i data-lucide="scan-line" class="w-5 h-5 text-emerald-400" stroke-width="1.5"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-center gap-2">
+                                        <p class="text-sm font-medium text-white">Scanner le QR client</p>
+                                        <span class="text-[9px] font-medium text-emerald-300 px-1.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/30">RAPIDE</span>
+                                    </div>
+                                    <p class="text-[11px] font-light text-slate-300 mt-1 leading-relaxed">Le client présente son QR EyesPay, vous prélevez en un geste.</p>
+                                </div>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-emerald-400 mt-3" stroke-width="2"></i>
+                            </div>
+                        </button>
+
+                        <!-- Option 2: Lien de paiement -->
+                        <button class="w-full p-4 rounded-2xl border border-slate-800 bg-slate-900/40 text-left">
+                            <div class="flex items-start gap-3">
+                                <div class="w-11 h-11 rounded-xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center shrink-0">
+                                    <i data-lucide="link-2" class="w-5 h-5 text-teal-400" stroke-width="1.5"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-white">Envoyer un lien de paiement</p>
+                                    <p class="text-[11px] font-light text-slate-400 mt-1 leading-relaxed">Partagez un lien par WhatsApp, SMS ou email. Idéal à distance.</p>
+                                </div>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500 mt-3" stroke-width="2"></i>
+                            </div>
+                        </button>
+
+                        <!-- Option 3: QR boutique fixe -->
+                        <button class="w-full p-4 rounded-2xl border border-slate-800 bg-slate-900/40 text-left">
+                            <div class="flex items-start gap-3">
+                                <div class="w-11 h-11 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0">
+                                    <i data-lucide="qr-code" class="w-5 h-5 text-slate-300" stroke-width="1.5"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-white">Afficher mon QR boutique</p>
+                                    <p class="text-[11px] font-light text-slate-400 mt-1 leading-relaxed">Le client scanne, choisit le montant et paye.</p>
+                                </div>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500 mt-3" stroke-width="2"></i>
+                            </div>
+                        </button>
+
+                        <!-- Option 4: Saisie manuelle -->
+                        <button class="w-full p-4 rounded-2xl border border-slate-800 bg-slate-900/40 text-left">
+                            <div class="flex items-start gap-3">
+                                <div class="w-11 h-11 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0">
+                                    <i data-lucide="hash" class="w-5 h-5 text-slate-300" stroke-width="1.5"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-white">Numéro de téléphone</p>
+                                    <p class="text-[11px] font-light text-slate-400 mt-1 leading-relaxed">Demander à un numéro EyesPay précis.</p>
+                                </div>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500 mt-3" stroke-width="2"></i>
+                            </div>
+                        </button>
+                    </div>
+
+                    <!-- Limit info -->
+                    <div class="mt-auto pt-4 p-3 rounded-xl bg-slate-900/40 border border-slate-800/60 flex items-start gap-2.5">
+                        <i data-lucide="shield" class="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" stroke-width="1.5"></i>
+                        <div>
+                            <p class="text-[11px] font-medium text-slate-200">Plafond encaissement</p>
+                            <p class="text-[10px] font-light text-slate-400 mt-0.5">200 000 XOF / opération · Illimité / jour</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <p class="screen-label">Écran 4</p>
+        <p class="screen-title">Choix méthode d'encaissement</p>
+    </div>
+
+    <!-- ====================================================== -->
+    <!-- 5. SCAN QR CLIENT                                      -->
+    <!-- ====================================================== -->
+    <div class="flex flex-col items-center">
+        <div class="phone">
+            <div class="phone-notch"></div>
+            <div class="status-bar">
+                <span>9:41</span>
+                <div class="flex items-center gap-1.5">
+                    <i data-lucide="signal" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="wifi" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="battery-full" class="w-4 h-4" stroke-width="2"></i>
+                </div>
+            </div>
+            <div class="phone-content">
+                <!-- Camera feel: very dark bg -->
+                <div class="absolute inset-0 bg-black"></div>
+
+                <div class="relative h-full flex flex-col px-5 pt-4 pb-6">
+                    <!-- Top bar -->
+                    <div class="flex items-center justify-between">
+                        <button class="w-9 h-9 rounded-full bg-white/10 backdrop-blur flex items-center justify-center border border-white/10">
+                            <i data-lucide="arrow-left" class="w-4 h-4 text-white" stroke-width="1.5"></i>
+                        </button>
+                        <h2 class="text-sm font-medium text-white">Scanner QR client</h2>
+                        <button class="w-9 h-9 rounded-full bg-white/10 backdrop-blur flex items-center justify-center border border-white/10">
+                            <i data-lucide="zap" class="w-4 h-4 text-amber-400" stroke-width="1.5"></i>
+                        </button>
+                    </div>
+
+                    <!-- Frame -->
+                    <div class="flex-1 flex flex-col items-center justify-center">
+                        <div class="relative w-60 h-60">
+                            <!-- Corners -->
+                            <div class="absolute top-0 left-0 w-12 h-12 border-t-[3px] border-l-[3px] border-emerald-400 rounded-tl-2xl"></div>
+                            <div class="absolute top-0 right-0 w-12 h-12 border-t-[3px] border-r-[3px] border-emerald-400 rounded-tr-2xl"></div>
+                            <div class="absolute bottom-0 left-0 w-12 h-12 border-b-[3px] border-l-[3px] border-emerald-400 rounded-bl-2xl"></div>
+                            <div class="absolute bottom-0 right-0 w-12 h-12 border-b-[3px] border-r-[3px] border-emerald-400 rounded-br-2xl"></div>
+
+                            <!-- Scan line -->
+                            <div class="scan-line"></div>
+
+                            <!-- Faded QR preview -->
+                            <div class="absolute inset-12 opacity-30">
+                                <div class="qr-grid w-full h-full" style="background: transparent; padding: 0;">
+                                    <!-- finder TL -->
+                                    <div class="col-span-3 row-span-3 bg-emerald-400/40"></div><div class="col-span-9 empty"></div><div class="col-span-3 row-span-3 bg-emerald-400/40"></div>
+                                    <div class="col-span-3 empty"></div><div class="col-span-3 row-span-1 bg-emerald-400/20"></div><div class="col-span-3 empty"></div>
+                                    <div class="col-span-1 bg-emerald-400/30"></div><div class="col-span-2 empty"></div><div class="col-span-1 bg-emerald-400/30"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="mt-6 text-sm font-medium text-white">Pointez vers le QR du client</p>
+                        <p class="mt-1.5 text-xs font-light text-slate-400">Maintenez stable, l'analyse est automatique</p>
+                    </div>
+
+                    <!-- Bottom controls -->
+                    <div class="space-y-3">
+                        <div class="grid grid-cols-3 gap-3">
+                            <button class="flex flex-col items-center gap-1.5 p-2.5 rounded-xl bg-white/10 backdrop-blur border border-white/10">
+                                <i data-lucide="image" class="w-4 h-4 text-white" stroke-width="1.5"></i>
+                                <span class="text-[10px] font-light text-white">Galerie</span>
+                            </button>
+                            <button class="flex flex-col items-center gap-1.5 p-2.5 rounded-xl bg-white/10 backdrop-blur border border-white/10">
+                                <i data-lucide="keyboard" class="w-4 h-4 text-white" stroke-width="1.5"></i>
+                                <span class="text-[10px] font-light text-white">Saisir code</span>
+                            </button>
+                            <button class="flex flex-col items-center gap-1.5 p-2.5 rounded-xl bg-white/10 backdrop-blur border border-white/10">
+                                <i data-lucide="qr-code" class="w-4 h-4 text-white" stroke-width="1.5"></i>
+                                <span class="text-[10px] font-light text-white">Mon QR</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <p class="screen-label">Écran 5</p>
+        <p class="screen-title">Scan QR client</p>
+    </div>
+
+    <!-- ====================================================== -->
+    <!-- 6. SAISIR MONTANT                                      -->
+    <!-- ====================================================== -->
+    <div class="flex flex-col items-center">
+        <div class="phone">
+            <div class="phone-notch"></div>
+            <div class="status-bar">
+                <span>9:41</span>
+                <div class="flex items-center gap-1.5">
+                    <i data-lucide="signal" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="wifi" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="battery-full" class="w-4 h-4" stroke-width="2"></i>
+                </div>
+            </div>
+            <div class="phone-content">
+                <div class="relative h-full flex flex-col px-6 pt-4 pb-6">
+                    <div class="flex items-center justify-between">
+                        <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center">
+                            <i data-lucide="arrow-left" class="w-4 h-4 text-slate-300" stroke-width="1.5"></i>
+                        </button>
+                        <h2 class="text-sm font-medium text-white">Montant à encaisser</h2>
+                        <div class="w-9"></div>
+                    </div>
+
+                    <!-- Client detected -->
+                    <div class="mt-5 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center gap-3">
+                        <img src="https://i.pravatar.cc/100?img=32" class="w-9 h-9 rounded-full border-2 border-emerald-500/30">
+                        <div class="flex-1 min-w-0">
+                            <p class="text-xs font-medium text-white flex items-center gap-1">
+                                Fatou Sow
+                                <i data-lucide="badge-check" class="w-3 h-3 text-emerald-400" stroke-width="2"></i>
+                            </p>
+                            <p class="text-[10px] font-light text-slate-400 mt-0.5">+221 77 ••• •• 42 · Client EyesPay</p>
+                        </div>
+                        <button class="w-7 h-7 rounded-full bg-slate-900/60 flex items-center justify-center">
+                            <i data-lucide="x" class="w-3.5 h-3.5 text-slate-400" stroke-width="1.5"></i>
+                        </button>
+                    </div>
+
+                    <!-- Amount -->
+                    <div class="flex-1 flex flex-col items-center justify-center pt-2">
+                        <span class="text-[10px] font-light text-slate-500 uppercase tracking-widest">Montant</span>
+                        <div class="mt-2 flex items-baseline gap-1.5">
+                            <span class="text-5xl font-medium text-white tracking-tighter">15 000</span>
+                            <span class="text-sm font-light text-slate-400">XOF</span>
+                        </div>
+                        <div class="mt-1.5 h-0.5 w-32 bg-emerald-500 rounded-full"></div>
+
+                        <!-- Quick amounts -->
+                        <div class="mt-5 flex flex-wrap gap-2 justify-center">
+                            <button class="px-3 py-1.5 rounded-full bg-slate-900/60 border border-slate-800 text-[11px] font-light text-slate-300">+ 1 000</button>
+                            <button class="px-3 py-1.5 rounded-full bg-slate-900/60 border border-slate-800 text-[11px] font-light text-slate-300">+ 5 000</button>
+                            <button class="px-3 py-1.5 rounded-full bg-slate-900/60 border border-slate-800 text-[11px] font-light text-slate-300">+ 10 000</button>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mt-5 w-full">
+                            <div class="relative">
+                                <i data-lucide="pen-line" class="input-icon w-4 h-4" stroke-width="1.5"></i>
+                                <input type="text" class="input text-xs" placeholder="Description (ex: Boubou brodé)" value="Boubou brodé">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Numpad -->
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <button class="key">1</button>
+                        <button class="key">2</button>
+                        <button class="key">3</button>
+                        <button class="key">4</button>
+                        <button class="key">5</button>
+                        <button class="key">6</button>
+                        <button class="key">7</button>
+                        <button class="key">8</button>
+                        <button class="key">9</button>
+                        <button class="key text-base text-slate-500">,</button>
+                        <button class="key">0</button>
+                        <button class="key text-slate-400"><i data-lucide="delete" class="w-5 h-5" stroke-width="1.5"></i></button>
+                    </div>
+
+                    <button class="btn-primary mt-4">
+                        Continuer
+                        <i data-lucide="arrow-right" class="w-4 h-4" stroke-width="2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <p class="screen-label">Écran 6</p>
+        <p class="screen-title">Saisir le montant</p>
+    </div>
+
+    <!-- ====================================================== -->
+    <!-- 7. CONFIRMATION ENCAISSEMENT                            -->
+    <!-- ====================================================== -->
+    <div class="flex flex-col items-center">
+        <div class="phone">
+            <div class="phone-notch"></div>
+            <div class="status-bar">
+                <span>9:41</span>
+                <div class="flex items-center gap-1.5">
+                    <i data-lucide="signal" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="wifi" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="battery-full" class="w-4 h-4" stroke-width="2"></i>
+                </div>
+            </div>
+            <div class="phone-content">
+                <div class="relative h-full flex flex-col px-6 pt-4 pb-6">
+                    <div class="flex items-center justify-between">
+                        <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center">
+                            <i data-lucide="arrow-left" class="w-4 h-4 text-slate-300" stroke-width="1.5"></i>
+                        </button>
+                        <h2 class="text-sm font-medium text-white">Confirmer</h2>
+                        <div class="w-9"></div>
+                    </div>
+
+                    <!-- Amount big -->
+                    <div class="mt-8 text-center">
+                        <p class="text-[10px] font-light text-slate-500 uppercase tracking-widest">Vous allez encaisser</p>
+                        <p class="mt-2 text-4xl font-medium text-white tracking-tighter">15 000<span class="text-base font-light text-slate-400 ml-1.5">XOF</span></p>
+                    </div>
+
+                    <!-- Transaction summary -->
+                    <div class="mt-8 rounded-2xl border border-slate-800/60 bg-slate-900/40 overflow-hidden">
+                        <!-- Client row -->
+                        <div class="p-4 flex items-center gap-3 border-b border-slate-800/60">
+                            <img src="https://i.pravatar.cc/100?img=32" class="w-10 h-10 rounded-full">
+                            <div class="flex-1">
+                                <p class="text-xs font-medium text-white">Fatou Sow</p>
+                                <p class="text-[10px] font-light text-slate-500 mt-0.5">+221 77 ••• •• 42</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-[9px] font-light text-slate-500">Solde dispo.</p>
+                                <p class="text-[11px] font-medium text-emerald-400 mt-0.5">85 200 XOF</p>
+                            </div>
+                        </div>
+
+                        <!-- Rows -->
+                        <div class="p-4 space-y-3 text-xs">
+                            <div class="flex items-center justify-between">
+                                <span class="font-light text-slate-400">Description</span>
+                                <span class="font-medium text-slate-200">Boubou brodé</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="font-light text-slate-400">Montant</span>
+                                <span class="font-medium text-slate-200">15 000 XOF</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="font-light text-slate-400">Frais marchand</span>
+                                <span class="font-medium text-slate-200">0 XOF</span>
+                            </div>
+                            <div class="flex items-center justify-between pt-3 border-t border-slate-800/60">
+                                <span class="font-medium text-slate-200">Vous recevrez</span>
+                                <span class="font-semibold text-emerald-400 text-base">15 000 XOF</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Escrow info -->
+                    <div class="mt-4 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-start gap-2.5">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" stroke-width="1.5"></i>
+                        <div>
+                            <p class="text-[11px] font-medium text-emerald-300">Paiement sécurisé (escrow)</p>
+                            <p class="text-[10px] font-light text-slate-400 mt-0.5 leading-relaxed">
+                                Fonds bloqués jusqu'à confirmation de la transaction par le client.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Slide to confirm -->
+                    <div class="mt-auto pt-4">
+                        <div class="relative h-14 rounded-2xl bg-gradient-to-r from-emerald-500/20 to-teal-500/20 border border-emerald-500/30 overflow-hidden">
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <p class="text-xs font-medium text-emerald-300 ml-12">Glissez pour confirmer →</p>
+                            </div>
+                            <div class="absolute top-1 left-1 w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/40">
+                                <i data-lucide="chevrons-right" class="w-5 h-5 text-white" stroke-width="2.5"></i>
+                            </div>
+                        </div>
+                        <button class="w-full mt-2 py-2 text-xs font-light text-slate-400">Annuler</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <p class="screen-label">Écran 7</p>
+        <p class="screen-title">Confirmation encaissement</p>
+    </div>
+
+    <!-- ====================================================== -->
+    <!-- 8. SUCCÈS TRANSACTION                                   -->
+    <!-- ====================================================== -->
+    <div class="flex flex-col items-center">
+        <div class="phone">
+            <div class="phone-notch"></div>
+            <div class="status-bar">
+                <span>9:41</span>
+                <div class="flex items-center gap-1.5">
+                    <i data-lucide="signal" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="wifi" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="battery-full" class="w-4 h-4" stroke-width="2"></i>
+                </div>
+            </div>
+            <div class="phone-content">
+                <div class="blob bg-emerald-500/40 w-72 h-72 -top-20 left-1/2 -translate-x-1/2"></div>
+
+                <div class="relative h-full flex flex-col px-6 pt-4 pb-6">
+                    <div class="flex justify-end">
+                        <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center">
+                            <i data-lucide="x" class="w-4 h-4 text-slate-300" stroke-width="1.5"></i>
+                        </button>
+                    </div>
+
+                    <div class="flex-1 flex flex-col items-center justify-center">
+                        <!-- Big animated check -->
+                        <div class="relative">
+                            <div class="absolute inset-0 rounded-full bg-emerald-500/40 blur-3xl"></div>
+                            <div class="relative w-28 h-28 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-2xl shadow-emerald-500/40">
+                                <i data-lucide="check" class="w-16 h-16 text-white" stroke-width="3"></i>
+                            </div>
+                            <!-- Rings -->
+                            <div class="absolute inset-0 rounded-full border-2 border-emerald-500/30 animate-ping"></div>
+                        </div>
+
+                        <h2 class="mt-8 text-2xl font-medium text-white tracking-tight">
+                            Encaissé !
+                        </h2>
+                        <p class="mt-3 text-5xl font-semibold text-emerald-400 tracking-tighter">
+                            +15 000
+                        </p>
+                        <p class="text-xs font-light text-slate-400 mt-1">XOF · ajouté à votre portefeuille</p>
+
+                        <!-- Receipt card -->
+                        <div class="mt-8 w-full rounded-2xl border border-slate-800/60 bg-slate-900/40 p-4 space-y-2.5 text-xs">
+                            <div class="flex items-center justify-between">
+                                <span class="font-light text-slate-500">De</span>
+                                <span class="font-medium text-slate-200 flex items-center gap-1.5">
+                                    <img src="https://i.pravatar.cc/100?img=32" class="w-4 h-4 rounded-full">
+                                    Fatou Sow
+                                </span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="font-light text-slate-500">Description</span>
+                                <span class="font-medium text-slate-200">Boubou brodé</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="font-light text-slate-500">Date</span>
+                                <span class="font-medium text-slate-200">12 mai · 09:42</span>
+                            </div>
+                            <div class="flex items-center justify-between pt-2.5 border-t border-slate-800/60">
+                                <span class="font-light text-slate-500">Référence</span>
+                                <span class="font-mono text-[10px] font-medium text-emerald-400">TX-2K5M8X29</span>
+                            </div>
+                            <div class="flex items-center justify-between pt-2.5 border-t border-slate-800/60">
+                                <span class="font-light text-slate-500">Nouveau solde</span>
+                                <span class="font-semibold text-white">862 250 XOF</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="space-y-2.5">
+                        <div class="grid grid-cols-3 gap-2">
+                            <button class="flex flex-col items-center gap-1 p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
+                                <i data-lucide="receipt" class="w-4 h-4 text-emerald-400" stroke-width="1.5"></i>
+                                <span class="text-[10px] font-light text-slate-300">Reçu</span>
+                            </button>
+                            <button class="flex flex-col items-center gap-1 p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
+                                <i data-lucide="share-2" class="w-4 h-4 text-emerald-400" stroke-width="1.5"></i>
+                                <span class="text-[10px] font-light text-slate-300">Partager</span>
+                            </button>
+                            <button class="flex flex-col items-center gap-1 p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
+                                <i data-lucide="printer" class="w-4 h-4 text-emerald-400" stroke-width="1.5"></i>
+                                <span class="text-[10px] font-light text-slate-300">Imprimer</span>
+                            </button>
+                        </div>
+                        <button class="btn-primary">
+                            Nouvelle vente
+                            <i data-lucide="plus" class="w-4 h-4" stroke-width="2"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <p class="screen-label">Écran 8</p>
+        <p class="screen-title">Succès transaction</p>
+    </div>
+
+    <!-- ====================================================== -->
+    <!-- 9. CRÉER LIEN DE PAIEMENT                              -->
+    <!-- ====================================================== -->
+    <div class="flex flex-col items-center">
+        <div class="phone">
+            <div class="phone-notch"></div>
+            <div class="status-bar">
+                <span>9:41</span>
+                <div class="flex items-center gap-1.5">
+                    <i data-lucide="signal" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="wifi" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="battery-full" class="w-4 h-4" stroke-width="2"></i>
+                </div>
+            </div>
+            <div class="phone-content">
+                <div class="relative h-full flex flex-col px-6 pt-4 pb-6">
+                    <div class="flex items-center justify-between">
+                        <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center">
+                            <i data-lucide="arrow-left" class="w-4 h-4 text-slate-300" stroke-width="1.5"></i>
+                        </button>
+                        <h2 class="text-sm font-medium text-white">Nouveau lien</h2>
+                        <button class="text-[10px] font-medium text-slate-400">Modèles</button>
+                    </div>
+
+                    <div class="mt-5">
+                        <div class="w-11 h-11 rounded-2xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center">
+                            <i data-lucide="link-2" class="w-5 h-5 text-teal-400" stroke-width="1.5"></i>
+                        </div>
+                        <h1 class="mt-3 text-xl font-medium text-white tracking-tight">Lien de paiement</h1>
+                        <p class="mt-1 text-xs font-light text-slate-400">À partager à distance par WhatsApp, SMS ou email</p>
+                    </div>
+
+                    <!-- Form -->
+                    <div class="mt-6 space-y-4">
+                        <!-- Montant -->
+                        <div>
+                            <label class="text-[11px] font-medium text-slate-300 mb-1.5 block">Montant *</label>
+                            <div class="relative">
+                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-medium text-emerald-400 px-1.5 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/20">XOF</span>
+                                <i data-lucide="coins" class="input-icon w-4 h-4" stroke-width="1.5"></i>
+                                <input type="text" class="input pr-16 text-base font-medium" value="42 500">
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div>
+                            <label class="text-[11px] font-medium text-slate-300 mb-1.5 block">Objet du paiement *</label>
+                            <div class="relative">
+                                <i data-lucide="pen-line" class="input-icon w-4 h-4" stroke-width="1.5"></i>
+                                <input type="text" class="input" value="Robe brodée + sandales" placeholder="Ex: Commande #245">
+                            </div>
+                        </div>
+
+                        <!-- Client (optionnel) -->
+                        <div>
+                            <label class="text-[11px] font-medium text-slate-300 mb-1.5 block">Destinataire (optionnel)</label>
+                            <div class="relative">
+                                <i data-lucide="user" class="input-icon w-4 h-4" stroke-width="1.5"></i>
+                                <input type="text" class="input" placeholder="Numéro ou email">
+                            </div>
+                        </div>
+
+                        <!-- Expiration -->
+                        <div>
+                            <label class="text-[11px] font-medium text-slate-300 mb-1.5 block">Validité</label>
+                            <div class="grid grid-cols-4 gap-1.5">
+                                <button class="py-2 rounded-lg bg-slate-900/60 border border-slate-800 text-[11px] font-light text-slate-300">1h</button>
+                                <button class="py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/40 text-[11px] font-medium text-emerald-300">24h</button>
+                                <button class="py-2 rounded-lg bg-slate-900/60 border border-slate-800 text-[11px] font-light text-slate-300">7j</button>
+                                <button class="py-2 rounded-lg bg-slate-900/60 border border-slate-800 text-[11px] font-light text-slate-300">∞</button>
+                            </div>
+                        </div>
+
+                        <!-- Options -->
+                        <div class="space-y-2.5 pt-1">
+                            <label class="flex items-center justify-between p-3 rounded-xl bg-slate-900/40 border border-slate-800/60">
+                                <div class="flex items-center gap-2.5">
+                                    <i data-lucide="image" class="w-4 h-4 text-slate-400" stroke-width="1.5"></i>
+                                    <span class="text-xs font-light text-slate-300">Joindre une photo produit</span>
+                                </div>
+                                <div class="w-9 h-5 rounded-full bg-slate-800 relative">
+                                    <span class="absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-slate-500"></span>
+                                </div>
+                            </label>
+                            <label class="flex items-center justify-between p-3 rounded-xl bg-slate-900/40 border border-emerald-500/30">
+                                <div class="flex items-center gap-2.5">
+                                    <i data-lucide="bell-ring" class="w-4 h-4 text-emerald-400" stroke-width="1.5"></i>
+                                    <span class="text-xs font-light text-slate-200">Notification si payé</span>
+                                </div>
+                                <div class="w-9 h-5 rounded-full bg-emerald-500 relative">
+                                    <span class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-white"></span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button class="btn-primary mt-auto">
+                        Générer le lien
+                        <i data-lucide="link" class="w-4 h-4" stroke-width="2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <p class="screen-label">Écran 9</p>
+        <p class="screen-title">Créer un lien de paiement</p>
+    </div>
+
+    <!-- ====================================================== -->
+    <!-- 10. PARTAGE DU LIEN                                    -->
+    <!-- ====================================================== -->
+    <div class="flex flex-col items-center">
+        <div class="phone">
+            <div class="phone-notch"></div>
+            <div class="status-bar">
+                <span>9:41</span>
+                <div class="flex items-center gap-1.5">
+                    <i data-lucide="signal" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="wifi" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="battery-full" class="w-4 h-4" stroke-width="2"></i>
+                </div>
+            </div>
+            <div class="phone-content">
+                <div class="blob bg-emerald-500/20 w-64 h-64 -top-16 -right-20"></div>
+
+                <div class="relative h-full flex flex-col px-6 pt-4 pb-6">
+                    <div class="flex items-center justify-between">
+                        <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center">
+                            <i data-lucide="x" class="w-4 h-4 text-slate-300" stroke-width="1.5"></i>
+                        </button>
+                        <h2 class="text-sm font-medium text-white">Lien créé</h2>
+                        <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center">
+                            <i data-lucide="more-horizontal" class="w-4 h-4 text-slate-300" stroke-width="1.5"></i>
+                        </button>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="mt-5 flex items-center justify-center">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-orange-500/10 text-orange-300 text-[10px] font-medium border border-orange-500/20">
+                            <span class="w-1.5 h-1.5 rounded-full bg-orange-400 animate-pulse"></span>
+                            En attente de paiement
+                        </span>
+                    </div>
+
+                    <!-- Amount -->
+                    <div class="mt-3 text-center">
+                        <p class="text-3xl font-medium text-white tracking-tighter">42 500 <span class="text-sm font-light text-slate-400">XOF</span></p>
+                        <p class="text-[11px] font-light text-slate-400 mt-1">Robe brodée + sandales</p>
+                    </div>
+
+                    <!-- QR code -->
+                    <div class="mt-5 flex justify-center">
+                        <div class="p-3 bg-white rounded-2xl shadow-2xl shadow-emerald-500/20 relative">
+                            <!-- Simulated QR -->
+                            <div class="w-36 h-36 relative" style="background-image:
+                                radial-gradient(circle at 12% 12%, #020617 0 8%, transparent 8%),
+                                radial-gradient(circle at 88% 12%, #020617 0 8%, transparent 8%),
+                                radial-gradient(circle at 12% 88%, #020617 0 8%, transparent 8%),
+                                linear-gradient(45deg, #020617 25%, transparent 25%),
+                                linear-gradient(-45deg, #020617 25%, transparent 25%),
+                                linear-gradient(45deg, transparent 75%, #020617 75%),
+                                linear-gradient(-45deg, transparent 75%, #020617 75%);
+                                background-size: 100% 100%, 100% 100%, 100% 100%, 9px 9px, 9px 9px, 9px 9px, 9px 9px;
+                                background-color: white;">
+                            </div>
+                            <!-- Logo overlay -->
+                            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center border-2 border-white">
+                                <i data-lucide="store" class="w-4 h-4 text-white" stroke-width="2"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Link -->
+                    <div class="mt-5 p-3 rounded-xl bg-slate-900/60 border border-slate-800 flex items-center gap-2">
+                        <i data-lucide="link" class="w-4 h-4 text-emerald-400 shrink-0" stroke-width="1.5"></i>
+                        <p class="text-[11px] font-mono text-slate-300 truncate flex-1">eyespay.app/p/LP-3422</p>
+                        <button class="px-2 py-1 rounded-md bg-emerald-500/10 text-emerald-300 text-[10px] font-medium border border-emerald-500/20">Copier</button>
+                    </div>
+
+                    <!-- Share -->
+                    <p class="text-[11px] font-medium text-slate-300 mt-5 mb-2">Partager par</p>
+                    <div class="grid grid-cols-4 gap-2">
+                        <button class="flex flex-col items-center gap-1.5 p-2.5 rounded-xl bg-slate-900/40 border border-slate-800/60">
+                            <div class="w-9 h-9 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
+                                <i data-lucide="message-circle" class="w-4 h-4 text-emerald-400" stroke-width="1.5"></i>
+                            </div>
+                            <span class="text-[9px] font-light text-slate-300">WhatsApp</span>
+                        </button>
+                        <button class="flex flex-col items-center gap-1.5 p-2.5 rounded-xl bg-slate-900/40 border border-slate-800/60">
+                            <div class="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center">
+                                <i data-lucide="message-square" class="w-4 h-4 text-slate-300" stroke-width="1.5"></i>
+                            </div>
+                            <span class="text-[9px] font-light text-slate-300">SMS</span>
+                        </button>
+                        <button class="flex flex-col items-center gap-1.5 p-2.5 rounded-xl bg-slate-900/40 border border-slate-800/60">
+                            <div class="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center">
+                                <i data-lucide="mail" class="w-4 h-4 text-slate-300" stroke-width="1.5"></i>
+                            </div>
+                            <span class="text-[9px] font-light text-slate-300">Email</span>
+                        </button>
+                        <button class="flex flex-col items-center gap-1.5 p-2.5 rounded-xl bg-slate-900/40 border border-slate-800/60">
+                            <div class="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center">
+                                <i data-lucide="more-horizontal" class="w-4 h-4 text-slate-300" stroke-width="1.5"></i>
+                            </div>
+                            <span class="text-[9px] font-light text-slate-300">Autre</span>
+                        </button>
+                    </div>
+
+                    <!-- Live tracker -->
+                    <div class="mt-5 p-3 rounded-xl bg-slate-900/40 border border-slate-800/60 flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
+                            <i data-lucide="eye" class="w-4 h-4 text-emerald-400" stroke-width="1.5"></i>
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-[11px] font-medium text-slate-200">Vu 2 fois · pas encore payé</p>
+                            <p class="text-[10px] font-light text-slate-500 mt-0.5">Expire dans 23 h 47 min</p>
+                        </div>
+                        <button class="text-[10px] font-medium text-emerald-400">Suivre</button>
+                    </div>
+
+                    <button class="btn-ghost mt-auto">
+                        <i data-lucide="check" class="w-4 h-4" stroke-width="2"></i>
+                        Terminé
+                    </button>
+                </div>
+            </div>
+        </div>
+        <p class="screen-label">Écran 10</p>
+        <p class="screen-title">Partager le lien</p>
+    </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="max-w-[1600px] mx-auto px-6 md:px-10 mt-20">
+    <div class="border-t border-slate-800/60 pt-8 grid grid-cols-1 md:grid-cols-3 gap-6 text-xs font-light text-slate-400">
+        <div>
+            <p class="font-medium text-slate-200 mb-2">Deux modes d'encaissement</p>
+            <p>
+                <span class="text-emerald-400 font-medium">Scan QR client</span> — en présentiel, rapide, instantané.
+                <span class="text-emerald-400 font-medium">Lien de paiement</span> — à distance, partageable, suivi en temps réel.
+            </p>
+        </div>
+        <div>
+            <p class="font-medium text-slate-200 mb-2">Sécurité</p>
+            <p>Toutes les transactions passent par l'<span class="font-mono text-emerald-400">escrow</span> EyesPay (modèle <span class="font-mono">Commande.statutEscrow</span>). Fonds bloqués jusqu'à confirmation, traçabilité complète via <span class="font-mono">HistoriqueWallet</span>.</p>
+        </div>
+        <div>
+            <p class="font-medium text-slate-200 mb-2">À venir</p>
+            <p>Gestion produits (CRUD), gestion commandes/escrow, retraits portefeuille, avis clients, litiges, statistiques avancées, paramètres boutique.</p>
+        </div>
+    </div>
+</footer>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>lucide.createIcons();</script>
+</body>
+</html>

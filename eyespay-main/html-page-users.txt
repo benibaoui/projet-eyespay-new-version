@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EyesPay - Utilisateurs</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #020617; /* slate-950 */
+            color: #cbd5e1; /* slate-300 */
+        }
+        /* Hide scrollbar for cleaner look */
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden antialiased selection:bg-indigo-500/30">
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 flex-shrink-0 border-r border-slate-800 bg-slate-950 flex flex-col hidden md:flex">
+        <!-- Logo -->
+        <div class="h-16 flex items-center px-6 border-b border-slate-800/60 shrink-0">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-indigo-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
+                    <i data-lucide="eye" class="w-5 h-5" stroke-width="1.5"></i>
+                </div>
+                <span class="text-lg font-medium tracking-tight text-white">EyesPay</span>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="flex-1 overflow-y-auto py-6 px-3 space-y-1">
+            <div class="px-3 mb-2 text-xs font-medium text-slate-500 uppercase tracking-widest">Menu Principal</div>
+            
+            <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800/30 font-light transition-colors group">
+                <i data-lucide="layout-dashboard" class="w-5 h-5 group-hover:text-indigo-300 transition-colors" stroke-width="1.5"></i>
+                <span class="text-base">Dashboard</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-slate-800/50 text-white font-normal group transition-colors">
+                <i data-lucide="users" class="w-5 h-5 text-indigo-400 group-hover:text-indigo-300 transition-colors" stroke-width="1.5"></i>
+                <span class="text-base">Utilisateurs</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800/30 font-light transition-colors group">
+                <i data-lucide="store" class="w-5 h-5 group-hover:text-indigo-300 transition-colors" stroke-width="1.5"></i>
+                <span class="text-base">Boutiques</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800/30 font-light transition-colors group">
+                <i data-lucide="credit-card" class="w-5 h-5 group-hover:text-indigo-300 transition-colors" stroke-width="1.5"></i>
+                <span class="text-base">Transactions</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800/30 font-light transition-colors group">
+                <i data-lucide="message-square-quote" class="w-5 h-5 group-hover:text-indigo-300 transition-colors" stroke-width="1.5"></i>
+                <span class="text-base">Avis & Pubs</span>
+            </a>
+            
+            <div class="pt-4 pb-2 px-3 text-xs font-medium text-slate-500 uppercase tracking-widest">Gestion & Risque</div>
+            
+            <a href="#" class="flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800/30 font-light transition-colors group">
+                <div class="flex items-center gap-3">
+                    <i data-lucide="scale" class="w-5 h-5 group-hover:text-indigo-300 transition-colors" stroke-width="1.5"></i>
+                    <span class="text-base">Litiges</span>
+                </div>
+                <span class="flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-red-500/10 text-red-400 text-xs font-normal border border-red-500/20">3</span>
+            </a>
+            <a href="#" class="flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800/30 font-light transition-colors group">
+                <div class="flex items-center gap-3">
+                    <i data-lucide="shield-check" class="w-5 h-5 group-hover:text-indigo-300 transition-colors" stroke-width="1.5"></i>
+                    <span class="text-base">KYC</span>
+                </div>
+                <span class="flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-orange-500/10 text-orange-400 text-xs font-normal border border-orange-500/20">12</span>
+            </a>
+            
+            <div class="pt-4 pb-2 px-3 text-xs font-medium text-slate-500 uppercase tracking-widest">Système</div>
+            
+            <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800/30 font-light transition-colors group">
+                <i data-lucide="bar-chart-2" class="w-5 h-5 group-hover:text-indigo-300 transition-colors" stroke-width="1.5"></i>
+                <span class="text-base">Statistiques</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800/30 font-light transition-colors group">
+                <i data-lucide="settings" class="w-5 h-5 group-hover:text-indigo-300 transition-colors" stroke-width="1.5"></i>
+                <span class="text-base">Paramètres</span>
+            </a>
+        </nav>
+
+        <!-- User Profil (Bottom) -->
+        <div class="p-4 border-t border-slate-800/60 shrink-0">
+            <button class="flex items-center gap-3 w-full p-2 rounded-xl hover:bg-slate-800/50 transition-colors text-left group">
+                <img src="https://i.pravatar.cc/150?img=8" alt="Avatar" class="w-10 h-10 rounded-full border border-slate-700">
+                <div class="flex-1 min-w-0">
+                    <p class="text-base font-normal text-slate-200 truncate group-hover:text-white">Ahmad Gouse</p>
+                    <p class="text-xs font-light text-slate-500 truncate">Super Admin</p>
+                </div>
+                <i data-lucide="log-out" class="w-4 h-4 text-slate-500 group-hover:text-slate-300" stroke-width="1.5"></i>
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 flex flex-col min-w-0 bg-[#020617]">
+        <!-- Topbar -->
+        <header class="h-16 flex items-center justify-between px-4 md:px-8 border-b border-slate-800/60 bg-slate-950/50 backdrop-blur-md sticky top-0 z-20 shrink-0">
+            <div class="flex items-center gap-2 text-sm text-slate-400 font-light">
+                <span class="hover:text-slate-200 cursor-pointer transition-colors hidden sm:inline">Platform</span>
+                <i data-lucide="chevron-right" class="w-4 h-4 hidden sm:inline" stroke-width="1.5"></i>
+                <span class="text-slate-200 font-normal">Utilisateurs</span>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <div class="relative hidden sm:block">
+                    <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" stroke-width="1.5"></i>
+                    <input type="text" placeholder="Rechercher..." class="w-64 bg-slate-900 border border-slate-800 rounded-full py-1.5 pl-9 pr-4 text-sm font-light text-slate-200 placeholder-slate-500 focus:outline-none focus:border-slate-700 focus:ring-1 focus:ring-slate-700 transition-all">
+                </div>
+                
+                <button class="relative p-2 rounded-full hover:bg-slate-800 transition-colors text-slate-400 hover:text-slate-200">
+                    <i data-lucide="bell" class="w-5 h-5" stroke-width="1.5"></i>
+                    <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-indigo-500 border-2 border-slate-950"></span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Users Layout: Split View -->
+        <div class="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
+            
+            <!-- MIDDLE COLUMN: Users List (My Work) -->
+            <div class="w-full lg:w-80 flex-shrink-0 border-b lg:border-b-0 lg:border-r border-slate-800/60 bg-slate-950/30 flex flex-col h-72 lg:h-full z-10">
+                <!-- List Header -->
+                <div class="p-4 border-b border-slate-800/60 flex items-center justify-between shrink-0">
+                    <h2 class="text-lg font-medium text-white tracking-tight">À traiter</h2>
+                    <div class="flex gap-1 text-slate-400">
+                        <button class="p-1.5 hover:text-slate-200 hover:bg-slate-800 rounded-md transition-colors"><i data-lucide="rotate-cw" class="w-4 h-4" stroke-width="1.5"></i></button>
+                        <button class="p-1.5 hover:text-slate-200 hover:bg-slate-800 rounded-md transition-colors"><i data-lucide="calendar" class="w-4 h-4" stroke-width="1.5"></i></button>
+                        <button class="p-1.5 hover:text-slate-200 hover:bg-slate-800 rounded-md transition-colors"><i data-lucide="search" class="w-4 h-4" stroke-width="1.5"></i></button>
+                    </div>
+                </div>
+
+                <!-- List Content -->
+                <div class="flex-1 overflow-y-auto p-3 space-y-6">
+                    <!-- Section Today -->
+                    <div>
+                        <div class="flex items-center gap-4 mb-3 px-1">
+                            <div class="h-px flex-1 bg-slate-800"></div>
+                            <span class="text-xs font-light text-slate-500">Aujourd'hui</span>
+                            <div class="h-px flex-1 bg-slate-800"></div>
+                        </div>
+                        <div class="space-y-2">
+                            <!-- Active Item -->
+                            <div class="relative p-3 rounded-xl bg-gradient-to-br from-indigo-500/10 to-indigo-500/5 border border-indigo-500/30 shadow-sm cursor-pointer group">
+                                <div class="flex items-start gap-3">
+                                    <img src="https://i.pravatar.cc/150?img=5" alt="Gabriela" class="w-10 h-10 rounded-full border border-indigo-500/30 shrink-0">
+                                    <div class="flex-1 min-w-0">
+                                        <h3 class="text-sm font-medium text-white truncate">Gabriela Christiansen</h3>
+                                        <p class="text-xs font-light text-slate-300 truncate mt-0.5">Appel vérification KYC</p>
+                                    </div>
+                                    <button class="w-7 h-7 rounded-full bg-slate-900 flex items-center justify-center text-slate-300 hover:text-white transition-colors border border-slate-700 shrink-0">
+                                        <i data-lucide="mail" class="w-3.5 h-3.5" stroke-width="1.5"></i>
+                                    </button>
+                                </div>
+                                <div class="mt-3 flex items-center justify-between text-xs font-light text-slate-400">
+                                    <span class="px-2 py-0.5 rounded-md bg-slate-900 text-slate-300 border border-slate-800">Premium</span>
+                                    <span>08:24</span>
+                                </div>
+                                <!-- Score Badge -->
+                                <div class="absolute -right-2 -bottom-2 w-7 h-7 rounded-full bg-[#020617] flex items-center justify-center text-white text-xs font-medium border border-indigo-500/30 shadow-lg shadow-[#020617]">
+                                    90
+                                </div>
+                            </div>
+
+                            <!-- Inactive Item 1 -->
+                            <div class="relative p-3 rounded-xl bg-slate-900/40 border border-slate-800/60 hover:border-slate-700 transition-colors cursor-pointer group">
+                                <div class="flex items-start gap-3">
+                                    <img src="https://i.pravatar.cc/150?img=11" alt="Halle" class="w-10 h-10 rounded-full border border-slate-700/50 shrink-0">
+                                    <div class="flex-1 min-w-0">
+                                        <h3 class="text-sm font-normal text-slate-300 group-hover:text-slate-200 truncate">Halle Griffiths</h3>
+                                        <p class="text-xs font-light text-slate-500 truncate mt-0.5">Suivi par email</p>
+                                    </div>
+                                    <button class="w-7 h-7 rounded-full bg-slate-800/30 flex items-center justify-center text-slate-500 group-hover:text-slate-300 transition-colors border border-transparent shrink-0">
+                                        <i data-lucide="phone" class="w-3.5 h-3.5" stroke-width="1.5"></i>
+                                    </button>
+                                </div>
+                                <div class="mt-3 flex items-center justify-between text-xs font-light text-slate-500">
+                                    <span class="px-2 py-0.5 rounded-md bg-slate-800/30 text-slate-400 border border-slate-700/30">Standard</span>
+                                    <span>Hier 14:30</span>
+                                </div>
+                                <!-- Score Badge -->
+                                <div class="absolute -right-2 -bottom-2 w-7 h-7 rounded-full bg-slate-900 text-emerald-400 flex items-center justify-center text-xs font-normal border border-slate-700">
+                                    83
+                                </div>
+                            </div>
+
+                            <!-- Inactive Item 2 -->
+                            <div class="relative p-3 rounded-xl bg-slate-900/40 border border-slate-800/60 hover:border-slate-700 transition-colors cursor-pointer group">
+                                <div class="flex items-start gap-3">
+                                    <img src="https://i.pravatar.cc/150?img=12" alt="Josiah" class="w-10 h-10 rounded-full border border-slate-700/50 shrink-0">
+                                    <div class="flex-1 min-w-0">
+                                        <h3 class="text-sm font-normal text-slate-300 group-hover:text-slate-200 truncate">Josiah Love</h3>
+                                        <p class="text-xs font-light text-slate-500 truncate mt-0.5">Premier contact</p>
+                                    </div>
+                                    <button class="w-7 h-7 rounded-full bg-slate-800/30 flex items-center justify-center text-slate-500 group-hover:text-slate-300 transition-colors border border-transparent shrink-0">
+                                        <i data-lucide="phone" class="w-3.5 h-3.5" stroke-width="1.5"></i>
+                                    </button>
+                                </div>
+                                <div class="mt-3 flex items-center justify-between text-xs font-light text-slate-500">
+                                    <span class="px-2 py-0.5 rounded-md bg-slate-800/30 text-slate-400 border border-slate-700/30">Nouveau</span>
+                                    <span>Il y a 2j</span>
+                                </div>
+                                <!-- Score Badge -->
+                                <div class="absolute -right-2 -bottom-2 w-7 h-7 rounded-full bg-slate-900 text-yellow-400 flex items-center justify-center text-xs font-normal border border-slate-700">
+                                    72
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section Past -->
+                    <div>
+                        <div class="flex items-center gap-4 mb-3 px-1">
+                            <div class="h-px flex-1 bg-slate-800"></div>
+                            <span class="text-xs font-light text-slate-500">Semaine dernière</span>
+                            <div class="h-px flex-1 bg-slate-800"></div>
+                        </div>
+                        <div class="space-y-2">
+                            <!-- Inactive Item 3 -->
+                            <div class="relative p-3 rounded-xl bg-slate-900/40 border border-slate-800/60 hover:border-slate-700 transition-colors cursor-pointer group">
+                                <div class="flex items-start gap-3">
+                                    <img src="https://i.pravatar.cc/150?img=33" alt="Wyatt" class="w-10 h-10 rounded-full border border-slate-700/50 shrink-0">
+                                    <div class="flex-1 min-w-0">
+                                        <h3 class="text-sm font-normal text-slate-300 group-hover:text-slate-200 truncate">Wyatt Wetmore</h3>
+                                        <p class="text-xs font-light text-slate-500 truncate mt-0.5">Renouvellement contrat</p>
+                                    </div>
+                                    <button class="w-7 h-7 rounded-full bg-slate-800/30 flex items-center justify-center text-slate-500 group-hover:text-slate-300 transition-colors border border-transparent shrink-0">
+                                        <i data-lucide="mail" class="w-3.5 h-3.5" stroke-width="1.5"></i>
+                                    </button>
+                                </div>
+                                <div class="mt-3 flex items-center justify-between text-xs font-light text-slate-500">
+                                    <span class="px-2 py-0.5 rounded-md bg-slate-800/30 text-slate-400 border border-slate-700/30">Standard</span>
+                                    <span>02 Mar</span>
+                                </div>
+                                <!-- Score Badge -->
+                                <div class="absolute -right-2 -bottom-2 w-7 h-7 rounded-full bg-slate-900 text-orange-400 flex items-center justify-center text-xs font-normal border border-slate-700">
+                                    62
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- RIGHT AREA: User Details -->
+            <div class="flex-1 overflow-y-auto bg-[#020617] relative">
+                <div class="p-4 md:p-6 lg:p-8 w-full max-w-6xl mx-auto flex flex-col min-h-full">
+                    
+                    <!-- Top Actions Bar -->
+                    <div class="flex flex-wrap items-center gap-1 mb-6 p-1 bg-slate-900/50 rounded-xl border border-slate-800/60 shadow-sm w-fit">
+                        <button class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-normal text-slate-300 hover:text-white hover:bg-slate-800/80 rounded-lg transition-colors">
+                            <i data-lucide="save" class="w-3.5 h-3.5" stroke-width="1.5"></i> Sauvegarder
+                        </button>
+                        <button class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-normal text-slate-300 hover:text-white hover:bg-slate-800/80 rounded-lg transition-colors">
+                            <i data-lucide="plus" class="w-3.5 h-3.5" stroke-width="1.5"></i> Nouveau
+                        </button>
+                        <button class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-normal text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg transition-colors">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5" stroke-width="1.5"></i> Supprimer
+                        </button>
+                        <div class="w-px h-4 bg-slate-700 mx-1"></div>
+                        <button class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-normal text-slate-300 hover:text-white hover:bg-slate-800/80 rounded-lg transition-colors hidden sm:flex">
+                            <i data-lucide="refresh-ccw" class="w-3.5 h-3.5" stroke-width="1.5"></i> Rafraîchir
+                        </button>
+                        <button class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-normal text-slate-300 hover:text-white hover:bg-slate-800/80 rounded-lg transition-colors hidden sm:flex">
+                            <i data-lucide="key" class="w-3.5 h-3.5" stroke-width="1.5"></i> Accès
+                        </button>
+                        <button class="p-1.5 px-2 text-slate-400 hover:text-white hover:bg-slate-800/80 rounded-lg transition-colors">
+                            <i data-lucide="more-horizontal" class="w-4 h-4" stroke-width="1.5"></i>
+                        </button>
+                    </div>
+
+                    <!-- User Header Card -->
+                    <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-indigo-500/10 via-slate-900/50 to-slate-900/20 border border-slate-800 p-5 md:p-6 mb-6">
+                        <div class="flex flex-col md:flex-row gap-6 items-start md:items-center justify-between">
+                            <div class="flex items-center gap-5">
+                                <div class="relative">
+                                    <img src="https://i.pravatar.cc/150?img=5" alt="Gabriela" class="w-16 h-16 rounded-full border-2 border-indigo-500/20 shadow-lg shadow-indigo-500/10 object-cover">
+                                    <div class="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-emerald-500 border-2 border-[#020617]"></div>
+                                </div>
+                                <div>
+                                    <h1 class="text-2xl font-medium tracking-tight text-white mb-1.5">Gabriela Christiansen</h1>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-400 text-xs font-normal border border-indigo-500/20">Vendeur Premium</span>
+                                        <span class="px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 text-xs font-light border border-slate-700">Client fidèle</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex flex-wrap items-center gap-6 text-sm bg-slate-950/30 p-3 rounded-xl border border-slate-800/50 w-full md:w-auto">
+                                <div class="flex flex-col gap-1">
+                                    <span class="text-xs font-light text-slate-500">Source Lead</span>
+                                    <span class="font-normal text-slate-200">Webinaire</span>
+                                </div>
+                                <div class="flex flex-col gap-1">
+                                    <span class="text-xs font-light text-slate-500">Évaluation</span>
+                                    <span class="font-normal text-emerald-400 flex items-center gap-1">
+                                        <i data-lucide="star" class="w-3 h-3 fill-emerald-400" stroke-width="1.5"></i> Excellent
+                                    </span>
+                                </div>
+                                <div class="flex flex-col gap-1">
+                                    <span class="text-xs font-light text-slate-500">Gestionnaire</span>
+                                    <div class="flex items-center gap-2">
+                                        <img src="https://i.pravatar.cc/150?img=8" alt="" class="w-5 h-5 rounded-full border border-slate-700">
+                                        <span class="font-normal text-slate-200">Ahmad Gouse</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Process Bar -->
+                    <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-6 scrollbar-hide">
+                        <div class="flex flex-col px-4 py-2 bg-indigo-500/10 border border-indigo-500/30 rounded-xl shrink-0 min-w-[150px]">
+                            <p class="text-xs font-medium text-indigo-400">Processus KYC</p>
+                            <p class="text-xs font-light text-indigo-500/70 mt-0.5">Actif depuis 3 jours</p>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-600 shrink-0 mx-1" stroke-width="1.5"></i>
+                        
+                        <div class="flex items-center gap-2 px-4 py-3 bg-slate-800/40 border border-slate-700/50 rounded-xl shrink-0 min-w-[150px]">
+                            <i data-lucide="loader-2" class="w-4 h-4 text-emerald-400 animate-spin" stroke-width="1.5"></i>
+                            <span class="text-sm font-normal text-white">Identité (Étape 1)</span>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-600 shrink-0 mx-1" stroke-width="1.5"></i>
+                        
+                        <div class="flex items-center gap-2 px-4 py-3 opacity-50 bg-slate-900/50 border border-slate-800 rounded-xl shrink-0 min-w-[150px]">
+                            <i data-lucide="lock" class="w-4 h-4 text-slate-500" stroke-width="1.5"></i>
+                            <span class="text-sm font-light text-slate-400">Domicile</span>
+                        </div>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-600 shrink-0 mx-1" stroke-width="1.5"></i>
+                        
+                        <div class="flex items-center gap-2 px-4 py-3 opacity-50 bg-slate-900/50 border border-slate-800 rounded-xl shrink-0 min-w-[150px]">
+                            <i data-lucide="lock" class="w-4 h-4 text-slate-500" stroke-width="1.5"></i>
+                            <span class="text-sm font-light text-slate-400">Validation finale</span>
+                        </div>
+                    </div>
+
+                    <!-- Tabs -->
+                    <div class="flex items-center gap-6 border-b border-slate-800 mb-6 overflow-x-auto scrollbar-hide">
+                        <button class="pb-3 px-1 text-sm font-medium text-indigo-400 border-b-2 border-indigo-400 relative top-px whitespace-nowrap">Résumé</button>
+                        <button class="pb-3 px-1 text-sm font-light text-slate-400 hover:text-slate-200 transition-colors whitespace-nowrap">Analyse Relations</button>
+                        <button class="pb-3 px-1 text-sm font-light text-slate-400 hover:text-slate-200 transition-colors whitespace-nowrap">Détails</button>
+                        <button class="pb-3 px-1 text-sm font-light text-slate-400 hover:text-slate-200 transition-colors whitespace-nowrap">Liés</button>
+                    </div>
+
+                    <!-- Grid Content -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 pb-10">
+                        
+                        <!-- Column 1 -->
+                        <div class="flex flex-col gap-6">
+                            <!-- Contact -->
+                            <div class="bg-slate-900/30 border border-slate-800/80 rounded-2xl p-5 flex flex-col gap-4">
+                                <h3 class="text-base font-medium text-white tracking-tight">Contact</h3>
+                                <div class="space-y-4 text-sm">
+                                    <div>
+                                        <p class="text-xs font-light text-slate-500 mb-1">Titre</p>
+                                        <p class="font-normal text-slate-200">5 Machines Espresso Café Grande</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-light text-slate-500 mb-1">Prénom</p>
+                                        <p class="font-normal text-slate-200">Gabriela</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-light text-slate-500 mb-1">Nom</p>
+                                        <p class="font-normal text-slate-200">Christiansen</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-light text-slate-500 mb-1">Fonction</p>
+                                        <p class="font-normal text-slate-200">Responsable des Achats</p>
+                                    </div>
+                                    <div class="flex justify-between items-center group">
+                                        <div>
+                                            <p class="text-xs font-light text-slate-500 mb-1">Téléphone Bureau</p>
+                                            <p class="font-normal text-slate-200">930-555-0168</p>
+                                        </div>
+                                        <button class="p-1.5 text-slate-500 hover:text-indigo-400 opacity-0 group-hover:opacity-100 transition-all rounded-md hover:bg-slate-800"><i data-lucide="phone" class="w-4 h-4" stroke-width="1.5"></i></button>
+                                    </div>
+                                    <div class="flex justify-between items-center group">
+                                        <div>
+                                            <p class="text-xs font-light text-slate-500 mb-1">Téléphone Mobile</p>
+                                            <p class="font-normal text-slate-200">930-555-0169</p>
+                                        </div>
+                                        <button class="p-1.5 text-slate-500 hover:text-indigo-400 opacity-0 group-hover:opacity-100 transition-all rounded-md hover:bg-slate-800"><i data-lucide="phone" class="w-4 h-4" stroke-width="1.5"></i></button>
+                                    </div>
+                                    <div class="flex justify-between items-center group">
+                                        <div class="min-w-0">
+                                            <p class="text-xs font-light text-slate-500 mb-1">Email</p>
+                                            <p class="font-normal text-slate-200 truncate pr-2">gabriela@consolidated.com</p>
+                                        </div>
+                                        <button class="p-1.5 text-slate-500 hover:text-indigo-400 opacity-0 group-hover:opacity-100 transition-all rounded-md hover:bg-slate-800 shrink-0"><i data-lucide="mail" class="w-4 h-4" stroke-width="1.5"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Company -->
+                            <div class="bg-slate-900/30 border border-slate-800/80 rounded-2xl p-5 flex flex-col gap-4">
+                                <h3 class="text-base font-medium text-white tracking-tight">Entreprise</h3>
+                                <div class="space-y-4 text-sm">
+                                    <div>
+                                        <p class="text-xs font-light text-slate-500 mb-1">Nom</p>
+                                        <p class="font-normal text-slate-200">Consolidated SA</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-light text-slate-500 mb-1">Site Web</p>
+                                        <a href="#" class="font-normal text-indigo-400 hover:text-indigo-300">www.consolidated.com</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Column 2 -->
+                        <div class="flex flex-col gap-6">
+                            <!-- Up Next -->
+                            <div class="bg-slate-900/30 border border-slate-800/80 rounded-2xl p-5 flex flex-col gap-4">
+                                <div class="flex justify-between items-center">
+                                    <h3 class="text-base font-medium text-white tracking-tight">À traiter</h3>
+                                    <button class="p-1 rounded-md hover:bg-slate-800 text-slate-400"><i data-lucide="rotate-cw" class="w-3.5 h-3.5" stroke-width="1.5"></i></button>
+                                </div>
+                                
+                                <div class="text-center py-2 px-3 bg-slate-800/30 rounded-lg border border-slate-800/50">
+                                    <p class="text-xs font-light text-slate-400">Séquence : Nouvelle relation (Nurturing)</p>
+                                </div>
+                                
+                                <!-- Action active -->
+                                <div class="bg-gradient-to-br from-indigo-500/10 to-indigo-500/5 border border-indigo-500/30 rounded-xl p-4 flex flex-col gap-3 shadow-sm">
+                                    <div class="flex items-start gap-3">
+                                        <div class="w-8 h-8 rounded-full bg-[#020617] text-indigo-400 flex items-center justify-center shrink-0 border border-indigo-500/30">
+                                            <i data-lucide="phone" class="w-4 h-4" stroke-width="1.5"></i>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <h4 class="text-sm font-medium text-white">Premier appel client</h4>
+                                            <p class="text-xs font-light text-indigo-300/70 mt-0.5">Étape 1 • Dû à 20h30</p>
+                                        </div>
+                                    </div>
+                                    <p class="text-xs font-normal text-slate-300 pl-11">Appel d'introduction et présentation.</p>
+                                    <div class="flex items-center gap-2 mt-2 pl-11">
+                                        <button class="px-4 py-1.5 bg-[#020617] hover:bg-slate-900 text-white text-xs font-normal rounded-lg transition-colors border border-slate-700 flex items-center gap-1.5 shadow-sm">
+                                            <i data-lucide="phone" class="w-3.5 h-3.5" stroke-width="1.5"></i> Appeler
+                                        </button>
+                                        <button class="px-4 py-1.5 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-400 text-xs font-normal rounded-lg transition-colors border border-indigo-500/20">
+                                            Terminer
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <!-- Action inactive -->
+                                <div class="bg-slate-900/40 border border-slate-800/60 rounded-xl p-4 flex gap-3 items-start opacity-70">
+                                    <div class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center shrink-0">
+                                        <i data-lucide="mail" class="w-4 h-4" stroke-width="1.5"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="text-sm font-normal text-slate-300">Suivi par email</h4>
+                                        <p class="text-xs font-light text-slate-500 mt-0.5">Étape 2</p>
+                                        <p class="text-xs font-light text-slate-400 mt-1.5">Email de suivi après le premier appel.</p>
+                                    </div>
+                                </div>
+
+                                <div class="bg-slate-900/40 border border-slate-800/60 rounded-xl p-4 flex gap-3 items-start opacity-70">
+                                    <div class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center shrink-0">
+                                        <i data-lucide="phone" class="w-4 h-4" stroke-width="1.5"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="text-sm font-normal text-slate-300">Second appel client</h4>
+                                        <p class="text-xs font-light text-slate-500 mt-0.5">Étape 3 • Prévu le 16 Avr</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Timeline -->
+                            <div class="bg-slate-900/30 border border-slate-800/80 rounded-2xl p-5 flex flex-col gap-4">
+                                <div class="flex justify-between items-center">
+                                    <h3 class="text-base font-medium text-white tracking-tight">Chronologie</h3>
+                                    <div class="flex gap-1">
+                                        <button class="p-1 rounded-md hover:bg-slate-800 text-slate-400"><i data-lucide="plus" class="w-3.5 h-3.5" stroke-width="1.5"></i></button>
+                                        <button class="p-1 rounded-md hover:bg-slate-800 text-slate-400"><i data-lucide="filter" class="w-3.5 h-3.5" stroke-width="1.5"></i></button>
+                                        <button class="p-1 rounded-md hover:bg-slate-800 text-slate-400"><i data-lucide="more-horizontal" class="w-3.5 h-3.5" stroke-width="1.5"></i></button>
+                                    </div>
+                                </div>
+                                
+                                <div class="relative">
+                                    <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" stroke-width="1.5"></i>
+                                    <input type="text" placeholder="Rechercher..." class="w-full bg-slate-900 border border-slate-800 rounded-lg py-2 pl-9 pr-4 text-sm font-light text-slate-200 placeholder-slate-500 focus:outline-none focus:border-slate-700 focus:ring-1 focus:ring-slate-700 transition-all">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Column 3 -->
+                        <div class="flex flex-col gap-6">
+                            <!-- Trust Score -->
+                            <div class="bg-slate-900/30 border border-slate-800/80 rounded-2xl p-5 flex flex-col gap-4 relative overflow-hidden">
+                                <div class="flex justify-between items-center relative z-10">
+                                    <h3 class="text-base font-medium text-white tracking-tight">Score Global</h3>
+                                    <div class="flex gap-1">
+                                        <button class="p-1 rounded-md hover:bg-slate-800 text-slate-400"><i data-lucide="more-horizontal" class="w-3.5 h-3.5" stroke-width="1.5"></i></button>
+                                        <button class="p-1 rounded-md hover:bg-slate-800 text-slate-400"><i data-lucide="pen-line" class="w-3.5 h-3.5" stroke-width="1.5"></i></button>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center justify-between mt-2 relative z-10">
+                                    <div class="relative w-28 h-28 shrink-0 flex items-center justify-center">
+                                        <!-- Gauge Background -->
+                                        <svg class="absolute w-full h-full transform" viewBox="0 0 100 100" style="rotate: 135deg;">
+                                            <circle cx="50" cy="50" r="42" fill="none" stroke="#1e293b" stroke-width="10" stroke-dasharray="197" stroke-dashoffset="0" stroke-linecap="round" />
+                                        </svg>
+                                        <!-- Gauge Value -->
+                                        <svg class="absolute w-full h-full transform" viewBox="0 0 100 100" style="rotate: 135deg;">
+                                            <circle cx="50" cy="50" r="42" fill="none" stroke="#10b981" stroke-width="10" stroke-dasharray="197" stroke-dashoffset="19.7" stroke-linecap="round" />
+                                        </svg>
+                                        <!-- Inner circles for decoration -->
+                                        <svg class="absolute w-full h-full transform scale-75 opacity-20" viewBox="0 0 100 100" style="rotate: 135deg;">
+                                            <circle cx="50" cy="50" r="42" fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="4 8" stroke-dashoffset="0" stroke-linecap="round" />
+                                        </svg>
+                                        <div class="absolute inset-0 flex flex-col items-center justify-center mt-2">
+                                            <span class="text-4xl font-medium text-white tracking-tighter leading-none">90</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex flex-col items-start gap-1.5 pl-4">
+                                        <span class="text-sm font-normal text-slate-200">Niveau A</span>
+                                        <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 text-[11px] font-normal border border-emerald-500/20">
+                                            <i data-lucide="arrow-right" class="w-3 h-3" stroke-width="1.5"></i> Stable
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="space-y-3 mt-4 relative z-10 pt-4 border-t border-slate-800/60">
+                                    <div class="flex items-start gap-2.5">
+                                        <div class="mt-0.5 w-4 h-4 rounded-full bg-emerald-500/10 flex items-center justify-center shrink-0"><i data-lucide="triangle" class="w-2 h-2 text-emerald-500 fill-emerald-500" stroke-width="1.5"></i></div>
+                                        <p class="text-xs font-normal text-slate-300">Période d'achat: Trimestre prochain</p>
+                                    </div>
+                                    <div class="flex items-start gap-2.5">
+                                        <div class="mt-0.5 w-4 h-4 rounded-full bg-emerald-500/10 flex items-center justify-center shrink-0"><i data-lucide="triangle" class="w-2 h-2 text-emerald-500 fill-emerald-500" stroke-width="1.5"></i></div>
+                                        <p class="text-xs font-normal text-slate-300">Processus individuel</p>
+                                    </div>
+                                    <div class="flex items-start gap-2.5">
+                                        <div class="mt-0.5 w-4 h-4 rounded-full bg-emerald-500/10 flex items-center justify-center shrink-0"><i data-lucide="triangle" class="w-2 h-2 text-emerald-500 fill-emerald-500" stroke-width="1.5"></i></div>
+                                        <p class="text-xs font-normal text-slate-300">Intention d'achat relativement forte</p>
+                                    </div>
+                                    <div class="flex items-start gap-2.5">
+                                        <div class="mt-0.5 w-4 h-4 rounded-full bg-emerald-500/10 flex items-center justify-center shrink-0"><i data-lucide="triangle" class="w-2 h-2 text-emerald-500 fill-emerald-500" stroke-width="1.5"></i></div>
+                                        <p class="text-xs font-normal text-slate-300">Budget estimé: 50,000.00 $</p>
+                                    </div>
+                                </div>
+                                
+                                <!-- Decorative gradient -->
+                                <div class="absolute -top-10 -right-10 w-40 h-40 bg-emerald-500/5 blur-3xl rounded-full pointer-events-none"></div>
+                            </div>
+
+                            <!-- Network -->
+                            <div class="bg-slate-900/30 border border-slate-800/80 rounded-2xl p-5 flex flex-col gap-4">
+                                <div class="flex justify-between items-center">
+                                    <h3 class="text-base font-medium text-white tracking-tight">Réseau d'affiliation</h3>
+                                    <button class="p-1 rounded-md hover:bg-slate-800 text-slate-400"><i data-lucide="git-branch" class="w-3.5 h-3.5" stroke-width="1.5"></i></button>
+                                </div>
+                                
+                                <div class="space-y-4">
+                                    <div class="flex items-center justify-between group p-2 -mx-2 rounded-xl hover:bg-slate-800/40 transition-colors">
+                                        <div class="flex items-center gap-3">
+                                            <img src="https://i.pravatar.cc/150?img=15" alt="Alan" class="w-8 h-8 rounded-full border border-slate-700">
+                                            <div>
+                                                <p class="text-sm font-normal text-slate-200 group-hover:text-white transition-colors cursor-pointer">Alan Steiner</p>
+                                                <p class="text-xs font-light text-slate-500">Parrain</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex gap-1 items-end h-3">
+                                            <div class="w-1.5 h-full rounded-full bg-emerald-500"></div>
+                                            <div class="w-1.5 h-full rounded-full bg-emerald-500"></div>
+                                            <div class="w-1.5 h-full rounded-full bg-emerald-500"></div>
+                                            <div class="w-1.5 h-1.5 rounded-full bg-slate-700"></div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex items-center justify-between group p-2 -mx-2 rounded-xl hover:bg-slate-800/40 transition-colors">
+                                        <div class="flex items-center gap-3">
+                                            <img src="https://i.pravatar.cc/150?img=17" alt="Mike" class="w-8 h-8 rounded-full border border-slate-700">
+                                            <div>
+                                                <p class="text-sm font-normal text-slate-200 group-hover:text-white transition-colors cursor-pointer">Mike Smith</p>
+                                                <p class="text-xs font-light text-slate-500">Filleul (Actif)</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex gap-1 items-end h-3">
+                                            <div class="w-1.5 h-1.5 rounded-full bg-slate-700"></div>
+                                            <div class="w-1.5 h-1.5 rounded-full bg-slate-700"></div>
+                                            <div class="w-1.5 h-1.5 rounded-full bg-slate-700"></div>
+                                            <div class="w-1.5 h-1.5 rounded-full bg-slate-700"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Script for Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+      lucide.createIcons();
+    </script>
+</body>
+</html>

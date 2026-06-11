@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EyesPay Pro — Maquettes Vendeur (Auth)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background:
+                radial-gradient(1200px 600px at 10% -10%, rgba(16, 185, 129, 0.08), transparent 60%),
+                radial-gradient(1000px 500px at 100% 100%, rgba(20, 184, 166, 0.06), transparent 60%),
+                #020617;
+            color: #cbd5e1;
+            min-height: 100vh;
+        }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #334155; }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Phone frame */
+        .phone {
+            width: 340px;
+            height: 720px;
+            border-radius: 36px;
+            background: #020617;
+            border: 1px solid #1e293b;
+            box-shadow:
+                0 30px 60px -20px rgba(0,0,0,0.6),
+                0 0 0 8px rgba(15, 23, 42, 0.4),
+                inset 0 0 0 1px rgba(255,255,255,0.02);
+            overflow: hidden;
+            position: relative;
+        }
+        .phone-notch {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 110px;
+            height: 24px;
+            background: #000;
+            border-radius: 16px;
+            z-index: 30;
+        }
+        .phone-content {
+            position: absolute;
+            inset: 0;
+            padding-top: 44px;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        .phone-content::-webkit-scrollbar { display: none; }
+
+        /* Status bar */
+        .status-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 44px;
+            padding: 14px 28px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 500;
+            color: #f8fafc;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        /* Inputs */
+        .input {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid #1e293b;
+            border-radius: 12px;
+            padding: 12px 14px 12px 42px;
+            font-size: 14px;
+            font-weight: 300;
+            color: #f1f5f9;
+            transition: all 0.15s;
+        }
+        .input::placeholder { color: #475569; }
+        .input:focus {
+            outline: none;
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+        }
+        .input-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            font-weight: 500;
+            font-size: 14px;
+            padding: 13px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 8px 20px -8px rgba(16, 185, 129, 0.5);
+            transition: all 0.15s;
+        }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 12px 24px -8px rgba(16, 185, 129, 0.6); }
+        .btn-ghost {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid #1e293b;
+            color: #e2e8f0;
+            font-weight: 400;
+            font-size: 14px;
+            padding: 12px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+
+        /* Step pill */
+        .step-dot { width: 28px; height: 4px; border-radius: 4px; background: #1e293b; transition: all 0.2s; }
+        .step-dot.active { background: linear-gradient(90deg, #10b981, #14b8a6); }
+        .step-dot.done { background: #10b981; opacity: 0.5; }
+
+        /* Section label */
+        .screen-label {
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-top: 14px;
+        }
+        .screen-title {
+            color: #e2e8f0;
+            font-size: 13px;
+            font-weight: 400;
+            margin-top: 2px;
+        }
+
+        /* Logo */
+        .logo-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px 6px 6px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid #1e293b;
+            border-radius: 999px;
+        }
+
+        /* Decorative blobs */
+        .blob { position: absolute; border-radius: 50%; filter: blur(60px); pointer-events: none; }
+    </style>
+</head>
+<body class="antialiased pb-24">
+
+<!-- HEADER -->
+<header class="max-w-[1600px] mx-auto px-6 md:px-10 pt-10 pb-12">
+    <div class="flex flex-col md:flex-row items-start md:items-end justify-between gap-6">
+        <div>
+            <div class="logo-pill">
+                <div class="w-7 h-7 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white">
+                    <i data-lucide="store" class="w-4 h-4" stroke-width="2"></i>
+                </div>
+                <span class="text-sm font-medium text-white">EyesPay <span class="text-emerald-400 font-normal">Pro</span></span>
+            </div>
+            <h1 class="mt-5 text-3xl md:text-4xl font-medium tracking-tight text-white">Plateforme Vendeur — Authentification</h1>
+            <p class="mt-3 text-slate-400 font-light max-w-2xl text-sm md:text-base">
+                Parcours dédié aux marchands EyesPay. Distinct de l'app Client : création de boutique,
+                vérification KYC pro, et validation administrative avant activation.
+            </p>
+        </div>
+        <div class="flex items-center gap-3 text-xs font-light text-slate-400">
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Vendeur (cette app)</span>
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-indigo-400"></span> Client (autre app)</span>
+        </div>
+    </div>
+</header>
+
+<!-- LEGEND -->
+<div class="max-w-[1600px] mx-auto px-6 md:px-10 mb-10">
+    <div class="flex flex-wrap items-center gap-2 text-xs font-light text-slate-400 bg-slate-900/30 border border-slate-800/60 rounded-2xl p-3">
+        <span class="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">Flux</span>
+        <span>Bienvenue</span><i data-lucide="arrow-right" class="w-3 h-3" stroke-width="1.5"></i>
+        <span>Connexion / Inscription</span><i data-lucide="arrow-right" class="w-3 h-3" stroke-width="1.5"></i>
+        <span>Compte (1)</span><i data-lucide="arrow-right" class="w-3 h-3" stroke-width="1.5"></i>
+        <span>Boutique (2)</span><i data-lucide="arrow-right" class="w-3 h-3" stroke-width="1.5"></i>
+        <span>Visuels (3)</span><i data-lucide="arrow-right" class="w-3 h-3" stroke-width="1.5"></i>
+        <span>KYC pièce (4)</span><i data-lucide="arrow-right" class="w-3 h-3" stroke-width="1.5"></i>
+        <span>Selfie vidéo (5)</span><i data-lucide="arrow-right" class="w-3 h-3" stroke-width="1.5"></i>
+        <span class="text-emerald-400">Validation</span>
+    </div>
+</div>
+
+<!-- GRID DES MAQUETTES -->
+<div class="max-w-[1600px] mx-auto px-6 md:px-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-8 gap-y-14 justify-items-center">
+
+    <!-- ====================================================== -->
+    <!-- 1. WELCOME VENDEUR                                     -->
+    <!-- ====================================================== -->
+    <div class="flex flex-col items-center">
+        <div class="phone">
+            <div class="phone-notch"></div>
+            <div class="status-bar">
+                <span>9:41</span>
+                <div class="flex items-center gap-1.5">
+                    <i data-lucide="signal" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="wifi" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="battery-full" class="w-4 h-4" stroke-width="2"></i>
+                </div>
+            </div>
+            <div class="phone-content">
+                <!-- Blobs -->
+                <div class="blob bg-emerald-500/30 w-64 h-64 -top-20 -right-20"></div>
+                <div class="blob bg-teal-500/20 w-48 h-48 bottom-20 -left-10"></div>
+
+                <div class="relative h-full flex flex-col px-6 pt-8 pb-8">
+                    <!-- Brand -->
+                    <div class="flex items-center justify-between">
+                        <div class="logo-pill">
+                            <div class="w-6 h-6 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center">
+                                <i data-lucide="store" class="w-3.5 h-3.5 text-white" stroke-width="2"></i>
+                            </div>
+                            <span class="text-xs font-medium text-white">EyesPay Pro</span>
+                        </div>
+                        <button class="text-xs font-light text-slate-400">FR <i data-lucide="chevron-down" class="w-3 h-3 inline" stroke-width="1.5"></i></button>
+                    </div>
+
+                    <!-- Hero illustration -->
+                    <div class="mt-10 flex-1 flex flex-col items-center justify-center">
+                        <div class="relative w-44 h-44 rounded-full bg-gradient-to-br from-emerald-500/20 to-teal-500/5 border border-emerald-500/20 flex items-center justify-center">
+                            <div class="absolute inset-4 rounded-full border border-emerald-500/10"></div>
+                            <i data-lucide="store" class="w-16 h-16 text-emerald-400" stroke-width="1.2"></i>
+                            <div class="absolute -top-2 -right-2 w-9 h-9 rounded-full bg-slate-950 border border-emerald-500/40 flex items-center justify-center">
+                                <i data-lucide="badge-check" class="w-4 h-4 text-emerald-400" stroke-width="1.5"></i>
+                            </div>
+                        </div>
+
+                        <h2 class="mt-8 text-2xl font-medium tracking-tight text-white text-center leading-tight">
+                            Vendez en confiance<br>avec EyesPay
+                        </h2>
+                        <p class="mt-3 text-sm font-light text-slate-400 text-center px-2 leading-relaxed">
+                            Encaissez, gérez vos produits et fidélisez vos clients depuis une seule application.
+                        </p>
+
+                        <!-- Mini bullets -->
+                        <div class="mt-6 space-y-2 w-full">
+                            <div class="flex items-center gap-2 text-xs font-light text-slate-300">
+                                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400" stroke-width="1.5"></i>
+                                Paiements sécurisés (escrow)
+                            </div>
+                            <div class="flex items-center gap-2 text-xs font-light text-slate-300">
+                                <i data-lucide="qr-code" class="w-3.5 h-3.5 text-emerald-400" stroke-width="1.5"></i>
+                                QR Code boutique unique
+                            </div>
+                            <div class="flex items-center gap-2 text-xs font-light text-slate-300">
+                                <i data-lucide="bar-chart-3" class="w-3.5 h-3.5 text-emerald-400" stroke-width="1.5"></i>
+                                Tableau de bord en temps réel
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CTAs -->
+                    <div class="space-y-2.5">
+                        <button class="btn-primary">
+                            Créer une boutique
+                            <i data-lucide="arrow-right" class="w-4 h-4" stroke-width="2"></i>
+                        </button>
+                        <button class="btn-ghost">J'ai déjà un compte vendeur</button>
+                        <p class="text-center text-[11px] font-light text-slate-500 mt-2">
+                            Vous êtes acheteur ? <span class="text-indigo-400">Téléchargez l'app Client</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <p class="screen-label">Écran 1</p>
+        <p class="screen-title">Bienvenue</p>
+    </div>
+
+    <!-- ====================================================== -->
+    <!-- 2. LOGIN                                               -->
+    <!-- ====================================================== -->
+    <div class="flex flex-col items-center">
+        <div class="phone">
+            <div class="phone-notch"></div>
+            <div class="status-bar">
+                <span>9:41</span>
+                <div class="flex items-center gap-1.5">
+                    <i data-lucide="signal" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="wifi" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="battery-full" class="w-4 h-4" stroke-width="2"></i>
+                </div>
+            </div>
+            <div class="phone-content">
+                <div class="blob bg-emerald-500/20 w-56 h-56 -top-16 -left-16"></div>
+
+                <div class="relative h-full flex flex-col px-6 pt-6 pb-6">
+                    <!-- Top bar -->
+                    <div class="flex items-center justify-between">
+                        <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center">
+                            <i data-lucide="arrow-left" class="w-4 h-4 text-slate-300" stroke-width="1.5"></i>
+                        </button>
+                        <div class="logo-pill">
+                            <div class="w-5 h-5 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center">
+                                <i data-lucide="store" class="w-3 h-3 text-white" stroke-width="2"></i>
+                            </div>
+                            <span class="text-[11px] font-medium text-white">Pro</span>
+                        </div>
+                    </div>
+
+                    <h1 class="mt-8 text-2xl font-medium text-white tracking-tight">Bon retour</h1>
+                    <p class="mt-1.5 text-sm font-light text-slate-400">Accédez à votre boutique</p>
+
+                    <!-- Form -->
+                    <div class="mt-8 space-y-4">
+                        <div>
+                            <label class="text-xs font-medium text-slate-300 mb-1.5 block">Email ou téléphone</label>
+                            <div class="relative">
+                                <i data-lucide="mail" class="input-icon w-4 h-4" stroke-width="1.5"></i>
+                                <input type="text" class="input" placeholder="vendeur@boutique.com">
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label class="text-xs font-medium text-slate-300">Mot de passe</label>
+                                <a href="#" class="text-[11px] font-medium text-emerald-400">Oublié ?</a>
+                            </div>
+                            <div class="relative">
+                                <i data-lucide="lock" class="input-icon w-4 h-4" stroke-width="1.5"></i>
+                                <input type="password" class="input pr-12" placeholder="••••••••" value="••••••••">
+                                <button class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500">
+                                    <i data-lucide="eye-off" class="w-4 h-4" stroke-width="1.5"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <label class="flex items-center gap-2 mt-1">
+                            <span class="w-4 h-4 rounded bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center">
+                                <i data-lucide="check" class="w-3 h-3 text-emerald-400" stroke-width="2.5"></i>
+                            </span>
+                            <span class="text-xs font-light text-slate-300">Rester connecté</span>
+                        </label>
+                    </div>
+
+                    <!-- Action -->
+                    <div class="mt-6 space-y-3">
+                        <button class="btn-primary">
+                            Se connecter
+                            <i data-lucide="arrow-right" class="w-4 h-4" stroke-width="2"></i>
+                        </button>
+
+                        <div class="flex items-center gap-3 my-1">
+                            <div class="h-px bg-slate-800 flex-1"></div>
+                            <span class="text-[10px] uppercase tracking-widest text-slate-500 font-light">ou</span>
+                            <div class="h-px bg-slate-800 flex-1"></div>
+                        </div>
+
+                        <button class="btn-ghost">
+                            <i data-lucide="fingerprint" class="w-4 h-4 text-emerald-400" stroke-width="1.5"></i>
+                            Connexion biométrique
+                        </button>
+                    </div>
+
+                    <!-- Bottom -->
+                    <div class="mt-auto pt-6 text-center">
+                        <p class="text-xs font-light text-slate-400">
+                            Nouveau marchand ? <a href="#" class="font-medium text-emerald-400">Créer ma boutique</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <p class="screen-label">Écran 2</p>
+        <p class="screen-title">Connexion</p>
+    </div>
+
+    <!-- ====================================================== -->
+    <!-- 3. MOT DE PASSE OUBLIÉ                                 -->
+    <!-- ====================================================== -->
+    <div class="flex flex-col items-center">
+        <div class="phone">
+            <div class="phone-notch"></div>
+            <div class="status-bar">
+                <span>9:41</span>
+                <div class="flex items-center gap-1.5">
+                    <i data-lucide="signal" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="wifi" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="battery-full" class="w-4 h-4" stroke-width="2"></i>
+                </div>
+            </div>
+            <div class="phone-content">
+                <div class="relative h-full flex flex-col px-6 pt-6 pb-6">
+                    <div class="flex items-center justify-between">
+                        <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center">
+                            <i data-lucide="arrow-left" class="w-4 h-4 text-slate-300" stroke-width="1.5"></i>
+                        </button>
+                        <span class="text-xs font-light text-slate-500">Étape 1/2</span>
+                    </div>
+
+                    <div class="mt-8 w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
+                        <i data-lucide="key-round" class="w-6 h-6 text-emerald-400" stroke-width="1.5"></i>
+                    </div>
+
+                    <h1 class="mt-6 text-2xl font-medium text-white tracking-tight">Mot de passe oublié ?</h1>
+                    <p class="mt-2 text-sm font-light text-slate-400 leading-relaxed">
+                        Saisissez l'email de votre boutique. Nous vous enverrons un code à 6 chiffres.
+                    </p>
+
+                    <div class="mt-8">
+                        <label class="text-xs font-medium text-slate-300 mb-1.5 block">Email vendeur</label>
+                        <div class="relative">
+                            <i data-lucide="mail" class="input-icon w-4 h-4" stroke-width="1.5"></i>
+                            <input type="email" class="input" placeholder="vendeur@boutique.com">
+                        </div>
+                    </div>
+
+                    <!-- Info card -->
+                    <div class="mt-6 p-3 rounded-xl bg-slate-900/40 border border-slate-800/60 flex gap-2.5">
+                        <i data-lucide="info" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" stroke-width="1.5"></i>
+                        <p class="text-xs font-light text-slate-400 leading-relaxed">
+                            Le code expire dans 10 min. Pour des raisons de sécurité, votre session sera déconnectée sur tous les appareils.
+                        </p>
+                    </div>
+
+                    <div class="mt-auto pt-6 space-y-3">
+                        <button class="btn-primary">
+                            Envoyer le code
+                            <i data-lucide="send" class="w-4 h-4" stroke-width="2"></i>
+                        </button>
+                        <p class="text-center text-xs font-light text-slate-500">
+                            Besoin d'aide ? <a href="#" class="text-emerald-400 font-medium">Contacter le support</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <p class="screen-label">Écran 3</p>
+        <p class="screen-title">Mot de passe oublié</p>
+    </div>
+
+    <!-- ====================================================== -->
+    <!-- 4. INSCRIPTION ÉTAPE 1 — COMPTE                        -->
+    <!-- ====================================================== -->
+    <div class="flex flex-col items-center">
+        <div class="phone">
+            <div class="phone-notch"></div>
+            <div class="status-bar">
+                <span>9:41</span>
+                <div class="flex items-center gap-1.5">
+                    <i data-lucide="signal" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="wifi" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="battery-full" class="w-4 h-4" stroke-width="2"></i>
+                </div>
+            </div>
+            <div class="phone-content">
+                <div class="relative h-full flex flex-col px-6 pt-6 pb-6">
+                    <!-- Top -->
+                    <div class="flex items-center justify-between">
+                        <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center">
+                            <i data-lucide="arrow-left" class="w-4 h-4 text-slate-300" stroke-width="1.5"></i>
+                        </button>
+                        <span class="text-xs font-light text-slate-500">Étape 1/5</span>
+                    </div>
+
+                    <!-- Progress -->
+                    <div class="flex gap-1.5 mt-5">
+                        <span class="step-dot active"></span>
+                        <span class="step-dot"></span>
+                        <span class="step-dot"></span>
+                        <span class="step-dot"></span>
+                        <span class="step-dot"></span>
+                    </div>
+
+                    <h1 class="mt-6 text-xl font-medium text-white tracking-tight">Créez votre compte</h1>
+                    <p class="mt-1.5 text-xs font-light text-slate-400">Vos informations personnelles de gérant</p>
+
+                    <!-- Form -->
+                    <div class="mt-6 space-y-3.5">
+                        <div>
+                            <label class="text-xs font-medium text-slate-300 mb-1.5 block">Nom complet</label>
+                            <div class="relative">
+                                <i data-lucide="user" class="input-icon w-4 h-4" stroke-width="1.5"></i>
+                                <input type="text" class="input" placeholder="Aïcha Diallo">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="text-xs font-medium text-slate-300 mb-1.5 block">Email professionnel</label>
+                            <div class="relative">
+                                <i data-lucide="mail" class="input-icon w-4 h-4" stroke-width="1.5"></i>
+                                <input type="email" class="input" placeholder="vous@boutique.com">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="text-xs font-medium text-slate-300 mb-1.5 block">Téléphone mobile</label>
+                            <div class="relative flex gap-2">
+                                <div class="flex items-center gap-1 px-3 bg-slate-900/60 border border-slate-800 rounded-xl text-sm font-light text-slate-200">
+                                    🇸🇳 +221
+                                </div>
+                                <div class="relative flex-1">
+                                    <i data-lucide="phone" class="input-icon w-4 h-4" stroke-width="1.5"></i>
+                                    <input type="tel" class="input" placeholder="77 123 45 67">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="text-xs font-medium text-slate-300 mb-1.5 block">Mot de passe</label>
+                            <div class="relative">
+                                <i data-lucide="lock" class="input-icon w-4 h-4" stroke-width="1.5"></i>
+                                <input type="password" class="input" placeholder="Minimum 8 caractères">
+                            </div>
+                            <!-- Strength bar -->
+                            <div class="flex gap-1 mt-2">
+                                <div class="h-1 flex-1 rounded-full bg-emerald-500"></div>
+                                <div class="h-1 flex-1 rounded-full bg-emerald-500"></div>
+                                <div class="h-1 flex-1 rounded-full bg-emerald-500"></div>
+                                <div class="h-1 flex-1 rounded-full bg-slate-800"></div>
+                            </div>
+                            <p class="text-[10px] font-light text-emerald-400 mt-1.5">Mot de passe robuste</p>
+                        </div>
+                    </div>
+
+                    <!-- Terms -->
+                    <label class="flex items-start gap-2 mt-4">
+                        <span class="w-4 h-4 rounded bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center shrink-0 mt-0.5">
+                            <i data-lucide="check" class="w-3 h-3 text-emerald-400" stroke-width="2.5"></i>
+                        </span>
+                        <span class="text-[11px] font-light text-slate-400 leading-relaxed">
+                            J'accepte les <a class="text-emerald-400">CGU Vendeur</a> et la <a class="text-emerald-400">politique de confidentialité</a>
+                        </span>
+                    </label>
+
+                    <button class="btn-primary mt-auto">
+                        Continuer
+                        <i data-lucide="arrow-right" class="w-4 h-4" stroke-width="2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <p class="screen-label">Écran 4 — Inscription</p>
+        <p class="screen-title">Étape 1 : Compte personnel</p>
+    </div>
+
+    <!-- ====================================================== -->
+    <!-- 5. INSCRIPTION ÉTAPE 2 — BOUTIQUE                      -->
+    <!-- ====================================================== -->
+    <div class="flex flex-col items-center">
+        <div class="phone">
+            <div class="phone-notch"></div>
+            <div class="status-bar">
+                <span>9:41</span>
+                <div class="flex items-center gap-1.5">
+                    <i data-lucide="signal" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="wifi" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="battery-full" class="w-4 h-4" stroke-width="2"></i>
+                </div>
+            </div>
+            <div class="phone-content">
+                <div class="relative h-full flex flex-col px-6 pt-6 pb-6">
+                    <div class="flex items-center justify-between">
+                        <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center">
+                            <i data-lucide="arrow-left" class="w-4 h-4 text-slate-300" stroke-width="1.5"></i>
+                        </button>
+                        <span class="text-xs font-light text-slate-500">Étape 2/5</span>
+                    </div>
+
+                    <div class="flex gap-1.5 mt-5">
+                        <span class="step-dot done"></span>
+                        <span class="step-dot active"></span>
+                        <span class="step-dot"></span>
+                        <span class="step-dot"></span>
+                        <span class="step-dot"></span>
+                    </div>
+
+                    <h1 class="mt-6 text-xl font-medium text-white tracking-tight">Votre boutique</h1>
+                    <p class="mt-1.5 text-xs font-light text-slate-400">Ces informations seront visibles par vos clients</p>
+
+                    <div class="mt-6 space-y-3.5">
+                        <div>
+                            <label class="text-xs font-medium text-slate-300 mb-1.5 block">Nom de la boutique</label>
+                            <div class="relative">
+                                <i data-lucide="store" class="input-icon w-4 h-4" stroke-width="1.5"></i>
+                                <input type="text" class="input" placeholder="Maison Diallo">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="text-xs font-medium text-slate-300 mb-1.5 block">Catégorie</label>
+                            <div class="relative">
+                                <i data-lucide="tag" class="input-icon w-4 h-4" stroke-width="1.5"></i>
+                                <select class="input pr-10 appearance-none">
+                                    <option>Mode & Accessoires</option>
+                                    <option>Alimentation</option>
+                                    <option>Beauté & Cosmétique</option>
+                                    <option>Électronique</option>
+                                    <option>Maison & Décoration</option>
+                                    <option>Services</option>
+                                </select>
+                                <i data-lucide="chevron-down" class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" stroke-width="1.5"></i>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="text-xs font-medium text-slate-300 mb-1.5 block">Adresse complète</label>
+                            <div class="relative">
+                                <i data-lucide="map-pin" class="input-icon w-4 h-4" stroke-width="1.5"></i>
+                                <input type="text" class="input" placeholder="Rue 10, Médina, Dakar">
+                            </div>
+                            <button class="mt-2 inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-400">
+                                <i data-lucide="locate-fixed" class="w-3 h-3" stroke-width="1.5"></i>
+                                Utiliser ma position
+                            </button>
+                        </div>
+
+                        <!-- Mini map preview -->
+                        <div class="rounded-xl overflow-hidden border border-slate-800/60 bg-slate-900/40 h-28 relative">
+                            <div class="absolute inset-0 opacity-30" style="background-image: linear-gradient(rgba(16,185,129,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(16,185,129,0.1) 1px, transparent 1px); background-size: 20px 20px;"></div>
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <div class="relative">
+                                    <div class="w-8 h-8 rounded-full bg-emerald-500/30 animate-pulse"></div>
+                                    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-emerald-500 shadow-lg shadow-emerald-500/50"></div>
+                                </div>
+                            </div>
+                            <span class="absolute bottom-2 left-3 text-[10px] font-light text-slate-400">14.6928° N, 17.4467° W</span>
+                        </div>
+
+                        <div>
+                            <label class="text-xs font-medium text-slate-300 mb-1.5 block">Description courte (optionnel)</label>
+                            <textarea class="w-full bg-slate-900/60 border border-slate-800 rounded-xl p-3 text-sm font-light text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500/50 resize-none h-16" placeholder="Ce qui rend votre boutique unique..."></textarea>
+                        </div>
+                    </div>
+
+                    <button class="btn-primary mt-auto">
+                        Continuer
+                        <i data-lucide="arrow-right" class="w-4 h-4" stroke-width="2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <p class="screen-label">Écran 5 — Inscription</p>
+        <p class="screen-title">Étape 2 : Infos boutique</p>
+    </div>
+
+    <!-- ====================================================== -->
+    <!-- 6. INSCRIPTION ÉTAPE 3 — VISUELS                       -->
+    <!-- ====================================================== -->
+    <div class="flex flex-col items-center">
+        <div class="phone">
+            <div class="phone-notch"></div>
+            <div class="status-bar">
+                <span>9:41</span>
+                <div class="flex items-center gap-1.5">
+                    <i data-lucide="signal" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="wifi" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="battery-full" class="w-4 h-4" stroke-width="2"></i>
+                </div>
+            </div>
+            <div class="phone-content">
+                <div class="relative h-full flex flex-col px-6 pt-6 pb-6">
+                    <div class="flex items-center justify-between">
+                        <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center">
+                            <i data-lucide="arrow-left" class="w-4 h-4 text-slate-300" stroke-width="1.5"></i>
+                        </button>
+                        <span class="text-xs font-light text-slate-500">Étape 3/5</span>
+                    </div>
+
+                    <div class="flex gap-1.5 mt-5">
+                        <span class="step-dot done"></span>
+                        <span class="step-dot done"></span>
+                        <span class="step-dot active"></span>
+                        <span class="step-dot"></span>
+                        <span class="step-dot"></span>
+                    </div>
+
+                    <h1 class="mt-6 text-xl font-medium text-white tracking-tight">Identité visuelle</h1>
+                    <p class="mt-1.5 text-xs font-light text-slate-400">Photo de couverture et logo de votre boutique</p>
+
+                    <!-- Cover preview -->
+                    <div class="mt-6">
+                        <p class="text-xs font-medium text-slate-300 mb-2">Photo de couverture</p>
+                        <div class="relative h-28 rounded-xl overflow-hidden border border-dashed border-slate-700 bg-gradient-to-br from-emerald-500/10 via-slate-900 to-teal-500/10 flex items-center justify-center group cursor-pointer">
+                            <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 12px 12px;"></div>
+                            <div class="relative flex flex-col items-center">
+                                <div class="w-10 h-10 rounded-full bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center">
+                                    <i data-lucide="image-plus" class="w-5 h-5 text-emerald-400" stroke-width="1.5"></i>
+                                </div>
+                                <p class="text-[11px] font-medium text-slate-200 mt-2">Ajouter une couverture</p>
+                                <p class="text-[10px] font-light text-slate-500">1600 × 600 recommandé</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Logo + name preview -->
+                    <div class="mt-5">
+                        <p class="text-xs font-medium text-slate-300 mb-2">Logo boutique</p>
+                        <div class="flex items-center gap-4">
+                            <div class="relative w-20 h-20 rounded-2xl border border-dashed border-slate-700 bg-slate-900/40 flex items-center justify-center cursor-pointer">
+                                <i data-lucide="camera" class="w-6 h-6 text-slate-500" stroke-width="1.5"></i>
+                                <div class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-emerald-500 flex items-center justify-center border-2 border-slate-950">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5 text-white" stroke-width="2.5"></i>
+                                </div>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-white">Maison Diallo</p>
+                                <p class="text-[11px] font-light text-slate-400 mt-0.5">Mode & Accessoires</p>
+                                <div class="flex items-center gap-1.5 mt-1.5 text-[10px] font-light text-slate-500">
+                                    <i data-lucide="map-pin" class="w-3 h-3" stroke-width="1.5"></i>
+                                    Médina, Dakar
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tips -->
+                    <div class="mt-5 p-3 rounded-xl bg-slate-900/40 border border-slate-800/60">
+                        <p class="text-[11px] font-medium text-slate-200 mb-2 flex items-center gap-1.5">
+                            <i data-lucide="lightbulb" class="w-3.5 h-3.5 text-emerald-400" stroke-width="1.5"></i>
+                            Conseils
+                        </p>
+                        <ul class="space-y-1 text-[10px] font-light text-slate-400">
+                            <li class="flex gap-2"><span class="text-emerald-400">•</span> Logo carré 500×500 px minimum</li>
+                            <li class="flex gap-2"><span class="text-emerald-400">•</span> Évitez les images trop chargées en texte</li>
+                            <li class="flex gap-2"><span class="text-emerald-400">•</span> Format JPG ou PNG, max 5 Mo</li>
+                        </ul>
+                    </div>
+
+                    <div class="mt-auto pt-4 flex gap-2">
+                        <button class="btn-ghost flex-1">Passer</button>
+                        <button class="btn-primary flex-1">
+                            Continuer
+                            <i data-lucide="arrow-right" class="w-4 h-4" stroke-width="2"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <p class="screen-label">Écran 6 — Inscription</p>
+        <p class="screen-title">Étape 3 : Visuels boutique</p>
+    </div>
+
+    <!-- ====================================================== -->
+    <!-- 7. INSCRIPTION ÉTAPE 4 — KYC PIÈCE                     -->
+    <!-- ====================================================== -->
+    <div class="flex flex-col items-center">
+        <div class="phone">
+            <div class="phone-notch"></div>
+            <div class="status-bar">
+                <span>9:41</span>
+                <div class="flex items-center gap-1.5">
+                    <i data-lucide="signal" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="wifi" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="battery-full" class="w-4 h-4" stroke-width="2"></i>
+                </div>
+            </div>
+            <div class="phone-content">
+                <div class="relative h-full flex flex-col px-6 pt-6 pb-6">
+                    <div class="flex items-center justify-between">
+                        <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center">
+                            <i data-lucide="arrow-left" class="w-4 h-4 text-slate-300" stroke-width="1.5"></i>
+                        </button>
+                        <span class="text-xs font-light text-slate-500">Étape 4/5</span>
+                    </div>
+
+                    <div class="flex gap-1.5 mt-5">
+                        <span class="step-dot done"></span>
+                        <span class="step-dot done"></span>
+                        <span class="step-dot done"></span>
+                        <span class="step-dot active"></span>
+                        <span class="step-dot"></span>
+                    </div>
+
+                    <h1 class="mt-6 text-xl font-medium text-white tracking-tight">Vérification d'identité</h1>
+                    <p class="mt-1.5 text-xs font-light text-slate-400">Obligatoire pour activer votre boutique (KYC)</p>
+
+                    <!-- Doc type selector -->
+                    <p class="text-xs font-medium text-slate-300 mt-6 mb-2">Type de document</p>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button class="p-3 rounded-xl border border-emerald-500/40 bg-emerald-500/10 flex flex-col items-center gap-1.5">
+                            <i data-lucide="id-card" class="w-5 h-5 text-emerald-400" stroke-width="1.5"></i>
+                            <span class="text-[10px] font-medium text-emerald-300">CNI</span>
+                        </button>
+                        <button class="p-3 rounded-xl border border-slate-800 bg-slate-900/40 flex flex-col items-center gap-1.5">
+                            <i data-lucide="book-marked" class="w-5 h-5 text-slate-400" stroke-width="1.5"></i>
+                            <span class="text-[10px] font-light text-slate-400">Passeport</span>
+                        </button>
+                        <button class="p-3 rounded-xl border border-slate-800 bg-slate-900/40 flex flex-col items-center gap-1.5">
+                            <i data-lucide="car" class="w-5 h-5 text-slate-400" stroke-width="1.5"></i>
+                            <span class="text-[10px] font-light text-slate-400">Permis</span>
+                        </button>
+                    </div>
+
+                    <!-- Doc capture preview -->
+                    <p class="text-xs font-medium text-slate-300 mt-6 mb-2">Photo du document</p>
+                    <div class="relative aspect-[3/2] rounded-xl border-2 border-dashed border-emerald-500/30 bg-gradient-to-br from-slate-900 to-slate-950 overflow-hidden">
+                        <!-- Corner brackets -->
+                        <div class="absolute top-2 left-2 w-6 h-6 border-t-2 border-l-2 border-emerald-400 rounded-tl-lg"></div>
+                        <div class="absolute top-2 right-2 w-6 h-6 border-t-2 border-r-2 border-emerald-400 rounded-tr-lg"></div>
+                        <div class="absolute bottom-2 left-2 w-6 h-6 border-b-2 border-l-2 border-emerald-400 rounded-bl-lg"></div>
+                        <div class="absolute bottom-2 right-2 w-6 h-6 border-b-2 border-r-2 border-emerald-400 rounded-br-lg"></div>
+
+                        <div class="absolute inset-0 flex flex-col items-center justify-center gap-2">
+                            <div class="w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center">
+                                <i data-lucide="scan-line" class="w-6 h-6 text-emerald-400" stroke-width="1.5"></i>
+                            </div>
+                            <p class="text-xs font-medium text-slate-200">Cadrez votre CNI</p>
+                            <p class="text-[10px] font-light text-slate-500">Recto puis verso</p>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="mt-3 grid grid-cols-2 gap-2">
+                        <button class="flex items-center justify-center gap-2 p-2.5 rounded-xl bg-slate-900/60 border border-slate-800 text-xs font-medium text-slate-200">
+                            <i data-lucide="camera" class="w-4 h-4 text-emerald-400" stroke-width="1.5"></i>
+                            Caméra
+                        </button>
+                        <button class="flex items-center justify-center gap-2 p-2.5 rounded-xl bg-slate-900/60 border border-slate-800 text-xs font-medium text-slate-200">
+                            <i data-lucide="image" class="w-4 h-4 text-emerald-400" stroke-width="1.5"></i>
+                            Galerie
+                        </button>
+                    </div>
+
+                    <!-- Security -->
+                    <div class="mt-4 flex items-start gap-2 p-2.5 rounded-xl bg-slate-900/40 border border-slate-800/60">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" stroke-width="1.5"></i>
+                        <p class="text-[10px] font-light text-slate-400 leading-relaxed">
+                            Vos documents sont chiffrés et stockés conformément au RGPD.
+                        </p>
+                    </div>
+
+                    <button class="btn-primary mt-auto">
+                        Continuer
+                        <i data-lucide="arrow-right" class="w-4 h-4" stroke-width="2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <p class="screen-label">Écran 7 — Inscription</p>
+        <p class="screen-title">Étape 4 : KYC — Pièce d'identité</p>
+    </div>
+
+    <!-- ====================================================== -->
+    <!-- 8. INSCRIPTION ÉTAPE 5 — SELFIE VIDÉO                  -->
+    <!-- ====================================================== -->
+    <div class="flex flex-col items-center">
+        <div class="phone">
+            <div class="phone-notch"></div>
+            <div class="status-bar">
+                <span>9:41</span>
+                <div class="flex items-center gap-1.5">
+                    <i data-lucide="signal" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="wifi" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="battery-full" class="w-4 h-4" stroke-width="2"></i>
+                </div>
+            </div>
+            <div class="phone-content">
+                <div class="relative h-full flex flex-col px-6 pt-6 pb-6">
+                    <div class="flex items-center justify-between">
+                        <button class="w-9 h-9 rounded-full bg-slate-900/60 border border-slate-800 flex items-center justify-center">
+                            <i data-lucide="arrow-left" class="w-4 h-4 text-slate-300" stroke-width="1.5"></i>
+                        </button>
+                        <span class="text-xs font-light text-slate-500">Étape 5/5</span>
+                    </div>
+
+                    <div class="flex gap-1.5 mt-5">
+                        <span class="step-dot done"></span>
+                        <span class="step-dot done"></span>
+                        <span class="step-dot done"></span>
+                        <span class="step-dot done"></span>
+                        <span class="step-dot active"></span>
+                    </div>
+
+                    <h1 class="mt-6 text-xl font-medium text-white tracking-tight">Selfie vidéo</h1>
+                    <p class="mt-1.5 text-xs font-light text-slate-400">Pour prouver que vous êtes bien la personne du document</p>
+
+                    <!-- Face guide -->
+                    <div class="mt-6 relative aspect-square rounded-3xl overflow-hidden bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800/60">
+                        <!-- Gradient overlay -->
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-slate-950/40"></div>
+
+                        <!-- Face oval guide -->
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="relative">
+                                <svg width="200" height="240" viewBox="0 0 200 240">
+                                    <ellipse cx="100" cy="120" rx="80" ry="105" fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="6 6" opacity="0.5"/>
+                                    <ellipse cx="100" cy="120" rx="80" ry="105" fill="none" stroke="#10b981" stroke-width="3" stroke-dasharray="20 280" stroke-linecap="round"/>
+                                </svg>
+                                <!-- Face icon centered -->
+                                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-30">
+                                    <i data-lucide="user" class="w-20 h-20 text-slate-500" stroke-width="0.8"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recording indicator -->
+                        <div class="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-500/20 border border-red-500/30">
+                            <span class="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse"></span>
+                            <span class="text-[10px] font-medium text-red-300">REC 00:03</span>
+                        </div>
+
+                        <!-- Instruction -->
+                        <div class="absolute bottom-3 left-3 right-3 p-2.5 rounded-xl bg-slate-950/80 border border-emerald-500/30 backdrop-blur">
+                            <p class="text-[11px] font-medium text-emerald-300 flex items-center gap-1.5">
+                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5" stroke-width="1.5"></i>
+                                Tournez doucement la tête à gauche
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Sub steps -->
+                    <div class="mt-4 grid grid-cols-3 gap-2 text-center">
+                        <div>
+                            <div class="w-7 h-7 mx-auto rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center">
+                                <i data-lucide="check" class="w-4 h-4 text-emerald-400" stroke-width="2"></i>
+                            </div>
+                            <p class="text-[9px] font-light text-emerald-400 mt-1.5">Face</p>
+                        </div>
+                        <div>
+                            <div class="w-7 h-7 mx-auto rounded-full bg-emerald-500/10 border border-emerald-500/40 flex items-center justify-center">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            </div>
+                            <p class="text-[9px] font-medium text-emerald-300 mt-1.5">Gauche</p>
+                        </div>
+                        <div>
+                            <div class="w-7 h-7 mx-auto rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center">
+                                <span class="text-[10px] font-light text-slate-500">3</span>
+                            </div>
+                            <p class="text-[9px] font-light text-slate-500 mt-1.5">Droite</p>
+                        </div>
+                    </div>
+
+                    <button class="btn-primary mt-auto">
+                        Terminer
+                        <i data-lucide="check-circle-2" class="w-4 h-4" stroke-width="2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <p class="screen-label">Écran 8 — Inscription</p>
+        <p class="screen-title">Étape 5 : Selfie vidéo</p>
+    </div>
+
+    <!-- ====================================================== -->
+    <!-- 9. EN ATTENTE DE VALIDATION                            -->
+    <!-- ====================================================== -->
+    <div class="flex flex-col items-center">
+        <div class="phone">
+            <div class="phone-notch"></div>
+            <div class="status-bar">
+                <span>9:41</span>
+                <div class="flex items-center gap-1.5">
+                    <i data-lucide="signal" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="wifi" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    <i data-lucide="battery-full" class="w-4 h-4" stroke-width="2"></i>
+                </div>
+            </div>
+            <div class="phone-content">
+                <!-- Blobs -->
+                <div class="blob bg-emerald-500/30 w-64 h-64 -top-20 -right-20"></div>
+
+                <div class="relative h-full flex flex-col px-6 pt-6 pb-6">
+                    <div class="flex justify-end">
+                        <button class="text-xs font-light text-slate-400">Aide</button>
+                    </div>
+
+                    <!-- Big check -->
+                    <div class="flex-1 flex flex-col items-center justify-center">
+                        <div class="relative">
+                            <div class="absolute inset-0 rounded-full bg-emerald-500/20 blur-2xl"></div>
+                            <div class="relative w-24 h-24 rounded-full bg-gradient-to-br from-emerald-500/20 to-teal-500/10 border border-emerald-500/30 flex items-center justify-center">
+                                <i data-lucide="clock" class="w-12 h-12 text-emerald-400" stroke-width="1.2"></i>
+                            </div>
+                            <!-- Pulse ring -->
+                            <div class="absolute inset-0 rounded-full border border-emerald-500/30 animate-ping"></div>
+                        </div>
+
+                        <h2 class="mt-8 text-2xl font-medium text-white tracking-tight text-center">
+                            Dossier envoyé !
+                        </h2>
+                        <p class="mt-3 text-sm font-light text-slate-400 text-center leading-relaxed px-2">
+                            Notre équipe vérifie votre boutique sous 24 à 48 h.
+                            Nous vous notifierons dès l'activation.
+                        </p>
+
+                        <!-- Status pipeline -->
+                        <div class="mt-8 w-full space-y-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-7 h-7 rounded-full bg-emerald-500 flex items-center justify-center shrink-0">
+                                    <i data-lucide="check" class="w-4 h-4 text-white" stroke-width="2.5"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-xs font-medium text-white">Compte créé</p>
+                                    <p class="text-[10px] font-light text-slate-500">Aujourd'hui, 09:41</p>
+                                </div>
+                            </div>
+                            <div class="ml-3.5 w-px h-3 bg-emerald-500/40"></div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-7 h-7 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center shrink-0">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-xs font-medium text-emerald-300">Vérification KYC en cours</p>
+                                    <p class="text-[10px] font-light text-slate-500">Sous 24-48 h</p>
+                                </div>
+                            </div>
+                            <div class="ml-3.5 w-px h-3 bg-slate-800"></div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-7 h-7 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center shrink-0">
+                                    <i data-lucide="lock" class="w-3.5 h-3.5 text-slate-600" stroke-width="1.5"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-xs font-light text-slate-500">Boutique activée</p>
+                                    <p class="text-[10px] font-light text-slate-600">En attente</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <button class="btn-primary">
+                            Aperçu de ma boutique
+                            <i data-lucide="eye" class="w-4 h-4" stroke-width="2"></i>
+                        </button>
+                        <button class="btn-ghost">
+                            <i data-lucide="bell" class="w-4 h-4 text-emerald-400" stroke-width="1.5"></i>
+                            Activer les notifications
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <p class="screen-label">Écran 9</p>
+        <p class="screen-title">En attente de validation</p>
+    </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="max-w-[1600px] mx-auto px-6 md:px-10 mt-20">
+    <div class="border-t border-slate-800/60 pt-8 grid grid-cols-1 md:grid-cols-3 gap-6 text-xs font-light text-slate-400">
+        <div>
+            <p class="font-medium text-slate-200 mb-2">Notes design</p>
+            <p>Accent <span class="text-emerald-400 font-medium">emerald/teal</span> pour distinguer la plateforme Pro (Vendeur) de la plateforme Client (indigo). Même base sombre slate-950 pour la cohérence de marque EyesPay.</p>
+        </div>
+        <div>
+            <p class="font-medium text-slate-200 mb-2">Aligné au schéma Prisma</p>
+            <p>Champs : <span class="font-mono text-emerald-400">Utilisateur</span> (nom, email, téléphone, motDePasse) + <span class="font-mono text-emerald-400">Boutique</span> (nomBoutique, catégorie, adresse, photoProfil, photoCouverture) + <span class="font-mono text-emerald-400">KYC</span> (typeDocument, photoDocument, selfieVideo).</p>
+        </div>
+        <div>
+            <p class="font-medium text-slate-200 mb-2">Prochaines maquettes</p>
+            <p>Dashboard vendeur, gestion produits, commandes/escrow, portefeuille, litiges, avis clients, QR Code boutique.</p>
+        </div>
+    </div>
+</footer>
+
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>lucide.createIcons();</script>
+</body>
+</html>

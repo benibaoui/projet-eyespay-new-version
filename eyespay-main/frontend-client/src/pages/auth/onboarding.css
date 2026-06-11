@@ -1,0 +1,47 @@
+/* ── Payment pulse animations ────────────────────────────────── */
+@keyframes ob-travel {
+  0%   { left: 0;                  opacity: 0; }
+  20%  {                            opacity: 1; }
+  100% { left: calc(100% - 8px);  opacity: 0; }
+}
+
+.ob-pulse-r {
+  position: absolute;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #8b7cff;
+  box-shadow: 0 0 12px #8b7cff;
+  animation: ob-travel 2.2s ease-in-out infinite;
+}
+
+.ob-pulse-g {
+  position: absolute;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 12px #4ade80;
+  animation: ob-travel 2.2s ease-in-out infinite 1.1s;
+}
+
+/* ── Slide entrance ──────────────────────────────────────────── */
+@keyframes ob-slide-in {
+  from { opacity: 0; transform: translateX(22px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.ob-slide-enter {
+  animation: ob-slide-in 0.35s ease-out both;
+}
+
+/* ── Italic gradient title ───────────────────────────────────── */
+.ob-title em {
+  font-style: italic;
+  background: linear-gradient(135deg, #b3a8ff 0%, #8b7cff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}

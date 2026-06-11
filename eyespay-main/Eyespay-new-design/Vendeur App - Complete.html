@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>EyesPay Pro — App vendeur complète</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; font-family: 'Inter', system-ui, sans-serif; color: #f0f4ef; overflow: hidden; }
+  body {
+    background:
+      radial-gradient(60% 50% at 20% 0%, rgba(74,222,128,0.10) 0%, transparent 70%),
+      radial-gradient(60% 50% at 80% 100%, rgba(163,230,53,0.06) 0%, transparent 70%),
+      #050a08;
+  }
+  .device-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+  .device-scroll::-webkit-scrollbar { display: none; width: 0; height: 0; }
+</style>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- Shared (client) tokens & icons -->
+  <script type="text/babel" src="shared.jsx"></script>
+  <!-- Frame + canvas -->
+  <script type="text/babel" src="ios-frame.jsx"></script>
+  <script type="text/babel" src="design-canvas.jsx"></script>
+  <!-- Vendor atoms -->
+  <script type="text/babel" src="vendeur-shared.jsx"></script>
+  <!-- Original 5 dashboards (we still use V1 + repurpose V2, V3, V4, V5) -->
+  <script type="text/babel" src="vendeur-dash-1.jsx"></script>
+  <script type="text/babel" src="vendeur-dash-2.jsx"></script>
+  <!-- New flows -->
+  <script type="text/babel" src="vendeur-encaisser.jsx"></script>
+  <script type="text/babel" src="vendeur-lien.jsx"></script>
+  <script type="text/babel" src="vendeur-boutique.jsx"></script>
+  <script type="text/babel" src="vendeur-compte.jsx"></script>
+  <!-- Présentation & Authentification -->
+  <script type="text/babel" src="vendeur-onboarding.jsx"></script>
+  <script type="text/babel" src="vendeur-auth.jsx"></script>
+  <script type="text/babel" src="vendeur-inscription.jsx"></script>
+
+  <script type="text/babel">
+    function Frame({ children }) {
+      return (
+        <IOSDevice width={402} height={874} dark={true}>
+          <div style={{
+            position: 'absolute', inset: 0, overflow: 'hidden',
+            display: 'flex', justifyContent: 'center', alignItems: 'flex-start',
+          }}>
+            {children}
+          </div>
+        </IOSDevice>
+      );
+    }
+
+    function App() {
+      return (
+        <DesignCanvas initialZoom={0.55}>
+
+          {/* ============================================================
+              0. PRÉSENTATION MOBILE — Splash + Onboarding + Bienvenue
+             ============================================================ */}
+          <DCSection
+            id="presentation"
+            title="0 · Présentation mobile"
+            subtitle="Le premier contact du vendeur avec l'app : splash de lancement, 3 slides d'onboarding avec illustrations custom (Encaisser, Boutique, Stats), et l'écran Bienvenue qui présente la carte « Pro Pass » verrouillée.">
+
+            <DCArtboard id="pres-splash" label="Splash · Lancement" width={402} height={874}>
+              <Frame><SplashPro /></Frame>
+            </DCArtboard>
+
+            <DCArtboard id="pres-onb1" label="Onboarding 1/3 · Encaisser" width={402} height={874}>
+              <Frame><Onboarding1 /></Frame>
+            </DCArtboard>
+
+            <DCArtboard id="pres-onb2" label="Onboarding 2/3 · Boutique" width={402} height={874}>
+              <Frame><Onboarding2 /></Frame>
+            </DCArtboard>
+
+            <DCArtboard id="pres-onb3" label="Onboarding 3/3 · Stats" width={402} height={874}>
+              <Frame><Onboarding3 /></Frame>
+            </DCArtboard>
+
+            <DCArtboard id="pres-bienvenue" label="Bienvenue" width={402} height={874}>
+              <Frame><Bienvenue /></Frame>
+            </DCArtboard>
+          </DCSection>
+
+          {/* ============================================================
+              AUTH — Connexion + Mot de passe oublié
+             ============================================================ */}
+          <DCSection
+            id="auth"
+            title="A · Authentification"
+            subtitle="Connexion classique avec biométrie, et flow de récupération de mot de passe en 2 étapes (email + code OTP)."
+
+>
+            <DCArtboard id="auth-connexion" label="Connexion" width={402} height={874}>
+              <Frame><Connexion /></Frame>
+            </DCArtboard>
+
+            <DCArtboard id="auth-mdp" label="Mot de passe oublié" width={402} height={874}>
+              <Frame><MotDePasseOublie /></Frame>
+            </DCArtboard>
+
+            <DCArtboard id="auth-otp" label="Vérification OTP" width={402} height={874}>
+              <Frame><VerificationOTP /></Frame>
+            </DCArtboard>
+          </DCSection>
+
+          {/* ============================================================
+              INSCRIPTION — 5 étapes + En attente validation
+             ============================================================ */}
+          <DCSection
+            id="inscription"
+            title="B · Inscription vendeur"
+            subtitle="Parcours complet en 5 étapes : compte personnel, infos boutique, visuels, KYC pièce d'identité, selfie liveness — puis écran d'attente de validation administrative.">
+
+            <DCArtboard id="ins-1" label="Étape 1/5 · Compte personnel" width={402} height={874}>
+              <Frame><InscriptionStep1 /></Frame>
+            </DCArtboard>
+
+            <DCArtboard id="ins-2" label="Étape 2/5 · Infos boutique" width={402} height={874}>
+              <Frame><InscriptionStep2 /></Frame>
+            </DCArtboard>
+
+            <DCArtboard id="ins-3" label="Étape 3/5 · Visuels" width={402} height={874}>
+              <Frame><InscriptionStep3 /></Frame>
+            </DCArtboard>
+
+            <DCArtboard id="ins-4" label="Étape 4/5 · KYC pièce" width={402} height={874}>
+              <Frame><InscriptionStep4 /></Frame>
+            </DCArtboard>
+
+            <DCArtboard id="ins-5" label="Étape 5/5 · Selfie vidéo" width={402} height={874}>
+              <Frame><InscriptionStep5 /></Frame>
+            </DCArtboard>
+
+            <DCArtboard id="ins-attente" label="En attente de validation" width={402} height={874}>
+              <Frame><EnAttenteValidation /></Frame>
+            </DCArtboard>
+          </DCSection>
+
+          {/* ============================================================
+              1. ACCUEIL — the dashboard we chose (Aurora Pro)
+             ============================================================ */}
+          <DCSection
+            id="accueil"
+            title="1 · Accueil — Dashboard vendeur"
+            subtitle="C'est le tableau de bord que tu as choisi (Aurora Pro). C'est l'écran d'accueil de l'app vendeur — toutes les autres pages s'articulent autour.">
+            <DCArtboard id="accueil-home" label="Accueil · Aurora Pro" width={402} height={874}>
+              <Frame><DashAuroraPro /></Frame>
+            </DCArtboard>
+          </DCSection>
+
+          {/* ============================================================
+              2. ENCAISSER — repurposes V2 (Cash Drawer) + V5 (Live Pulse)
+             ============================================================ */}
+          <DCSection
+            id="encaisser"
+            title="2 · Flux d'encaissement"
+            subtitle="Tap sur « Encaisser » dans le dock → choix méthode → scan ou saisie → confirmation → succès. La session live (ex V5) devient l'écran principal quand la caisse est ouverte, et le keypad monumental (ex V2) devient l'écran de saisie du montant.">
+
+            <DCArtboard id="enc-choix" label="Choix de la méthode" width={402} height={874}>
+              <Frame><EncaisserChoix /></Frame>
+            </DCArtboard>
+
+            <DCArtboard id="enc-scan" label="Scanner le QR client" width={402} height={874}>
+              <Frame><ScanQRClient /></Frame>
+            </DCArtboard>
+
+            <DCArtboard id="enc-montant" label="Saisir le montant (ex-V2 Cash Drawer)" width={402} height={874}>
+              <Frame><SaisirMontant /></Frame>
+            </DCArtboard>
+
+            <DCArtboard id="enc-confirm" label="Confirmation" width={402} height={874}>
+              <Frame><ConfirmationEncaissement /></Frame>
+            </DCArtboard>
+
+            <DCArtboard id="enc-success" label="Succès" width={402} height={874}>
+              <Frame><SuccesPaiement /></Frame>
+            </DCArtboard>
+
+            <DCArtboard id="enc-live" label="Caisse ouverte · Live (ex-V5 Live Pulse)" width={402} height={874}>
+              <Frame><DashLivePulse /></Frame>
+            </DCArtboard>
+          </DCSection>
+
+          {/* ============================================================
+              3. LIEN DE PAIEMENT
+             ============================================================ */}
+          <DCSection
+            id="lien"
+            title="3 · Liens de paiement"
+            subtitle="Pour les ventes à distance — WhatsApp, SMS, email. Le vendeur crée un lien avec montant + description, puis le partage.">
+
+            <DCArtboard id="lien-creer" label="Créer le lien" width={402} height={874}>
+              <Frame><LienCreer /></Frame>
+            </DCArtboard>
+
+            <DCArtboard id="lien-partager" label="Partager le lien" width={402} height={874}>
+              <Frame><LienPartager /></Frame>
+            </DCArtboard>
+          </DCSection>
+
+          {/* ============================================================
+              4. BOUTIQUE — repurposes V4 (Storefront First) as the public preview
+             ============================================================ */}
+          <DCSection
+            id="boutique"
+            title="4 · Ma boutique & catalogue"
+            subtitle="L'écran V4 (Storefront First) devient l'aperçu public de la boutique (ce que le client verra). On y attache la modification de la boutique (cover + logo), le catalogue, et l'ajout d'un produit.">
+
+            <DCArtboard id="bout-apercu" label="Aperçu boutique (ex-V4)" width={402} height={874}>
+              <Frame><DashStorefront /></Frame>
+            </DCArtboard>
+
+            <DCArtboard id="bout-modifier" label="Modifier la boutique" width={402} height={874}>
+              <Frame><ModifierBoutique /></Frame>
+            </DCArtboard>
+
+            <DCArtboard id="bout-catalogue" label="Catalogue" width={402} height={874}>
+              <Frame><Catalogue /></Frame>
+            </DCArtboard>
+
+            <DCArtboard id="bout-ajouter" label="Ajouter un produit" width={402} height={874}>
+              <Frame><AjouterProduit /></Frame>
+            </DCArtboard>
+          </DCSection>
+
+          {/* ============================================================
+              5. STATS — repurposes V3 (Bento Analytics)
+             ============================================================ */}
+          <DCSection
+            id="stats"
+            title="5 · Statistiques"
+            subtitle="L'écran V3 (Bento Analytics) devient l'onglet Statistiques détaillées de l'app — CA, panier moyen, top produits, conversion liens, avis.">
+
+            <DCArtboard id="stats-bento" label="Statistiques (ex-V3 Bento)" width={402} height={874}>
+              <Frame><DashBento /></Frame>
+            </DCArtboard>
+          </DCSection>
+
+          {/* ============================================================
+              6. COMPTE — wallet & profile
+             ============================================================ */}
+          <DCSection
+            id="compte"
+            title="6 · Compte vendeur"
+            subtitle="Portefeuille (solde, retrait Mobile Money / banque, historique) et profil (infos perso, KYC, préférences, parrainage).">
+
+            <DCArtboard id="cpt-portefeuille" label="Portefeuille & Retirer" width={402} height={874}>
+              <Frame><Portefeuille /></Frame>
+            </DCArtboard>
+
+            <DCArtboard id="cpt-profil" label="Profil & réglages" width={402} height={874}>
+              <Frame><ProfilReglages /></Frame>
+            </DCArtboard>
+          </DCSection>
+
+        </DesignCanvas>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
