@@ -37,21 +37,17 @@ const bouquetItems = [
     label: 'Clients',   path: '/collect',      hue: 280,
     icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>,
   },
-  {
-    label: 'Profil',    path: '/profile',      hue: 200,
-    icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>,
-  },
 ];
 
-// Arc supérieur : 8 items de 200° (gauche) à 340° (droite) — tous au-dessus de l'axe horizontal
-// En trigonométrie standard : sin(200°..340°) est négatif → -y = vers le haut en CSS
-const ANGLES = [200, 223, 246, 269, 292, 314, 327, 340];
-const R = 148;
+// Arc supérieur symétrique : 7 items de 210° à 330°
+const ANGLES = [210, 232, 254, 270, 286, 308, 330];
+const R = 152;
 
 export default function BottomNav() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
+  const [hovered, setHovered] = useState<number | null>(null);
 
   const isHome    = pathname === '/dashboard';
   const isCat     = pathname === '/catalogue';
@@ -64,12 +60,12 @@ export default function BottomNav() {
         onClick={() => setOpen(false)}
         style={{
           position: 'fixed', inset: 0, zIndex: 40,
-          background: 'radial-gradient(60% 50% at 50% 100%, rgba(4,8,6,0.88) 0%, rgba(4,8,6,0.38) 60%, transparent 100%)',
-          backdropFilter: open ? 'blur(12px)' : 'blur(0px)',
-          WebkitBackdropFilter: open ? 'blur(12px)' : 'blur(0px)',
+          background: 'radial-gradient(60% 55% at 50% 100%, rgba(4,8,6,0.92) 0%, rgba(4,8,6,0.45) 55%, transparent 100%)',
+          backdropFilter: open ? 'blur(14px) saturate(120%)' : 'blur(0px)',
+          WebkitBackdropFilter: open ? 'blur(14px) saturate(120%)' : 'blur(0px)',
           opacity: open ? 1 : 0,
           pointerEvents: open ? 'auto' : 'none',
-          transition: 'opacity 0.35s, backdrop-filter 0.35s',
+          transition: 'opacity 0.4s ease, backdrop-filter 0.4s ease',
         }}
       />
 
@@ -77,47 +73,84 @@ export default function BottomNav() {
       {bouquetItems.map((item, i) => {
         const angle = ANGLES[i];
         const rad = angle * Math.PI / 180;
-        const x = Math.cos(rad) * R;   // déplacement horizontal
-        const y = Math.sin(rad) * R;   // négatif → vers le haut
-        const delay = i * 30;
+        const x = Math.cos(rad) * R;
+        const y = Math.sin(rad) * R; // négatif → vers le haut en CSS
+        const delay = i * 35;
+        const isActive = hovered === i;
+
         return (
           <div
             key={item.label}
-            onClick={() => { setOpen(false); navigate(item.path); }}
+            onPointerEnter={() => setHovered(i)}
+            onPointerLeave={() => setHovered(null)}
+            onPointerDown={() => setHovered(i)}
+            onClick={() => { setOpen(false); setHovered(null); navigate(item.path); }}
             style={{
               position: 'fixed',
               left: '50%',
-              // Ancre au centre du bouton + (dock est à bottom:16px+safe-area, bouton fait 50px → centre à 16+25=41px)
               bottom: 'calc(env(safe-area-inset-bottom) + 41px)',
               zIndex: 45,
               transform: open
-                ? `translate(calc(-50% + ${x}px), ${y}px) scale(1)`
-                : 'translate(-50%, 0) scale(0.3)',
+                ? isActive
+                  ? `translate(calc(-50% + ${x}px), ${y - 18}px) scale(1.18)`
+                  : `translate(calc(-50% + ${x}px), ${y}px) scale(1)`
+                : 'translate(-50%, 20px) scale(0.2)',
               opacity: open ? 1 : 0,
               pointerEvents: open ? 'auto' : 'none',
               cursor: 'pointer',
-              transition: `transform 0.44s cubic-bezier(0.34,1.56,0.64,1) ${delay}ms, opacity 0.28s ease ${delay}ms`,
-              display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5,
+              transition: open
+                ? `transform 0.48s cubic-bezier(0.34,1.6,0.64,1) ${delay}ms, opacity 0.3s ease ${delay}ms, filter 0.2s ease`
+                : `transform 0.3s ease ${(bouquetItems.length - 1 - i) * 20}ms, opacity 0.2s ease ${(bouquetItems.length - 1 - i) * 20}ms`,
+              filter: isActive
+                ? `drop-shadow(0 0 18px oklch(0.72 0.22 ${item.hue})) drop-shadow(0 0 8px oklch(0.72 0.22 ${item.hue}))`
+                : 'none',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: 0,
             }}
           >
+            {/* Bulle icône */}
             <div style={{
               width: 54, height: 54, borderRadius: '50%',
-              background: `linear-gradient(140deg, oklch(0.72 0.18 ${item.hue}), oklch(0.48 0.20 ${item.hue}))`,
+              background: isActive
+                ? `radial-gradient(circle at 35% 30%, oklch(0.88 0.14 ${item.hue}), oklch(0.52 0.24 ${item.hue}))`
+                : `linear-gradient(140deg, oklch(0.72 0.18 ${item.hue}), oklch(0.46 0.22 ${item.hue}))`,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              boxShadow: `0 12px 24px rgba(0,0,0,0.45), 0 0 0 1.5px rgba(255,255,255,0.12)`,
+              boxShadow: isActive
+                ? `0 0 0 2.5px oklch(0.82 0.18 ${item.hue}), 0 16px 32px rgba(0,0,0,0.5)`
+                : `0 10px 24px rgba(0,0,0,0.45), 0 0 0 1.5px rgba(255,255,255,0.10)`,
+              transition: 'all 0.22s ease',
             }}>
               {item.icon}
             </div>
-            <span style={{
-              fontSize: 10, fontWeight: 700, color: '#fff',
-              textShadow: '0 1px 6px rgba(0,0,0,0.8)',
-              letterSpacing: 0.2, whiteSpace: 'nowrap',
-            }}>{item.label}</span>
+
+            {/* Label flottant — visible uniquement au survol/press */}
+            <div style={{
+              marginTop: 7,
+              padding: '3px 10px',
+              borderRadius: 999,
+              background: `oklch(0.18 0.04 ${item.hue} / 0.85)`,
+              border: `1px solid oklch(0.72 0.18 ${item.hue} / 0.4)`,
+              backdropFilter: 'blur(8px)',
+              WebkitBackdropFilter: 'blur(8px)',
+              fontSize: 11,
+              fontWeight: 700,
+              color: `oklch(0.90 0.12 ${item.hue})`,
+              whiteSpace: 'nowrap',
+              letterSpacing: 0.3,
+              opacity: isActive ? 1 : 0,
+              transform: isActive ? 'translateY(0) scale(1)' : 'translateY(-4px) scale(0.85)',
+              transition: 'opacity 0.18s ease, transform 0.22s cubic-bezier(0.34,1.4,0.64,1)',
+              pointerEvents: 'none',
+            }}>
+              {item.label}
+            </div>
           </div>
         );
       })}
 
-      {/* ── Dock pill flottant (03 · Bouquet) ── */}
+      {/* ── Dock pill flottant ── */}
       <div style={{
         position: 'fixed',
         left: '50%', bottom: 'calc(env(safe-area-inset-bottom) + 16px)',
@@ -205,12 +238,16 @@ export default function BottomNav() {
           onClick={() => setOpen(o => !o)}
           style={{
             width: 50, height: 50, borderRadius: '50%', cursor: 'pointer', flexShrink: 0,
-            background: open ? '#fff' : `linear-gradient(140deg, #bef264, ${lime})`,
+            background: open
+              ? 'radial-gradient(circle at 35% 30%, #fff, #d4f5a0)'
+              : `linear-gradient(140deg, #bef264, ${lime})`,
             color: ink,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            boxShadow: open ? '0 6px 14px rgba(0,0,0,0.4)' : `0 8px 20px ${lime}66`,
-            transform: open ? 'rotate(45deg)' : 'none',
-            transition: 'all 0.35s cubic-bezier(0.3,0.8,0.3,1)',
+            boxShadow: open
+              ? `0 0 0 3px ${lime}55, 0 8px 20px rgba(0,0,0,0.4)`
+              : `0 8px 24px ${lime}66, 0 0 0 1.5px ${lime}33`,
+            transform: open ? 'rotate(45deg) scale(1.05)' : 'rotate(0deg) scale(1)',
+            transition: 'all 0.38s cubic-bezier(0.34,1.5,0.64,1)',
           }}
         >
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={ink} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
