@@ -11,6 +11,8 @@ import WaitingValidation from './pages/auth/WaitingValidation';
 
 import ShopActivated from './pages/dashboard/ShopActivated';
 import Dashboard from './pages/dashboard/Dashboard';
+import DashCashDrawer from './pages/dashboard/DashCashDrawer';
+import SplashCashDrawer from './pages/dashboard/SplashCashDrawer';
 import ShopPreview from './pages/dashboard/ShopPreview';
 import Catalogue from './pages/dashboard/Catalogue';
 import Profile from './pages/dashboard/Profile';
@@ -41,6 +43,8 @@ export default function App() {
         {/* Dashboard */}
         <Route path="/shop-activated" element={<ShopActivated />} />
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/splash-simple" element={<SplashCashDrawer />} />
+        <Route path="/dashboard-simple" element={<DashCashDrawer />} />
         <Route path="/shop" element={<ShopPreview />} />
         <Route path="/catalogue" element={<Catalogue />} />
         <Route path="/profile" element={<Profile />} />

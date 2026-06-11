@@ -670,6 +670,75 @@ export default function Profile() {
                   { ic: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg>, l: 'Appareils connectés', sub: '2 appareils actifs', c: '#fff' },
                 ]} />
 
+                {/* ── Changer de dashboard ── */}
+                <div style={{ padding: '22px 20px 0' }}>
+                  <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.4)', fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 8, paddingLeft: 4 }}>Vue dashboard</div>
+                  <div style={{
+                    borderRadius: 16, overflow: 'hidden',
+                    border: '1px solid rgba(255,255,255,0.07)',
+                  }}>
+                    {/* Option Aurora Pro (actuelle) */}
+                    <div
+                      onClick={() => navigate('/splash')}
+                      style={{
+                        display: 'flex', alignItems: 'center', gap: 12,
+                        padding: '14px 14px',
+                        background: window.location.pathname !== '/dashboard-simple'
+                          ? `${lime}12` : 'rgba(255,255,255,0.03)',
+                        borderBottom: '1px solid rgba(255,255,255,0.06)',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <div style={{
+                        width: 38, height: 38, borderRadius: 11, flexShrink: 0,
+                        background: `linear-gradient(140deg, #1f5b3b, #06241a)`,
+                        border: window.location.pathname !== '/dashboard-simple' ? `1.5px solid ${lime}66` : '1.5px solid transparent',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      }}>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={lime} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>
+                        </svg>
+                      </div>
+                      <div style={{ flex: 1 }}>
+                        <div style={{ fontSize: 13, fontWeight: 700, color: '#fff' }}>Aurora Pro</div>
+                        <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.4)', fontWeight: 600, marginTop: 1 }}>Vue complète · stats, courbes, actions</div>
+                      </div>
+                      {window.location.pathname !== '/dashboard-simple' && (
+                        <div style={{ width: 8, height: 8, borderRadius: 999, background: lime, boxShadow: `0 0 8px ${lime}` }} />
+                      )}
+                    </div>
+                    {/* Option Cash Drawer */}
+                    <div
+                      onClick={() => navigate('/splash-simple')}
+                      style={{
+                        display: 'flex', alignItems: 'center', gap: 12,
+                        padding: '14px 14px',
+                        background: window.location.pathname === '/dashboard-simple'
+                          ? `${lime}12` : 'rgba(255,255,255,0.03)',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <div style={{
+                        width: 38, height: 38, borderRadius: 11, flexShrink: 0,
+                        background: 'rgba(255,255,255,0.04)',
+                        border: window.location.pathname === '/dashboard-simple' ? `1.5px solid ${lime}66` : '1.5px solid transparent',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      }}>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.7)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M12 5v14M19 12l-7 7-7-7"/>
+                        </svg>
+                      </div>
+                      <div style={{ flex: 1 }}>
+                        <div style={{ fontSize: 13, fontWeight: 700, color: '#fff' }}>Cash Drawer</div>
+                        <div style={{ fontSize: 10, color: 'rgba(255,255,255,0.4)', fontWeight: 600, marginTop: 1 }}>Vue simplifiée · caisse, solde, ventes</div>
+                      </div>
+                      {window.location.pathname === '/dashboard-simple' && (
+                        <div style={{ width: 8, height: 8, borderRadius: 999, background: lime, boxShadow: `0 0 8px ${lime}` }} />
+                      )}
+                    </div>
+                  </div>
+                </div>
+
                 <SettingsSection kicker="Préférences" items={[
                   { ic: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg>, l: 'Notifications', sub: 'Push, email, SMS', c: '#fff' },
                   { ic: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>, l: 'Confidentialité', sub: 'Visibilité boutique, données', c: '#fff' },
