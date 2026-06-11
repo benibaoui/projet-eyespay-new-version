@@ -47,7 +47,8 @@ export default function BottomNav() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
-  const [hovered, setHovered] = useState<number | null>(null);
+  const [selected, setSelected] = useState<number | null>(null);
+
 
   const isHome    = pathname === '/dashboard';
   const isCat     = pathname === '/catalogue';
@@ -76,15 +77,20 @@ export default function BottomNav() {
         const x = Math.cos(rad) * R;
         const y = Math.sin(rad) * R; // négatif → vers le haut en CSS
         const delay = i * 35;
-        const isActive = hovered === i;
+        const isActive = selected === i;
 
         return (
           <div
             key={item.label}
-            onPointerEnter={() => setHovered(i)}
-            onPointerLeave={() => setHovered(null)}
-            onPointerDown={() => setHovered(i)}
-            onClick={() => { setOpen(false); setHovered(null); navigate(item.path); }}
+            onClick={() => {
+              if (selected === i) {
+                setOpen(false);
+                setSelected(null);
+                navigate(item.path);
+              } else {
+                setSelected(i);
+              }
+            }}
             style={{
               position: 'fixed',
               left: '50%',
