@@ -97,7 +97,7 @@ export default function BottomNav() {
               position: 'fixed',
               left: '50%',
               bottom: 'calc(env(safe-area-inset-bottom) + 41px)',
-              zIndex: 45,
+              zIndex: isActive ? 48 : 45,
               transform: open
                 ? isActive
                   ? `translate(calc(-50% + ${x}px), ${y - 18}px) scale(1.18)`
