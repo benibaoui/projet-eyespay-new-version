@@ -125,6 +125,31 @@ export class UsersController {
     return this.usersService.updatePhoto(id, photoUrl);
   }
 
+  @UseGuards(JwtAuthGuard)
+  @Get(':id/profile')
+  getProfile(
+    @Param('id') id: string,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    if (req.user.typeCompte !== 'ADMIN' && req.user.id !== id) {
+      throw new ForbiddenException('Accès interdit');
+    }
+    return this.usersService.getProfile(id);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Patch(':id/profile')
+  saveProfile(
+    @Param('id') id: string,
+    @Body() body: { ui_mode?: string; ui_chosen?: boolean; onboarding?: Record<string, boolean> },
+    @Req() req: AuthenticatedRequest,
+  ) {
+    if (req.user.typeCompte !== 'ADMIN' && req.user.id !== id) {
+      throw new ForbiddenException('Accès interdit');
+    }
+    return this.usersService.saveProfile(id, body);
+  }
+
   @Delete(':id')
   @Roles('ADMIN')
   remove(@Param('id') id: string) {

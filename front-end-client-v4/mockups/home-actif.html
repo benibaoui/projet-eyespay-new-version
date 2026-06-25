@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#050a08" />
+<title>Eyespay — Jour 7+ · Utilisateur actif</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; width: 100%; font-family: 'Inter', system-ui, sans-serif; color: #f0f4ef; overflow: hidden; background: #050a08; }
+  #root { position: fixed; inset: 0; }
+  .device-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+  .device-scroll::-webkit-scrollbar { display: none; width: 0; height: 0; }
+</style>
+<script>window.__V4_FULLSCREEN__ = true;</script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" src="shared.jsx"></script>
+  <script type="text/babel" src="ios-frame.jsx"></script>
+  <script type="text/babel" src="tweaks-panel.jsx"></script>
+  <script type="text/babel" src="home-v3-plus-v2.jsx"></script>
+
+  <script type="text/babel">
+    // Jour 7+ · Utilisateur actif · Mode détaillé (Home Wallet V3 Plus v2)
+    const T = {
+      accent: '#a3e635', heroStyle: 'topo',
+      showInsights: true, showTontines: true, showBoutiques: true,
+      showSocial: true, showAccounts: true,
+    };
+
+    function App() {
+      const scrollRef = React.useRef(null);
+      return (
+        <IOSDevice dark={true}>
+          <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+            <div ref={scrollRef} className="device-scroll" style={{
+              position: 'absolute', inset: 0, overflow: 'auto', overflowX: 'hidden',
+            }}>
+              <HomeV3Plus tweaks={T} />
+            </div>
+            <div style={{
+              position: 'absolute', left: 0, right: 0, bottom: 30, height: 90,
+              pointerEvents: 'none', zIndex: 100,
+            }}>
+              <GlassDock active={0} accent={T.accent} />
+            </div>
+          </div>
+        </IOSDevice>
+      );
+    }
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

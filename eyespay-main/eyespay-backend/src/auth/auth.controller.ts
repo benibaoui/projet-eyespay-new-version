@@ -58,12 +58,13 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   @Post('set-pin')
   setPin(@Request() req: any, @Body('pin') pin: string) {
-    return this.authService.setPin(req.user.sub, pin);
+    // La stratégie JWT expose l'utilisateur sous { id, email, typeCompte }
+    return this.authService.setPin(req.user.id, pin);
   }
 
   @UseGuards(JwtAuthGuard)
   @Post('verify-pin')
   verifyPin(@Request() req: any, @Body('pin') pin: string) {
-    return this.authService.verifyPin(req.user.sub, pin);
+    return this.authService.verifyPin(req.user.id, pin);
   }
 }

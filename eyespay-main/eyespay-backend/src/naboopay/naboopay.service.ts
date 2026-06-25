@@ -36,7 +36,7 @@ export class NabooPayService {
     const data = await res.json().catch(() => ({}));
     console.log(`[NabooPay] status=${res.status} response:`, JSON.stringify(data));
     if (!res.ok) {
-      const raw = (data as any)?.message || (data as any)?.error || `Erreur NabooPay ${res.status}`;
+      const raw = (data as any)?.message || (data as any)?.detail || (data as any)?.error || `Erreur NabooPay ${res.status}`;
       // Traduit les erreurs NabooPay en français
       const msg =
         raw === 'Insufficient balance'
@@ -54,7 +54,8 @@ export class NabooPayService {
   }
 
   private toNabooMethod(methode: MethodePaiement): string {
-    return methode === 'WAVE' ? 'wave' : 'orange_money';
+    // L'API v1 attend les méthodes en MAJUSCULES (enum Wallet du SDK officiel)
+    return methode === 'WAVE' ? 'WAVE' : 'ORANGE_MONEY';
   }
 
   async initierDepot(
@@ -69,17 +70,23 @@ export class NabooPayService {
     });
     if (!wallet) throw new NotFoundException('Portefeuille non trouvé');
 
-    const data: any = await this.nabooFetch('POST', '/api/v2/transactions', {
+    const appUrl = process.env.APP_URL ?? 'https://eyespay.sn';
+    const data: any = await this.nabooFetch('POST', '/api/v1/transaction/create-transaction', {
       method_of_payment: [this.toNabooMethod(methode)],
       products: [
         {
           name: 'Dépôt EyesPay',
-          price: montant,
+          category: 'Dépôt',
+          amount: montant,
           quantity: 1,
+          description: 'Rechargement portefeuille EyesPay',
         },
       ],
-      success_url: process.env.APP_URL ?? 'https://eyespay.sn',
-      error_url: process.env.APP_URL ?? 'https://eyespay.sn',
+      success_url:        appUrl,
+      error_url:          appUrl,
+      fees_customer_side: true,
+      is_escrow:          false,
+      is_merchant:        false,
     });
 
     await this.prisma.depotNaboo.create({
@@ -192,16 +199,20 @@ export class NabooPayService {
     ]);
 
     try {
-      const data = await this.nabooFetch('POST', '/api/v2/payouts', {
+      // L'API v1 sélectionne la méthode via l'URL (/cashout/wave ou /cashout/orange-money)
+      const cashoutPath =
+        methode === 'WAVE'
+          ? '/api/v1/cashout/wave'
+          : '/api/v1/cashout/orange-money';
+      const data = await this.nabooFetch('POST', cashoutPath, {
         full_name: nomComplet,
         amount: montant,
         phone_number: telephone,
-        selected_payment_method: this.toNabooMethod(methode),
       });
       console.log('[NabooPay retrait] réponse:', JSON.stringify(data));
       return data;
     } catch (err) {
-      console.error('[NabooPay retrait] erreur:', err?.message);
+      console.error('[NabooPay retrait] erreur:', (err as any)?.message);
       // Remboursement automatique si NabooPay échoue
       await this.prisma.$transaction([
         this.prisma.portefeuille.update({

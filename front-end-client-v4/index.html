@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#050a08" />
+<title>Eyespay — Galerie de maquettes (captures mémoire)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: 'Inter', system-ui, sans-serif; color: #f0f4ef;
+    background:
+      radial-gradient(60% 50% at 20% 0%, rgba(74,222,128,0.10) 0%, transparent 60%),
+      radial-gradient(60% 50% at 85% 100%, rgba(163,230,53,0.06) 0%, transparent 60%),
+      #050a08;
+    padding: calc(env(safe-area-inset-top, 20px) + 24px) 18px calc(env(safe-area-inset-bottom, 20px) + 40px);
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+    background: rgba(74,222,128,0.12); border: 1px solid rgba(74,222,128,0.30);
+    font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #a3e635;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #a3e635; box-shadow: 0 0 8px #a3e635; }
+  h1 { font-size: 34px; font-weight: 900; letter-spacing: -1.2px; margin: 16px 0 6px; line-height: 1.05; }
+  h1 .grad { background: linear-gradient(135deg, #4ade80, #a3e635); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .sub { font-size: 14px; color: rgba(255,255,255,0.52); line-height: 1.6; max-width: 520px; }
+  .sec { margin-top: 30px; }
+  .sec-title { font-size: 12px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 12px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (min-width: 560px) { .grid { grid-template-columns: 1fr 1fr 1fr; } }
+  .card {
+    display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: inherit;
+    padding: 16px; border-radius: 18px; min-height: 92px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09);
+    transition: transform 0.12s, background 0.12s, border-color 0.12s;
+  }
+  a.card:active { transform: scale(0.97); background: rgba(74,222,128,0.08); border-color: rgba(74,222,128,0.35); }
+  .card .ic { width: 34px; height: 34px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 18px; background: rgba(74,222,128,0.14); margin-bottom: 4px; }
+  .card .t { font-size: 14px; font-weight: 800; letter-spacing: -0.2px; }
+  .card .d { font-size: 11.5px; color: rgba(255,255,255,0.45); line-height: 1.4; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .chip { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.10); color: rgba(255,255,255,0.7); text-decoration: none; }
+  .chip:active { background: rgba(74,222,128,0.16); }
+  .note { margin-top: 28px; padding: 14px 16px; border-radius: 14px; background: rgba(163,230,53,0.06); border: 1px solid rgba(163,230,53,0.20); font-size: 12.5px; color: rgba(255,255,255,0.6); line-height: 1.6; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="badge"><span class="dot"></span> Eyespay · Galerie captures</div>
+    <h1>Maquettes en <span class="grad">plein écran</span></h1>
+    <p class="sub">Chaque maquette s'ouvre en plein écran réel (sans barre du haut, étiré bord à bord) pour des captures nettes sur mobile. Touche une carte pour l'ouvrir.</p>
+
+    <div class="sec">
+      <div class="sec-title">Maquettes principales</div>
+      <div class="grid">
+        <a class="card" href="mockups/avis.html"><div class="ic">🛍️</div><div class="t">Avis & Achats</div><div class="d">Feed, boutiques, achats — navigation interne</div></a>
+        <a class="card" href="mockups/conversation.html"><div class="ic">💬</div><div class="t">Conversation V3+</div><div class="d">Chat avec paiement intégré</div></a>
+        <a class="card" href="mockups/transaction.html"><div class="ic">🧾</div><div class="t">Détail transaction</div><div class="d">Reçu, annulation, suivi</div></a>
+        <a class="card" href="mockups/kyc.html"><div class="ic">🪪</div><div class="t">Vérifier l'identité</div><div class="d">Parcours KYC complet</div></a>
+        <a class="card" href="mockups/home-actif.html"><div class="ic">🏠</div><div class="t">Jour 7+ · Actif</div><div class="d">Accueil utilisateur actif · mode détaillé</div></a>
+        <a class="card" href="mockups/messages-actif.html"><div class="ic">📨</div><div class="t">J7+ · Fil actif</div><div class="d">Messagerie · fil de discussions complet</div></a>
+        <a class="card" href="mockups/profil-actif.html"><div class="ic">👤</div><div class="t">Jour 7+ · Vérifié</div><div class="d">Profil vérifié & complet</div></a>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title">Front client v3 (app réelle)</div>
+      <div class="grid">
+        <a class="card" href="mockups/presentation.html"><div class="ic">✨</div><div class="t">Présentation</div><div class="d">Écran d'accueil / landing v3</div></a>
+        <a class="card" href="mockups/creation-compte.html"><div class="ic">📝</div><div class="t">Création de compte</div><div class="d">Touche « Créer un compte » dans l'app</div></a>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title">Dashboard vendeur · 6 directions</div>
+      <div class="grid">
+        <a class="card" href="mockups/vendeur.html?v=aurora"><div class="ic">📊</div><div class="t">Aurora Pro</div><div class="d">Variante 1</div></a>
+        <a class="card" href="mockups/vendeur.html?v=cashdrawer"><div class="ic">💵</div><div class="t">Cash Drawer</div><div class="d">Variante 2</div></a>
+        <a class="card" href="mockups/vendeur.html?v=coffres"><div class="ic">🗄️</div><div class="t">Coffres</div><div class="d">Wallet stack 3D</div></a>
+        <a class="card" href="mockups/vendeur.html?v=bento"><div class="ic">🍱</div><div class="t">Bento Analytics</div><div class="d">Variante 4</div></a>
+        <a class="card" href="mockups/vendeur.html?v=storefront"><div class="ic">🏪</div><div class="t">Storefront First</div><div class="d">Variante 5</div></a>
+        <a class="card" href="mockups/vendeur.html?v=livepulse"><div class="ic">📡</div><div class="t">Live Pulse</div><div class="d">Variante 6</div></a>
+        <a class="card" href="mockups/vendeur-profil.html"><div class="ic">⚙️</div><div class="t">Profil & réglages</div><div class="d">Pro Pass · réputation · réglages</div></a>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-title">Parcours d'intégration · 23 écrans</div>
+      <div class="grid">
+        <div class="card"><div class="ic">🎛️</div><div class="t">Accueil</div><div class="chips">
+          <a class="chip" href="mockups/onboarding.html?s=choix-interface">Choix interface</a>
+          <a class="chip" href="mockups/onboarding.html?s=home-j1">Home J1</a>
+          <a class="chip" href="mockups/onboarding.html?s=home-j7-simple">J7 simple</a>
+          <a class="chip" href="mockups/home-actif.html">J7 actif · détaillé</a>
+        </div></div>
+        <div class="card"><div class="ic">👛</div><div class="t">Wallet</div><div class="chips">
+          <a class="chip" href="mockups/onboarding.html?s=wallet-j0">J0</a>
+          <a class="chip" href="mockups/onboarding.html?s=wallet-j1">J1</a>
+          <a class="chip" href="mockups/onboarding.html?s=wallet-j7">J7</a>
+        </div></div>
+        <div class="card"><div class="ic">👤</div><div class="t">Profil</div><div class="chips">
+          <a class="chip" href="mockups/onboarding.html?s=profil-j0">J0</a>
+          <a class="chip" href="mockups/onboarding.html?s=profil-j2">J2 KYC</a>
+          <a class="chip" href="mockups/onboarding.html?s=profil-j7">J7</a>
+        </div></div>
+        <div class="card"><div class="ic">📨</div><div class="t">Messages</div><div class="chips">
+          <a class="chip" href="mockups/onboarding.html?s=msg-j0">J0</a>
+          <a class="chip" href="mockups/onboarding.html?s=msg-pick">Contact</a>
+          <a class="chip" href="mockups/onboarding.html?s=msg-empty">Conv vide</a>
+          <a class="chip" href="mockups/onboarding.html?s=msg-composer">Composer</a>
+          <a class="chip" href="mockups/onboarding.html?s=msg-success">Succès</a>
+          <a class="chip" href="mockups/onboarding.html?s=msg-j1">J1</a>
+          <a class="chip" href="mockups/onboarding.html?s=msg-j3">J3</a>
+          <a class="chip" href="mockups/onboarding.html?s=msg-j7">J7</a>
+        </div></div>
+        <div class="card"><div class="ic">🔔</div><div class="t">Notifications</div><div class="chips">
+          <a class="chip" href="mockups/onboarding.html?s=notif-j0">J0</a>
+          <a class="chip" href="mockups/onboarding.html?s=notif-j1">J1</a>
+          <a class="chip" href="mockups/onboarding.html?s=notif-j7">J7</a>
+        </div></div>
+        <div class="card"><div class="ic">📈</div><div class="t">Investissement</div><div class="chips">
+          <a class="chip" href="mockups/onboarding.html?s=invest-j0">J0</a>
+          <a class="chip" href="mockups/onboarding.html?s=invest-j3">J3</a>
+          <a class="chip" href="mockups/onboarding.html?s=invest-j30">J30</a>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="note">📸 Astuce captures : ouvre une maquette, puis utilise la capture d'écran native de ton téléphone. Chaque écran remplit tout l'affichage, sans barre du haut. Pour revenir à cette liste, utilise le bouton retour (ou ◀︎ swipe).</div>
+  </div>
+
+  <script>
+    // ── PWA iOS standalone : garder la navigation DANS l'app installée ──
+    // Sans ça, en mode "écran d'accueil", cliquer un lien rouvre Safari (avec sa barre).
+    // On intercepte les clics sur les liens internes et on navigue dans la même fenêtre.
+    var standalone = ('standalone' in navigator && navigator.standalone)
+      || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+    if (standalone) {
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a[href]');
+        if (!a) return;
+        var href = a.getAttribute('href');
+        // liens internes uniquement (pas http externe, pas ancre)
+        if (!href || /^https?:\/\//i.test(href) || href.charAt(0) === '#') return;
+        e.preventDefault();
+        window.location.href = href;
+      }, false);
+    }
+  </script>
+</body>
+</html>

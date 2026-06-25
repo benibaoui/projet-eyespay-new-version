@@ -293,6 +293,7 @@ export default function QrPreview() {
           </div>
         </div>
 
+        <div style={{ height: 'calc(100px + env(safe-area-inset-bottom, 0px))' }} />
       </div>
     </div>
   )

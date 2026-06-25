@@ -1,4 +1,5 @@
 ﻿import React from 'react'
+import { useNavigate } from 'react-router-dom'
 import { EYESPAY, Icon, I, Avatar, HeroTopo } from '../../shared/index.jsx'
 import { api, getSession } from '../../services/api.js'
 import NewTontineV3Plus from './NewV3Plus.jsx'
@@ -263,6 +264,8 @@ function TontineList({ accent, onOpenDetail, onNew }) {
   }))
   const invitations = []
   const totalPot = active.reduce((s, t) => s + t.cotis, 0)
+  const totalCollecte = active.reduce((s, t) => s + t.collected, 0)
+  const totalRestant = Math.max(0, totalPot - totalCollecte)
 
   if (loading) return (
     <div style={{ width:'100%', minHeight:'100%', background:EYESPAY.bgDeep }}>
@@ -285,7 +288,7 @@ function TontineList({ accent, onOpenDetail, onNew }) {
         hue={145}
         title="Mes Tontines"
         subtitle={`${active.length} active${active.length !== 1 ? 's' : ''}`}
-        stat={`350 000 XOF · total · ↝ +125k`}
+        stat={`${totalPot.toLocaleString('fr-FR')} XOF · objectif total`}
         onBack={() => {}}
         action={
           <div onClick={onNew} style={{
@@ -318,24 +321,26 @@ function TontineList({ accent, onOpenDetail, onNew }) {
               </span>
               <span style={{ fontSize: 14, color: EYESPAY.textSoft, fontWeight: 700 }}>XOF</span>
             </div>
-            <div style={{ fontSize: 14, color: accent, fontWeight: 700, marginTop: 2 }}>↗ +125k ce mois</div>
+            <div style={{ fontSize: 14, color: accent, fontWeight: 700, marginTop: 2 }}>
+              {active.length > 0 ? `${totalCollecte.toLocaleString('fr-FR')} XOF déjà collectés` : 'Aucune tontine active'}
+            </div>
           </div>
           <div style={{
             padding: '6px 12px', borderRadius: 999,
             background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.10)',
             fontSize: 10, fontWeight: 700, color: '#fff',
-          }}>● 3 actives</div>
+          }}>● {active.length} active{active.length !== 1 ? 's' : ''}</div>
         </div>
         <div style={{ marginTop: 14, display: 'flex', gap: 8 }}>
           {[
-            { l: 'Versé', v: 175000, c: EYESPAY.textSoft },
-            { l: 'Reçu', v: 0, c: accent, alt: 'Bientôt' },
-            { l: 'Restant', v: 425000, c: EYESPAY.textSoft },
+            { l: 'Collecté', v: totalCollecte, c: accent },
+            { l: 'Restant', v: totalRestant, c: EYESPAY.textSoft },
+            { l: 'Objectif', v: totalPot, c: EYESPAY.textSoft },
           ].map((s, i) => (
             <div key={i} style={{ flex: 1, padding: '8px 10px', borderRadius: 10, background: 'rgba(255,255,255,0.04)' }}>
               <div style={{ fontSize: 9, color: EYESPAY.textMuted, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.4 }}>{s.l}</div>
               <div style={{ fontSize: 14, fontWeight: 800, color: s.c, marginTop: 2, whiteSpace: 'nowrap' }}>
-                {s.alt || ''}{s.v > 0 ? s.v.toLocaleString('fr-FR').replace(/ /g, ' ') : (s.alt ? '' : '0')}
+                {s.v.toLocaleString('fr-FR')}
               </div>
             </div>
           ))}
@@ -519,7 +524,7 @@ function TontineList({ accent, onOpenDetail, onNew }) {
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: 14, fontWeight: 800, color: '#fff' }}>Découvre des tontines publiques</div>
             <div style={{ fontSize: 10, color: EYESPAY.textMuted, marginTop: 1 }}>
-              12 tontines de confiance disponibles
+              Rejoins une tontine de confiance près de chez toi
             </div>
           </div>
           <span style={{ color: EYESPAY.textDim }}>{I.chev}</span>
@@ -533,31 +538,47 @@ function TontineList({ accent, onOpenDetail, onNew }) {
 // ║  TONTINE DETAIL                                              ║
 // ╚══════════════════════════════════════════════════════════════╝
 function TontineDetail({ accent, tontine, onBack }) {
+  const navigate = useNavigate();
+  const { userId } = getSession();
   const t = tontine || {
-    name: 'Famille Kouamé', emoji: '👨‍👩‍👧‍👦', size: 8, cycle: 4, cotis: 25000, hue: 145,
-    myPosition: 5, dueIn: '4 jours',
+    name: 'Tontine', emoji: '👥', size: 1, cycle: 1, cotis: 0, hue: 145,
+    myPosition: 1, dueIn: '—',
   };
-  const pot = t.cotis * t.size;
-  const collected = t.cotis * (t.cycle - 1);
-  const progress = (t.cycle - 1) / t.size;
 
-  const members = [
-    { n: 'Adjoua Kouamé', role: 'Admin · Cycle 1', status: 'paid', i: 1, due: '—' },
-    { n: 'Moussa Traoré', role: 'Cycle 2', status: 'paid', i: 2, due: '—' },
-    { n: "Yao N'Guessan", role: 'Cycle 3', status: 'paid', i: 3, due: '—' },
-    { n: 'Bilal Coulibaly', role: 'Cycle 4 · Reçoit', status: 'current', i: 4, due: 'Dans 4 jours' },
-    { n: 'Nick Ohmy', role: 'Cycle 5 · Toi', status: 'pending', i: 5, due: 'À venir', me: true },
-    { n: 'Fatou Diallo', role: 'Cycle 6', status: 'pending', i: 6, due: 'À venir' },
-    { n: 'Awa Bamba', role: 'Cycle 7', status: 'pending', i: 7, due: 'À venir' },
-    { n: 'Coumba Kanté', role: 'Cycle 8', status: 'pending', i: 8, due: 'À venir' },
-  ];
+  // Données réelles : objectif = montantCible, collecté = montantCollecte
+  const raw = t._raw || {};
+  const pot = Number(raw.montantCible ?? t.cotis) || 0;
+  const collected = Number(raw.montantCollecte ?? t.collected ?? 0) || 0;
+  const progress = pot > 0 ? Math.min(1, collected / pot) : 0;
+  const restant = Math.max(0, pot - collected);
 
-  const history = [
-    { date: 'Cycle 3 · 8 mai', who: 'Yao a reçu', amount: 200000, kind: 'received' },
-    { date: 'Cycle 3 · 4 mai', who: 'Tu as versé', amount: -25000, kind: 'sent' },
-    { date: 'Cycle 2 · 5 avr.', who: 'Moussa a reçu', amount: 200000, kind: 'received' },
-    { date: 'Cycle 2 · 1 avr.', who: 'Tu as versé', amount: -25000, kind: 'sent' },
-  ];
+  // Membres réels chargés depuis le backend (admin + membres invités)
+  const [members, setMembers] = React.useState([]);
+  React.useEffect(() => {
+    const id = raw.id || t.id;
+    if (!id) return;
+    api.getTontine(id)
+      .then(d => {
+        const list = [];
+        // L'admin occupe la première position
+        list.push({
+          n: d.admin?.nom || 'Admin', role: 'Administrateur', status: 'paid', i: 1, due: '—',
+          me: d.adminId === userId,
+        });
+        // Puis les membres invités
+        (d.membres || []).forEach((mid, idx) => {
+          list.push({
+            n: 'Membre', role: `Membre ${idx + 2}`, status: 'pending', i: idx + 2, due: 'À venir',
+            me: mid === userId,
+          });
+        });
+        setMembers(list);
+      })
+      .catch(() => {});
+  }, [raw.id, t.id, userId]);
+
+  // Pas d'historique de versements côté backend pour l'instant
+  const history = [];
 
   return (
     <div style={{
@@ -570,8 +591,8 @@ function TontineDetail({ accent, tontine, onBack }) {
         emoji={t.emoji}
         hue={t.hue}
         title={t.name}
-        subtitle={`Cycle ${t.cycle} sur ${t.size}`}
-        stat={`Pot ${pot.toLocaleString('fr-FR').replace(/ /g, ' ')} XOF · ${t.size} membres`}
+        subtitle={`${t.size} membre${t.size > 1 ? 's' : ''} · échéance ${t.dueIn}`}
+        stat={`Objectif ${pot.toLocaleString('fr-FR')} XOF · ${t.size} membres`}
         onBack={onBack}
       />
 
@@ -595,7 +616,7 @@ function TontineDetail({ accent, tontine, onBack }) {
               background: 'rgba(255,255,255,0.12)',
               color: '#fff', fontSize: 10, fontWeight: 800, letterSpacing: 0.6, textTransform: 'uppercase',
               whiteSpace: 'nowrap',
-            }}>● Cagnotte cycle {t.cycle}</span>
+            }}>● Cagnotte commune</span>
             <div style={{ fontSize: 32, lineHeight: 1, filter: 'drop-shadow(0 2px 6px rgba(0,0,0,0.30))' }}>{t.emoji}</div>
           </div>
 
@@ -605,12 +626,11 @@ function TontineDetail({ accent, tontine, onBack }) {
             </div>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginTop: 4, whiteSpace: 'nowrap' }}>
               <span style={{ fontSize: 42, fontWeight: 800, color: '#fff', letterSpacing: -1.6 }}>
-                {pot.toLocaleString('fr-FR').replace(/ /g, ' ')}
-              </span>
+                {pot.toLocaleString('fr-FR')}</span>
               <span style={{ fontSize: 14, color: 'rgba(255,255,255,0.6)', fontWeight: 700 }}>XOF</span>
             </div>
             <div style={{ fontSize: 14, color: accent, fontWeight: 700, marginTop: 4 }}>
-              {collected.toLocaleString('fr-FR').replace(/ /g, ' ')} déjà collectés · {(pot - collected).toLocaleString('fr-FR').replace(/ /g, ' ')} restant
+              {collected.toLocaleString('fr-FR')} déjà collectés · {restant.toLocaleString('fr-FR')} restant
             </div>
           </div>
 
@@ -629,8 +649,8 @@ function TontineDetail({ accent, tontine, onBack }) {
               marginTop: 8, display: 'flex', alignItems: 'center', justifyContent: 'space-between',
               fontSize: 10, fontWeight: 700,
             }}>
-              <span style={{ color: 'rgba(255,255,255,0.65)' }}>{t.cycle - 1} versement{t.cycle > 2 ? 's' : ''} reçu{t.cycle > 2 ? 's' : ''}</span>
-              <span style={{ color: '#fff' }}>Versement {t.cycle} dans {t.dueIn}</span>
+              <span style={{ color: 'rgba(255,255,255,0.65)' }}>{Math.round(progress * 100)}% collecté</span>
+              <span style={{ color: '#fff' }}>Échéance · {t.dueIn}</span>
             </div>
           </div>
         </div>
@@ -642,18 +662,18 @@ function TontineDetail({ accent, tontine, onBack }) {
         display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8,
       }}>
         {[
-          { l: 'Payer ma part', ic: I.send, c: accent, primary: true },
-          { l: 'Inviter', ic: I.users },
-          { l: 'Discussion', ic: <Icon d="M21 11a8 8 0 0 1-3.5 6.5L18 22l-4-2.5a8 8 0 0 1-11-7A8 8 0 0 1 11 3a8 8 0 0 1 10 8z" /> },
+          { l: 'Payer ma part', ic: I.send, c: accent, primary: true, onPress: () => navigate('/send') },
+          { l: 'Inviter', ic: I.users, onPress: () => navigate('/messages') },
+          { l: 'Discussion', ic: <Icon d="M21 11a8 8 0 0 1-3.5 6.5L18 22l-4-2.5a8 8 0 0 1-11-7A8 8 0 0 1 11 3a8 8 0 0 1 10 8z" />, onPress: () => navigate('/messages') },
         ].map((a, i) => (
-          <div key={i} style={{
+          <div key={i} onClick={a.onPress} style={{
             padding: '14px 4px 10px', borderRadius: 18,
             background: a.primary ? `linear-gradient(135deg, ${accent}, ${EYESPAY.greenMid})` : 'rgba(255,255,255,0.05)',
             border: a.primary ? 'none' : '1px solid rgba(255,255,255,0.08)',
             color: a.primary ? '#06231a' : '#fff',
             display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6,
             boxShadow: a.primary ? `0 6px 16px ${accent}55` : 'none',
-            cursor: 'pointer',
+            cursor: 'pointer', WebkitTapHighlightColor: 'transparent',
           }}>
             {a.ic}
             <span style={{ fontSize: 14, fontWeight: 800, whiteSpace: 'nowrap' }}>{a.l}</span>
@@ -667,21 +687,21 @@ function TontineDetail({ accent, tontine, onBack }) {
         background: `${accent}10`, border: `1px solid ${accent}40`,
         display: 'flex', alignItems: 'center', gap: 12,
       }}>
-        <Avatar name="Bilal Coulibaly" size={42} ring={EYESPAY.bgDeep} />
+        <Avatar name={t.admin || 'Admin'} size={42} ring={EYESPAY.bgDeep} />
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 10, color: accent, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.6 }}>
-            Bénéficiaire ce cycle
+            Administrateur de la tontine
           </div>
-          <div style={{ fontSize: 14, fontWeight: 800, color: '#fff', marginTop: 1 }}>Bilal Coulibaly</div>
+          <div style={{ fontSize: 14, fontWeight: 800, color: '#fff', marginTop: 1 }}>{t.admin || '—'}</div>
           <div style={{ fontSize: 10, color: EYESPAY.textMuted, marginTop: 1 }}>
-            Reçoit {pot.toLocaleString('fr-FR').replace(/ /g, ' ')} XOF dans 4 jours
+            Objectif {pot.toLocaleString('fr-FR')} XOF · échéance {t.dueIn}
           </div>
         </div>
         <div style={{
           padding: '4px 10px', borderRadius: 999,
           background: 'rgba(74,222,128,0.20)', color: accent,
           fontSize: 9, fontWeight: 800, whiteSpace: 'nowrap',
-        }}>✓ Tous payé</div>
+        }}>{t.myTurn ? '★ Admin' : 'Membre'}</div>
       </div>
 
       {/* Members list */}
@@ -690,7 +710,7 @@ function TontineDetail({ accent, tontine, onBack }) {
           display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10,
         }}>
           <div style={{ fontSize: 14, color: EYESPAY.textMuted, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.8 }}>
-            Ordre des bénéficiaires
+            Membres · {members.length}
           </div>
           <span style={{ fontSize: 14, color: accent, fontWeight: 700 }}>Calendrier →</span>
         </div>
@@ -760,7 +780,18 @@ function TontineDetail({ accent, tontine, onBack }) {
           <span style={{ fontSize: 14, color: accent, fontWeight: 700 }}>Tout voir</span>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {history.map((h, i) => (
+          {history.length === 0 ? (
+            <div style={{
+              padding: '18px 14px', borderRadius: 14,
+              background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.06)',
+              textAlign: 'center',
+            }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: '#fff' }}>Aucun versement pour l'instant</div>
+              <div style={{ fontSize: 10, color: EYESPAY.textMuted, marginTop: 3 }}>
+                Les versements appara�tront ici d�s le premier paiement.
+              </div>
+            </div>
+          ) : history.map((h, i) => (
             <div key={i} style={{
               padding: '11px 14px', borderRadius: 14,
               background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.06)',
@@ -781,7 +812,7 @@ function TontineDetail({ accent, tontine, onBack }) {
                 color: h.amount > 0 ? accent : '#fff',
                 whiteSpace: 'nowrap',
               }}>
-                {h.amount > 0 ? '+' : '-'}{Math.abs(h.amount).toLocaleString('fr-FR').replace(/ /g, ' ')}
+                {h.amount > 0 ? '+' : '-'}{Math.abs(h.amount).toLocaleString('fr-FR')}
               </div>
             </div>
           ))}
@@ -827,6 +858,7 @@ function TontineDetail({ accent, tontine, onBack }) {
           ))}
         </div>
       </div>
+      <div style={{ height: 'calc(100px + env(safe-area-inset-bottom, 0px))' }} />
     </div>
   );
 }
@@ -836,9 +868,10 @@ function TontinePage({ tweaks = {} }) {
   const { accent = EYESPAY.greenBright } = tweaks;
   const [view, setView] = React.useState('list'); // 'list' | 'detail' | 'new'
   const [selectedTontine, setSelectedTontine] = React.useState(null);
+  const [refreshKey, setRefreshKey] = React.useState(0); // force le re-fetch de la liste
 
   if (view === 'new') {
-    return <NewTontineV3Plus onBack={() => setView('list')} />;
+    return <NewTontineV3Plus onBack={() => { setRefreshKey(k => k + 1); setView('list'); }} />;
   }
 
   if (view === 'detail') {
@@ -853,6 +886,7 @@ function TontinePage({ tweaks = {} }) {
 
   return (
     <TontineList
+      key={refreshKey}
       accent={accent}
       onNew={() => setView('new')}
       onOpenDetail={(tn) => {

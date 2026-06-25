@@ -98,6 +98,25 @@ export class ReunionService {
     });
   }
 
+  async findByUser(userId: string) {
+    return this.prisma.reunion.findMany({
+      where: {
+        OR: [
+          { adminId: userId },
+          { membres: { has: userId } },
+        ],
+      },
+      select: {
+        id: true,
+        nom: true,
+        statut: true,
+        montantCible: true,
+        montantCollecte: true,
+        dateEcheance: true,
+      },
+    })
+  }
+
   async findAll() {
     return this.prisma.reunion.findMany({
       include: {

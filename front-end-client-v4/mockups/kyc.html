@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#050a08" />
+<title>Eyespay — Vérifier l'identité</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<!-- Styles d'origine du composant (classes .kyc-*, .eye-*, .iris, keyframes…) -->
+<link rel="stylesheet" href="_kyc-style.css" />
+<style>
+  /* Surcharge plein écran : annule le cadre .stage et centre le body d'origine */
+  html, body { margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden; background: #040806 !important; display: block !important; }
+  #root { position: fixed; inset: 0; }
+  .device-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+  .device-scroll::-webkit-scrollbar { display: none; width: 0; height: 0; }
+</style>
+<script>window.__V4_FULLSCREEN__ = true;</script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" src="shared.jsx"></script>
+  <script type="text/babel" src="ios-frame.jsx"></script>
+  <script type="text/babel" src="tweaks-panel.jsx"></script>
+  <script type="text/babel" src="kyc-verify.jsx"></script>
+  <script type="text/babel" src="kyc-flow.jsx"></script>
+
+  <script type="text/babel">
+    const T = {
+      accent: '#4ade80', accentLime: '#a3e635',
+      title: 'Vérifions votre\nidentité', cta: 'Commencer',
+      minutes: 5, mood: 'deep', grain: true, showTrust: true,
+    };
+
+    function App() {
+      const [runId] = React.useState(1);
+      return (
+        <IOSDevice dark={true}>
+          <KYCFlow tweaks={T} runId={runId} />
+        </IOSDevice>
+      );
+    }
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

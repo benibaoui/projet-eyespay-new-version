@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#050a08" />
+<title>Eyespay — Création de compte (front client v3)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; width: 100%; overflow: hidden; background: #020b05; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+</style>
+</head>
+<body>
+  <iframe id="app" title="Eyespay — Création de compte" allow="camera; microphone; clipboard-read; clipboard-write"></iframe>
+  <script>
+    // Charge le vrai front client v3. Le parcours de création de compte
+    // s'ouvre en cliquant « Créer un compte gratuit » (navigation interne).
+    var host = location.hostname || 'localhost';
+    document.getElementById('app').src = 'http://' + host + ':5173/';
+  </script>
+</body>
+</html>

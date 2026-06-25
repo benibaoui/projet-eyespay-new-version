@@ -376,6 +376,49 @@ async function main() {
     { reunionId: r1.id, membreId: seydou.id,  montantPaye: 0,     statut: StatutParticipation.EN_ATTENTE },
   ]});
 
+  // Tontine 2 — admin Mamadou, en cours (Fatou & Rokhaya membres)
+  const r2 = await prisma.reunion.create({ data: {
+    adminId: mamadou.id, nom: 'Tontine Bureau Octobre',
+    montantCible: 500000, montantCollecte: 150000,
+    dateEcheance: new Date(Date.now() + 30 * 86400000),
+    statut: StatutReunion.EN_COURS,
+    membres: [mamadou.id, fatou.id, rokhaya.id],
+  }});
+  await prisma.participation.createMany({ data: [
+    { reunionId: r2.id, membreId: mamadou.id, montantPaye: 50000, statut: StatutParticipation.PAYE       },
+    { reunionId: r2.id, membreId: fatou.id,   montantPaye: 50000, statut: StatutParticipation.PAYE       },
+    { reunionId: r2.id, membreId: rokhaya.id, montantPaye: 50000, statut: StatutParticipation.PAYE       },
+  ]});
+
+  // Tontine 3 — admin Rokhaya, fraîchement initiée (Seydou & Mamadou membres)
+  const r3 = await prisma.reunion.create({ data: {
+    adminId: rokhaya.id, nom: 'Tontine Quartier Grand-Yoff',
+    montantCible: 200000, montantCollecte: 0,
+    dateEcheance: new Date(Date.now() + 45 * 86400000),
+    statut: StatutReunion.INITIE,
+    membres: [rokhaya.id, seydou.id, mamadou.id],
+  }});
+  await prisma.participation.createMany({ data: [
+    { reunionId: r3.id, membreId: rokhaya.id, montantPaye: 0, statut: StatutParticipation.EN_ATTENTE },
+    { reunionId: r3.id, membreId: seydou.id,  montantPaye: 0, statut: StatutParticipation.EN_ATTENTE },
+    { reunionId: r3.id, membreId: mamadou.id, montantPaye: 0, statut: StatutParticipation.EN_ATTENTE },
+  ]});
+
+  // Tontine 4 — admin Seydou, presque complète (Fatou membre)
+  const r4 = await prisma.reunion.create({ data: {
+    adminId: seydou.id, nom: 'Tontine Voyage Dakar 2026',
+    montantCible: 400000, montantCollecte: 350000,
+    dateEcheance: new Date(Date.now() + 10 * 86400000),
+    statut: StatutReunion.EN_COURS,
+    membres: [seydou.id, fatou.id, mamadou.id, rokhaya.id],
+  }});
+  await prisma.participation.createMany({ data: [
+    { reunionId: r4.id, membreId: seydou.id,  montantPaye: 100000, statut: StatutParticipation.PAYE },
+    { reunionId: r4.id, membreId: fatou.id,   montantPaye: 100000, statut: StatutParticipation.PAYE },
+    { reunionId: r4.id, membreId: mamadou.id, montantPaye: 100000, statut: StatutParticipation.PAYE },
+    { reunionId: r4.id, membreId: rokhaya.id, montantPaye: 50000,  statut: StatutParticipation.EN_ATTENTE },
+  ]});
+
   // ── 12. MESSAGES ─────────────────────────────────────────────────────────────
   for (const m of [
     { expediteurId: fatou.id,   destinataireId: aminata.id,    contenu: 'Bonjour, le boubou est encore disponible en taille M ?',     mediaUrl: '', lu: true,  dateEnvoi: daysAgo(0, 10) },

@@ -1,5 +1,6 @@
 import React from 'react'
 import { EYESPAY, Icon, I } from '../../shared/index.jsx'
+import { api, getSession, saveProfileCache } from '../../services/api.js'
 
 export const UI_MODE_KEY = 'eyespay_ui_mode'
 export const UI_CHOSEN_KEY = 'eyespay_ui_chosen'
@@ -111,11 +112,22 @@ export default function InterfaceChoice({ onDone }) {
   const [selected, setSelected] = React.useState('detailed')
   const [loading, setLoading] = React.useState(false)
 
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
     setLoading(true)
+    // 1. Sauvegarder localement d'abord (réponse instantanée)
     localStorage.setItem(UI_MODE_KEY, selected)
     localStorage.setItem(UI_CHOSEN_KEY, '1')
-    setTimeout(onDone, 400)
+
+    // 2. Persister dans le backend en arrière-plan
+    const { userId } = getSession()
+    if (userId) {
+      api.saveUserProfile(userId, { ui_mode: selected, ui_chosen: true }).then(profile => {
+        if (profile) saveProfileCache(profile)
+      }).catch(() => { /* silencieux — localStorage est la source de vérité de secours */ })
+    }
+
+    // 3. Déclencher la transition (le splash sera allumé par App.handleChoiceDone)
+    setTimeout(onDone, 300)
   }
 
   const features = {

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#050a08" />
+<title>Eyespay — Parcours d'intégration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; width: 100%; font-family: 'Inter', system-ui, sans-serif; color: #f0f4ef; overflow: hidden; background: #050a08; }
+  #root { position: fixed; inset: 0; }
+  .device-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+  .device-scroll::-webkit-scrollbar { display: none; width: 0; height: 0; }
+</style>
+<script>window.__V4_FULLSCREEN__ = true;</script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" src="shared.jsx"></script>
+  <script type="text/babel" src="journey-shared.jsx"></script>
+  <script type="text/babel" src="journey-wallet-home.jsx"></script>
+  <script type="text/babel" src="journey-profile-messages.jsx"></script>
+  <script type="text/babel" src="journey-messages-flow.jsx"></script>
+  <script type="text/babel" src="journey-notif-invest.jsx"></script>
+
+  <script type="text/babel">
+    const ACCENT = '#a3e635';
+    // ?s=<id> — chaque écran du parcours, en plein écran.
+    const SCREENS = {
+      // Accueil
+      'choix-interface': InterfaceChoice,
+      'home-j1':         HomeJ1,
+      'home-j7-simple':  HomeJ7Simple,
+      // Wallet
+      'wallet-j0': WalletEmpty,
+      'wallet-j1': WalletFirst,
+      'wallet-j7': WalletActive,
+      // Profil
+      'profil-j0': ProfileEmpty,
+      'profil-j2': ProfilePartial,
+      'profil-j7': ProfileComplete,
+      // Messages
+      'msg-j0':        MessagesEmpty,
+      'msg-pick':      MessagesPickContact,
+      'msg-empty':     MessagesEmptyConv,
+      'msg-composer':  MessagesSendComposer,
+      'msg-success':   MessagesSendSuccess,
+      'msg-j1':        MessagesFirst,
+      'msg-j3':        MessagesGrowing,
+      'msg-j7':        MessagesActive,
+      // Notifications
+      'notif-j0': NotificationsEmpty,
+      'notif-j1': NotificationsFirst,
+      'notif-j7': NotificationsActive,
+      // Investissement
+      'invest-j0':  InvestEmpty,
+      'invest-j3':  InvestFirst,
+      'invest-j30': InvestActive,
+    };
+
+    const key = new URLSearchParams(location.search).get('s') || 'choix-interface';
+    const Comp = SCREENS[key] || InterfaceChoice;
+
+    function App() {
+      return <Comp accent={ACCENT} />;
+    }
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

@@ -2,25 +2,35 @@
 import { useNavigate } from 'react-router-dom'
 import { EYESPAY, Icon, I } from '../../shared/index.jsx'
 import { api, getSession } from '../../services/api.js'
+import logoWave from '../../assets/logo-wave.png'
+import logoOrange from '../../assets/logo-orange.png'
 
 function fmtBal(n) {
   if (n == null) return '—'
   return Number(n).toLocaleString('fr-FR').replace(/ /g, ' ')
 }
 
+const WaveLogo = ({ size = 32 }) => (
+  <img src={logoWave} alt="Wave" style={{ width: size, height: size, borderRadius: size * 0.28, objectFit: 'cover', flexShrink: 0 }} />
+)
+
+const OrangeLogo = ({ size = 32 }) => (
+  <img src={logoOrange} alt="Orange Money" style={{ width: size, height: size, borderRadius: size * 0.28, objectFit: 'cover', flexShrink: 0 }} />
+)
+
 const METHODS = [
   {
     id: 'WAVE',
     label: 'Wave',
-    logo: '🌊',
-    color: '#00B9F1',
+    Logo: WaveLogo,
+    color: '#1BACE4',
     desc: 'Paiement instantané via Wave',
   },
   {
     id: 'ORANGE_MONEY',
     label: 'Orange Money',
-    logo: '🟠',
-    color: '#FF6B00',
+    Logo: OrangeLogo,
+    color: '#F97316',
     desc: 'Paiement via Orange Money',
   },
 ]
@@ -134,11 +144,11 @@ function MethodSelector({ selected, onSelect }) {
               flex: 1, padding: '14px 10px', borderRadius: 16,
               background: selected === m.id ? `${m.color}18` : 'rgba(255,255,255,0.04)',
               border: selected === m.id ? `1.5px solid ${m.color}66` : '1px solid rgba(255,255,255,0.08)',
-              display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6,
+              display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8,
               cursor: 'pointer',
             }}
           >
-            <span style={{ fontSize: 24 }}>{m.logo}</span>
+            <m.Logo size={44} />
             <span style={{ fontSize: 14, fontWeight: 700, color: selected === m.id ? '#fff' : EYESPAY.textSoft }}>{m.label}</span>
           </div>
         ))}
@@ -171,7 +181,7 @@ function RetraitMethodCards({ method, onSelect, phone, onPhone }) {
             >
               {/* Ligne méthode */}
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px' }}>
-                <span style={{ fontSize: 26 }}>{m.logo}</span>
+                <m.Logo size={44} />
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: 14, fontWeight: 700, color: sel ? '#fff' : EYESPAY.textSoft }}>
                     {m.label}
@@ -342,8 +352,9 @@ function SuccessScreen({ mode, amount, method, newBalance, onReset }) {
       <div style={{ fontSize: 20, fontWeight: 800, color: '#fff', marginBottom: 6 }}>
         {isDepot ? 'Dépôt confirmé !' : 'Retrait en cours !'}
       </div>
-      <div style={{ fontSize: 14, color: EYESPAY.textMuted, marginBottom: 20 }}>
-        {fmtBal(amount)} XOF via {m?.label}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginBottom: 20 }}>
+        {m && <m.Logo size={28} />}
+        <span style={{ fontSize: 14, color: EYESPAY.textMuted }}>{fmtBal(amount)} XOF via {m?.label}</span>
       </div>
 
       {isDepot && newBalance != null && (

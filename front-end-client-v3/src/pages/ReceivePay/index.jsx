@@ -316,7 +316,7 @@ function ReceiveScreen({ accent, onBack }) {
       </div>
 
       {/* Stats */}
-      <div style={{ padding: '0 16px 30px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+      <div style={{ padding: '0 16px calc(100px + env(safe-area-inset-bottom, 0px))', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
         {[
           { l: 'Reçu via QR · mois', v: '480 200', sub: 'XOF' },
           { l: 'Personnes', v: '24', sub: 'Scans uniques' },

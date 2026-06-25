@@ -58,6 +58,11 @@ export class ReunionController {
     });
   }
 
+  @Get('user/:userId')
+  findByUser(@Param('userId') userId: string) {
+    return this.reunionService.findByUser(userId);
+  }
+
   @Get()
   findAll() {
     return this.reunionService.findAll();

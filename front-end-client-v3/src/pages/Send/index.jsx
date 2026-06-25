@@ -1,6 +1,8 @@
 ﻿import React from 'react'
 import { EYESPAY, Icon, I, Avatar, HeroTopo } from '../../shared/index.jsx'
 import { api, getSession } from '../../services/api.js'
+import logoWave from '../../assets/logo-wave.png'
+import logoOrange from '../../assets/logo-orange.png'
 
 function fmtBal(n) {
   if (n == null) return '—'
@@ -252,6 +254,50 @@ function StepType({ accent, onPick }) {
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             flexShrink: 0, alignSelf: 'center',
           }}>{I.chev}</div>
+        </div>
+      </div>
+
+      {/* Partenaires de retrait */}
+      <div style={{ marginTop: 28 }}>
+        <div style={{ fontSize: 10, color: EYESPAY.textMuted, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.9, marginBottom: 12 }}>
+          Retrait disponible via
+        </div>
+        <div style={{ display: 'flex', gap: 10 }}>
+          {/* Wave */}
+          <div style={{
+            flex: 1, padding: '12px 14px', borderRadius: 16,
+            background: 'rgba(23,155,215,0.10)', border: '1px solid rgba(23,155,215,0.28)',
+            display: 'flex', alignItems: 'center', gap: 10,
+          }}>
+            <img src={logoWave} alt="Wave" style={{ width: 40, height: 40, borderRadius: 12, objectFit: 'cover', flexShrink: 0 }} />
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: 14, fontWeight: 800, color: '#fff' }}>Wave</div>
+              <div style={{ fontSize: 10, color: 'rgba(23,155,215,0.85)', fontWeight: 600, marginTop: 1 }}>Retrait instantané</div>
+            </div>
+            <div style={{
+              padding: '3px 7px', borderRadius: 999,
+              background: 'rgba(23,155,215,0.20)', color: '#1BACE4',
+              fontSize: 9, fontWeight: 700,
+            }}>Dispo</div>
+          </div>
+
+          {/* Orange Money */}
+          <div style={{
+            flex: 1, padding: '12px 14px', borderRadius: 16,
+            background: 'rgba(249,115,22,0.10)', border: '1px solid rgba(249,115,22,0.28)',
+            display: 'flex', alignItems: 'center', gap: 10,
+          }}>
+            <img src={logoOrange} alt="Orange Money" style={{ width: 40, height: 40, borderRadius: 12, objectFit: 'cover', flexShrink: 0 }} />
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: 14, fontWeight: 800, color: '#fff' }}>Orange Money</div>
+              <div style={{ fontSize: 10, color: 'rgba(249,115,22,0.85)', fontWeight: 600, marginTop: 1 }}>Retrait instantané</div>
+            </div>
+            <div style={{
+              padding: '3px 7px', borderRadius: 999,
+              background: 'rgba(249,115,22,0.20)', color: '#F97316',
+              fontSize: 9, fontWeight: 700,
+            }}>Dispo</div>
+          </div>
         </div>
       </div>
 

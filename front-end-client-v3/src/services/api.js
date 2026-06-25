@@ -1,5 +1,19 @@
 const BASE = ''
 
+function toBase64Url(value) {
+  return btoa(JSON.stringify(value))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/g, '')
+}
+
+function createDemoToken() {
+  const now = Math.floor(Date.now() / 1000)
+  const header = { alg: 'none', typ: 'JWT' }
+  const payload = { sub: 'demo-user', iat: now, exp: now + 60 * 60 * 24 * 30 }
+  return `${toBase64Url(header)}.${toBase64Url(payload)}.demo`
+}
+
 // ── Session (JWT + IDs) ────────────────────────────────────────
 export function getSession() {
   try { return JSON.parse(localStorage.getItem('eyespay_session') || '{}') }
@@ -29,6 +43,27 @@ export function setSession(apiResponse) {
     userId:     user.id,
     walletId:   user.portefeuille?.id ?? null,
   }))
+
+  // Sync le profil étendu si le backend le renvoie déjà dans la réponse d'auth
+  if (user.profile) {
+    saveProfileCache(user.profile)
+  }
+}
+
+// ── Cache local du profil étendu ──────────────────────────────
+const PROFILE_KEY = 'eyespay_profile'
+
+export function saveProfileCache(profile) {
+  localStorage.setItem(PROFILE_KEY, JSON.stringify(profile))
+}
+
+export function getProfileCache() {
+  try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null') }
+  catch { return null }
+}
+
+export function clearProfileCache() {
+  localStorage.removeItem(PROFILE_KEY)
 }
 
 export function savePin(pin) {
@@ -43,6 +78,26 @@ export function clearSession() {
   localStorage.removeItem('eyespay_session')
   localStorage.removeItem('eyespay_user')
   localStorage.removeItem('eyespay_pin')
+  clearProfileCache()
+}
+
+export function setDemoSession() {
+  const user = {
+    id: 990001,
+    nom: 'Demo EyesPay',
+    email: 'demo@eyespay.app',
+    telephone: '0700000000',
+    photoProfil: null,
+    portefeuille: { id: 880001 },
+  }
+
+  setSession({
+    token: createDemoToken(),
+    user,
+  })
+
+  localStorage.setItem('eyespay_ui_mode', 'detailed')
+  localStorage.setItem('eyespay_ui_chosen', '1')
 }
 
 export function hasValidSession() {
@@ -177,8 +232,33 @@ export const api = {
   getTontines: () =>
     req('/reunion'),
 
+  getMesTontines: (userId) =>
+    req(`/reunion/user/${userId}`),
+
+  // Détail d'une tontine (admin + membres)
+  getTontine: (id) =>
+    req(`/reunion/${id}`),
+
   createTontine: (data) =>
     req('/reunion', { method: 'POST', body: JSON.stringify(data) }),
+
+  // Inviter un membre dans une tontine
+  inviterMembreTontine: (id, membreId) =>
+    req(`/reunion/${id}/inviter`, { method: 'POST', body: JSON.stringify({ membreId }) }),
+
+  // ── Onboarding ────────────────────────────────────────────────
+  getKycStatus: (userId) =>
+    req(`/portefeuilles/utilisateurs/${userId}/kyc`),
+
+  // ── Profil utilisateur étendu (ui_mode, onboarding) ─────────────
+  // Retourne { ui_mode, ui_chosen, onboarding: { depot, kyc, tontine, ... }, is_new_user }
+  getUserProfile: (userId) =>
+    req(`/users/${userId}/profile`),
+
+  // Sauvegarde le choix d'interface + progression onboarding côté backend.
+  // data peut contenir : { ui_mode, ui_chosen, onboarding: { depot_done, kyc_done, tontine_done, ... } }
+  saveUserProfile: (userId, data) =>
+    req(`/users/${userId}/profile`, { method: 'PATCH', body: JSON.stringify(data) }),
 
   // ── Avis & Achats (boutiques, produits, avis) ─────────────────
   getBoutiques: () =>

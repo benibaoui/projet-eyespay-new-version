@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Eyespay — Boutique améliorée · Maquettes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body { background: #f0eee9; font-family: 'Inter', system-ui, sans-serif; }
+  .scr, .hs { scrollbar-width: none; -ms-overflow-style: none; }
+  .scr::-webkit-scrollbar, .hs::-webkit-scrollbar { display: none; width: 0; height: 0; }
+  input { font-family: 'Inter', sans-serif; }
+  input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.36); }
+  kbd { font-family: 'JetBrains Mono', monospace; }
+  @keyframes avFade { from { opacity: 0 } to { opacity: 1 } }
+  @keyframes avSlideUp { from { transform: translateY(100%) } to { transform: translateY(0) } }
+</style>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" src="shared.jsx"></script>
+  <script type="text/babel" src="ios-frame.jsx"></script>
+  <script type="text/babel" src="avis-core.jsx"></script>
+  <script type="text/babel" src="boutique-shared.jsx"></script>
+  <script type="text/babel" src="boutique-var-a.jsx"></script>
+  <script type="text/babel" src="boutique-var-b.jsx"></script>
+  <script type="text/babel" src="boutique-var-b-actions.jsx"></script>
+  <script type="text/babel" src="boutique-var-c.jsx"></script>
+  <script type="text/babel" src="design-canvas.jsx"></script>
+
+  <script type="text/babel">
+    // Wrap any boutique screen in the project's dark iOS device frame.
+    function Phone({ children }) {
+      return (
+        <IOSDevice width={402} height={874} dark={true}>
+          {children}
+        </IOSDevice>
+      );
+    }
+    const board = { background: 'transparent', boxShadow: 'none', overflow: 'visible', borderRadius: 48 };
+
+    function App() {
+      return (
+        <DesignCanvas>
+          <DCSection id="nav" title="① Page boutique — navigation" subtitle="Le même contenu, trois partis-pris pour trouver son produit. Clique une carte pour l'ouvrir en plein écran ; tu peux taper dans la recherche et filtrer en direct.">
+            <DCArtboard id="a" label="A · Recherche persistante" width={402} height={874} style={board}>
+              <Phone><BoutiqueA /></Phone>
+            </DCArtboard>
+            <DCArtboard id="b" label="B · Immersive éditoriale" width={402} height={874} style={board}>
+              <Phone><BoutiqueB /></Phone>
+            </DCArtboard>
+            <DCArtboard id="c" label="C · Catalogue intelligent" width={402} height={874} style={board}>
+              <Phone><BoutiqueC /></Phone>
+            </DCArtboard>
+          </DCSection>
+
+          <DCSection id="search" title="② Recherche & filtres en direct" subtitle="Le cœur de la demande : chercher un produit dans la boutique, avec des résultats au fil de la frappe, et des filtres pour affiner.">
+            <DCArtboard id="a2" label="A · Résultats filtrés (« sac »)" width={402} height={874} style={board}>
+              <Phone><BoutiqueA initialQuery="sac" /></Phone>
+            </DCArtboard>
+            <DCArtboard id="b2" label="B · Recherche plein écran" width={402} height={874} style={board}>
+              <Phone><BoutiqueB initialOverlay={true} initialQuery="wax" /></Phone>
+            </DCArtboard>
+            <DCArtboard id="c2" label="C · Autocomplétion en direct" width={402} height={874} style={board}>
+              <Phone><BoutiqueC initialQuery="sa" /></Phone>
+            </DCArtboard>
+            <DCArtboard id="c3" label="C · Filtres avancés" width={402} height={874} style={board}>
+              <Phone><BoutiqueC initialSheet={true} /></Phone>
+            </DCArtboard>
+          </DCSection>
+
+          <DCSection id="actions-b" title="③ Variation B · Payer & Partager" subtitle="Ce qui se passe quand l’utilisateur appuie sur « Payer » ou « Partager » dans la maquette immersive. Feuilles bas modales, paiement en séquestre, lien + QR.">
+            <DCArtboard id="b-pay" label="B · Feuille Payer" width={402} height={874} style={board}>
+              <Phone><BoutiqueB initialPay={true} /></Phone>
+            </DCArtboard>
+            <DCArtboard id="b-pay-ok" label="B · Paiement confirmé" width={402} height={874} style={board}>
+              <Phone><BoutiqueB initialPaySuccess={true} /></Phone>
+            </DCArtboard>
+            <DCArtboard id="b-share" label="B · Feuille Partager" width={402} height={874} style={board}>
+              <Phone><BoutiqueB initialShare={true} /></Phone>
+            </DCArtboard>
+          </DCSection>
+        </DesignCanvas>
+      );
+    }
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

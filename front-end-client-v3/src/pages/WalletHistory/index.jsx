@@ -1,6 +1,6 @@
 ﻿import React from 'react'
 import { useNavigate } from 'react-router-dom'
-import { EYESPAY, Icon, I, fmt } from '../../shared/index.jsx'
+import { EYESPAY, Icon, I, fmt, PageLoader } from '../../shared/index.jsx'
 import { api, getSession } from '../../services/api.js'
 
 function formatTxDate(isoString) {
@@ -299,6 +299,12 @@ export default function WalletHistory() {
   // Détermine l'état selon les données
   const state = transactions.length === 0 ? 'empty' : transactions.length <= 3 ? 'first' : 'active'
 
+  if (loading) {
+    return (
+      <PageLoader label="Chargement de l'historique" accent={EYESPAY.greenBright} />
+    )
+  }
+
   return (
     <div style={{ minHeight: '100%', background: EYESPAY.bgDeep, color: EYESPAY.text, fontFamily: 'Inter, system-ui, sans-serif' }}>
       {/* Top bar */}
@@ -317,9 +323,7 @@ export default function WalletHistory() {
         </div>
       </div>
 
-      {loading ? (
-        <div style={{ padding: '40px 16px', textAlign: 'center', color: EYESPAY.textMuted }}>Chargement…</div>
-      ) : error ? (
+      {error ? (
         <div style={{ padding: '20px 16px', margin: '16px', borderRadius: 18, background: 'rgba(251,113,133,0.08)', border: '1px solid rgba(251,113,133,0.2)', color: '#fca5a5', fontSize: 14 }}>{error}</div>
       ) : (
         <div style={{ paddingBottom: 'calc(100px + env(safe-area-inset-bottom, 0px))' }}>

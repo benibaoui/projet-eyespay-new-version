@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Eyespay — Dashboard nouveau utilisateur · 3 propositions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; font-family: 'Inter', system-ui, sans-serif; color: #f0f4ef; }
+  body {
+    background:
+      radial-gradient(60% 40% at 20% 10%, rgba(74,222,128,0.06) 0%, transparent 70%),
+      radial-gradient(50% 50% at 80% 90%, rgba(163,230,53,0.04) 0%, transparent 70%),
+      #050a08;
+  }
+  .dev-scroll, .h-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+  .dev-scroll::-webkit-scrollbar, .h-scroll::-webkit-scrollbar { display: none; width: 0; height: 0; }
+  input { font-family: 'Inter', sans-serif; }
+</style>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" src="shared.jsx"></script>
+  <script type="text/babel" src="design-canvas.jsx"></script>
+  <script type="text/babel" src="journey-shared.jsx"></script>
+  <script type="text/babel" src="dash-empty-shared.jsx"></script>
+  <script type="text/babel" src="dash-empty-v1.jsx"></script>
+  <script type="text/babel" src="dash-empty-v2.jsx"></script>
+  <script type="text/babel" src="dash-empty-v3.jsx"></script>
+
+  <script type="text/babel">
+    const board = { background: 'transparent', boxShadow: 'none', overflow: 'visible' };
+    function Wrap({ children }) {
+      return (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}>
+          {children}
+        </div>
+      );
+    }
+
+    function App() {
+      return (
+        <DesignCanvas
+          title="Dashboard · Nouveau utilisateur"
+          subtitle="Même mise en page que le dashboard Jour 7+, mais chaque section devient un bloc d'action pour guider l'utilisateur — 3 partis-pris à comparer.">
+
+          <DCSection
+            id="news"
+            title="① Propositions de dashboard new-user"
+            subtitle="Hero · Switcher comptes · KPIs · Quick actions · Insights · Tontines · Boutiques · Activité · Transactions — même squelette, blocs adaptés.">
+            <DCArtboard id="v1" label="V1 · Guidée — sobre, rassurante" width={420} height={870} style={board}>
+              <Wrap><DashEmptyV1 /></Wrap>
+            </DCArtboard>
+            <DCArtboard id="v2" label="V2 · Audacieuse — illustrée, contrastée" width={420} height={870} style={board}>
+              <Wrap><DashEmptyV2 /></Wrap>
+            </DCArtboard>
+            <DCArtboard id="v3" label="V3 · Progressive — quêtes + récompenses" width={420} height={870} style={board}>
+              <Wrap><DashEmptyV3 /></Wrap>
+            </DCArtboard>
+          </DCSection>
+        </DesignCanvas>
+      );
+    }
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

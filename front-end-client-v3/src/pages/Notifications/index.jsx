@@ -2,6 +2,78 @@ import React from 'react'
 import { useNavigate } from 'react-router-dom'
 import { EYESPAY, Icon, I } from '../../shared/index.jsx'
 import { api, getSession } from '../../services/api.js'
+import { requestPushPermission, sendLocalNotif } from '../../services/usePushNotifs.js'
+import { PageLoader } from '../../shared/index.jsx'
+
+// ── Bandeau permission push ────────────────────────────────────
+function PushPermBanner({ accent }) {
+  const [status, setStatus] = React.useState(() => {
+    if (!('Notification' in window)) return 'unsupported'
+    return Notification.permission // 'default' | 'granted' | 'denied'
+  })
+
+  if (status === 'granted' || status === 'unsupported') return null
+
+  async function handleEnable() {
+    const result = await requestPushPermission()
+    setStatus(result)
+    if (result === 'granted') {
+      // Notif de confirmation immédiate
+      sendLocalNotif({
+        title: 'EyesPay · Alertes activées',
+        body: 'Tu seras notifié pour chaque paiement et activité importante.',
+        tag: 'perm-confirm',
+        url: '/notifications',
+      })
+    }
+  }
+
+  return (
+    <div style={{
+      margin: '12px 16px 0',
+      padding: 14, borderRadius: 18,
+      background: status === 'denied'
+        ? 'rgba(251,113,133,0.08)'
+        : `linear-gradient(140deg, ${accent}18, ${accent}08)`,
+      border: status === 'denied'
+        ? '1px solid rgba(251,113,133,0.28)'
+        : `1px solid ${accent}44`,
+      display: 'flex', alignItems: 'center', gap: 12,
+    }}>
+      <div style={{
+        width: 38, height: 38, borderRadius: 12, flexShrink: 0,
+        background: status === 'denied' ? 'rgba(251,113,133,0.14)' : `${accent}1f`,
+        color: status === 'denied' ? EYESPAY.rose : accent,
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        fontSize: 18,
+      }}>
+        {status === 'denied' ? '🔕' : I.bell}
+      </div>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ fontSize: 12, fontWeight: 800, color: '#fff' }}>
+          {status === 'denied' ? 'Notifications bloquées' : 'Activer les notifications'}
+        </div>
+        <div style={{ fontSize: 10, color: EYESPAY.textSoft, marginTop: 2, lineHeight: 1.4 }}>
+          {status === 'denied'
+            ? 'Autorise-les dans Réglages › Notifications › EyesPay'
+            : 'Reçois les paiements et alertes tontine en temps réel'}
+        </div>
+      </div>
+      {status !== 'denied' && (
+        <div
+          onClick={handleEnable}
+          style={{
+            padding: '7px 13px', borderRadius: 999, flexShrink: 0,
+            background: accent, color: '#06231a', fontSize: 11, fontWeight: 800,
+            cursor: 'pointer', WebkitTapHighlightColor: 'transparent',
+            boxShadow: `0 6px 16px ${accent}55`,
+          }}>
+          Activer
+        </div>
+      )}
+    </div>
+  )
+}
 
 // ── Helpers ────────────────────────────────────────────────────
 function NotifBadge({ label, tone, pulse }) {
@@ -195,18 +267,19 @@ function EmptyState({ accent }) {
 // ══════════════════════════════════════════════════════════════
 function FirstState({ accent, realItems, navigate }) {
   const welcome = {
-    icon: '🎁', tint: accent, cat: 'Bonus',
-    title: 'Bienvenue sur EyesPay, +5 000 XOF',
-    body: 'Ton bonus de bienvenue a été crédité sur ton portefeuille.',
+    icon: '👋', tint: accent, cat: 'Système',
+    title: 'Bienvenue sur EyesPay',
+    body: 'Ton compte est prêt. Envoie, reçois et gère ton argent en toute sécurité.',
     time: 'à l\'instant', featured: true,
     onPress: () => navigate('/'),
   }
   const security = {
     icon: <Icon d="M12 2 4 6v6c0 5 3.5 9 8 10 4.5-1 8-5 8-10V6z" size={16} />,
     tint: EYESPAY.yellow, cat: 'Sécurité',
-    title: 'Active la double authentification',
-    body: 'Protège ton compte avec un deuxième niveau de sécurité.',
-    time: 'il y a 1h', unread: false,
+    title: 'Sécurise ton compte avec un code PIN',
+    body: 'Protège tes paiements avec un code secret à 4 chiffres.',
+    time: 'à l\'instant', unread: false,
+    onPress: () => navigate('/profile'),
   }
   const items = [welcome, ...realItems.slice(0, 3), security]
 
@@ -245,17 +318,6 @@ function ActiveState({ accent, realItems, unreadCount, navigate }) {
     else if (item.time?.includes('Hier')) yesterday.push(item)
     else week.push(item)
   })
-  // Compléter avec des items statiques si peu de données réelles
-  if (today.length === 0) today.push(
-    { tint: accent, icon: I.arrowDL, cat: 'Reçu', time: '12:42', title: 'Kouamé Adjoua t\'a envoyé 15 000 XOF', body: '"Pour le repas — merci 🙏"', unread: true, onPress: () => navigate('/messages') },
-    { tint: EYESPAY.yellow, icon: I.users, cat: 'Tontine', time: '11:08', title: 'Versement Famille dans 4 jours', body: '25 000 XOF · cycle 4/8', unread: true, onPress: () => navigate('/tontine') },
-    { tint: EYESPAY.blue, icon: I.shop, cat: 'Paiement', time: '09:15', title: 'Marché Akwaba · -7 500 XOF', body: '✓ Cashback de 150 XOF crédité', unread: false },
-  )
-  if (week.length === 0) week.push(
-    { tint: accent, icon: I.zap, cat: 'Promo', time: 'Il y a 3j', title: 'Cashback Coumba Café x2 ce week-end', body: 'Doublé sur tes paiements alimentaires.', unread: false },
-    { tint: accent, icon: I.users, cat: 'Communauté', time: 'Il y a 5j', title: 'Un ami a rejoint EyesPay grâce à toi', body: '+ 1 000 XOF crédités', unread: false },
-  )
-
   const groups = [
     { label: 'Aujourd\'hui', items: today },
     { label: 'Hier', items: yesterday },
@@ -315,6 +377,8 @@ export default function Notifications() {
   const filtered = cats ? realItems.filter(n => cats.includes(n.cat)) : realItems
   const unreadCount = realItems.filter(n => n.unread).length
 
+  if (loading) return <PageLoader label="Chargement des notifications" accent={accent} />
+
   return (
     <div style={{ minHeight: '100%', background: EYESPAY.bgDeep, color: EYESPAY.text, fontFamily: 'Inter, system-ui, sans-serif' }}>
       {/* Top bar */}
@@ -339,37 +403,29 @@ export default function Notifications() {
         </div>
       </div>
 
+      <PushPermBanner accent={accent} />
       <NotifTabs active={tab} onChange={setTab} />
 
       <div style={{ paddingBottom: 'calc(100px + env(safe-area-inset-bottom, 0px))' }}>
-        {loading ? (
-          <div style={{ padding: '40px 16px', textAlign: 'center', color: EYESPAY.textMuted, fontSize: 14 }}>
-            Chargement…
+        {tab === 0 ? (
+          <>
+            {notifState === 'empty' && <EmptyState accent={accent} />}
+            {notifState === 'first' && <FirstState accent={accent} realItems={realItems} navigate={navigate} />}
+            {notifState === 'active' && <ActiveState accent={accent} realItems={realItems} unreadCount={unreadCount} navigate={navigate} />}
+          </>
+        ) : filtered.length === 0 ? (
+          <div style={{ padding: '40px 16px', textAlign: 'center' }}>
+            <div style={{ fontSize: 28, marginBottom: 8 }}>🔕</div>
+            <div style={{ fontSize: 14, fontWeight: 700, color: '#fff' }}>Aucune notification ici</div>
+            <div style={{ marginTop: 6, fontSize: 13, color: EYESPAY.textMuted }}>Pas encore d'activité dans cette catégorie.</div>
           </div>
         ) : (
-          <>
-            {/* Quand un tab filtre, montrer les résultats filtrés ou vide */}
-            {tab === 0 ? (
-              <>
-                {notifState === 'empty' && <EmptyState accent={accent} />}
-                {notifState === 'first' && <FirstState accent={accent} realItems={realItems} navigate={navigate} />}
-                {notifState === 'active' && <ActiveState accent={accent} realItems={realItems} unreadCount={unreadCount || 3} navigate={navigate} />}
-              </>
-            ) : filtered.length === 0 ? (
-              <div style={{ padding: '40px 16px', textAlign: 'center' }}>
-                <div style={{ fontSize: 28, marginBottom: 8 }}>🔕</div>
-                <div style={{ fontSize: 14, fontWeight: 700, color: '#fff' }}>Aucune notification ici</div>
-                <div style={{ marginTop: 6, fontSize: 13, color: EYESPAY.textMuted }}>Pas encore d'activité dans cette catégorie.</div>
-              </div>
-            ) : (
-              <div style={{ padding: '14px 16px 0', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <div style={{ fontSize: 10, color: EYESPAY.textMuted, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 4 }}>
-                  {TABS[tab]} · {filtered.length} notification{filtered.length > 1 ? 's' : ''}
-                </div>
-                {filtered.map((n, i) => <NotifItem key={i} {...n} />)}
-              </div>
-            )}
-          </>
+          <div style={{ padding: '14px 16px 0', display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ fontSize: 10, color: EYESPAY.textMuted, fontWeight: 800, textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 4 }}>
+              {TABS[tab]} · {filtered.length} notification{filtered.length > 1 ? 's' : ''}
+            </div>
+            {filtered.map((n, i) => <NotifItem key={i} {...n} />)}
+          </div>
         )}
       </div>
     </div>

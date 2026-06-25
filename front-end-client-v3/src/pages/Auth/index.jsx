@@ -2,7 +2,7 @@
 import { useGoogleLogin } from '@react-oauth/google'
 import AppleSignin from 'react-apple-signin-auth'
 import { EYESPAY, Icon, I } from '../../shared/index.jsx'
-import { api, setSession, savePin, getSession } from '../../services/api.js'
+import { api, setSession, savePin, getSession, clearSession, setDemoSession } from '../../services/api.js'
 
 const APPLE_CLIENT_ID   = import.meta.env.VITE_APPLE_CLIENT_ID   ?? 'com.eyespay.signin'
 const APPLE_REDIRECT    = import.meta.env.VITE_APPLE_REDIRECT_URI ?? 'https://eyespay.app/auth/apple/callback'
@@ -23,12 +23,34 @@ function initials(first, last) {
 }
 
 // ── Fix 3 : couvre toute la barre de statut ───────────────────
+// + force le fond sombre auth sur html/body/#root pour qu'aucune
+//   "barre noire" (#040806) ne tranche sous le conteneur plein écran
+//   (safe-area iOS, home indicator, overscroll standalone).
+const AUTH_BG = '#020b05'
 function useAuthTheme() {
   React.useEffect(() => {
     const meta = document.querySelector('meta[name="theme-color"]')
-    const prev = meta?.getAttribute('content')
-    meta?.setAttribute('content', '#020b05')
-    return () => meta?.setAttribute('content', prev ?? '#16a34a')
+    const prevMeta = meta?.getAttribute('content')
+    meta?.setAttribute('content', AUTH_BG)
+
+    const html = document.documentElement
+    const body = document.body
+    const root = document.getElementById('root')
+    const prev = {
+      html: html.style.background,
+      body: body.style.background,
+      root: root?.style.background,
+    }
+    html.style.background = AUTH_BG
+    body.style.background = AUTH_BG
+    if (root) root.style.background = AUTH_BG
+
+    return () => {
+      meta?.setAttribute('content', prevMeta ?? '#16a34a')
+      html.style.background = prev.html
+      body.style.background = prev.body
+      if (root) root.style.background = prev.root ?? ''
+    }
   }, [])
 }
 
@@ -374,6 +396,36 @@ function PrimaryBtn({ children, onClick, disabled }) {
   )
 }
 
+function DemoBtn({ label = 'Accéder au dashboard en mode démo' }) {
+  const [p, setP] = React.useState(false)
+
+  const handleDemo = () => {
+    clearSession()
+    setDemoSession()
+    window.location.reload()
+  }
+
+  return (
+    <button
+      onClick={handleDemo}
+      onPointerDown={() => setP(true)}
+      onPointerUp={() => setP(false)}
+      onPointerLeave={() => setP(false)}
+      style={{
+        width:'100%', height:44, borderRadius:14,
+        marginTop:10,
+        background: p ? 'rgba(74,222,128,0.14)' : 'rgba(255,255,255,0.04)',
+        border:'1px solid rgba(74,222,128,0.24)',
+        color:EYESPAY.greenBright, fontSize:13, fontWeight:800,
+        cursor:'pointer',
+        WebkitTapHighlightColor:'transparent',
+      }}
+    >
+      {label}
+    </button>
+  )
+}
+
 // ── Bouton social générique ────────────────────────────────────
 function SocialBtn({ icon, label, onClick, loading }) {
   const [p, setP] = React.useState(false)
@@ -564,9 +616,9 @@ function SocialConfirm({ user, onDone }) {
   const TOP = 'calc(env(safe-area-inset-top,44px) + 20px)'
 
   return (
-    <div className="auth-fade auth-page" style={{
-      minHeight:'100%', display:'flex', flexDirection:'column',
-      background:'#020b05', position:'relative', overflow:'hidden',
+    <div className="auth-fade auth-page device-scroll" style={{
+      position:'fixed', inset:0, display:'flex', flexDirection:'column',
+      background:'#020b05', overflowY:'auto', overflowX:'hidden',
     }}>
       <Orbs />
       <div style={{ position:'relative', zIndex:2, flex:1, display:'flex', flexDirection:'column', padding:`${TOP} 24px calc(40px + env(safe-area-inset-bottom,0px))` }}>
@@ -669,9 +721,9 @@ function Pill({ icon, label }) {
 function Welcome({ onLogin, onSignup, onSocialSuccess, onSocialNeedPhone }) {
   useAuthTheme()
   return (
-    <div className="auth-fade auth-page" style={{
-      minHeight:'100%', display:'flex', flexDirection:'column',
-      position:'relative', overflow:'hidden', background:'#020b05',
+    <div className="auth-fade auth-page device-scroll" style={{
+      position:'fixed', inset:0, display:'flex', flexDirection:'column',
+      overflowY:'auto', overflowX:'hidden', background:'#020b05',
     }}>
       <Orbs />
 
@@ -762,6 +814,7 @@ function Welcome({ onLogin, onSignup, onSocialSuccess, onSocialNeedPhone }) {
           color:'rgba(255,255,255,0.85)', fontSize:15, fontWeight:700,
           cursor:'pointer', WebkitTapHighlightColor:'transparent',
         }}>Se connecter avec un email</button>
+        <DemoBtn />
         <p style={{ textAlign:'center', fontSize: 14, color:'rgba(255,255,255,0.26)', marginTop:16, lineHeight:1.5 }}>
           En continuant vous acceptez nos{' '}
           <span style={{ color:G, cursor:'pointer' }}>Conditions générales</span>
@@ -819,14 +872,14 @@ function Login({ onBack, onSuccess, onSocialNeedPhone }) {
   const TOP = 'calc(env(safe-area-inset-top,44px) + 14px)'
 
   return (
-    <div className="auth-slide auth-page" style={{
-      minHeight:'100%', display:'flex', flexDirection:'column',
-      background:'#020b05', position:'relative', overflow:'hidden',
+    <div className="auth-slide auth-page device-scroll" style={{
+      position:'fixed', inset:0, display:'flex', flexDirection:'column',
+      background:'#020b05', overflowY:'auto', overflowX:'hidden',
     }}>
       <Orbs />
       <div style={{ position:'relative', zIndex:2, flex:1, display:'flex', flexDirection:'column' }}>
 
-        <div style={{ padding:`${TOP} 24px 0`, display:'flex', alignItems:'center', gap:16 }}>
+        <div style={{ padding:`${TOP} 24px 0`, display:'flex', alignItems:'center', gap:16, flexShrink:0 }}>
           <BackBtn onBack={phase==='password' ? ()=>{ setPassword(''); setError(''); setPhase('email') } : onBack} />
           <div>
             <div style={{ fontSize: 14, color:G, fontWeight:700, letterSpacing:1, textTransform:'uppercase' }}>
@@ -914,6 +967,7 @@ function Login({ onBack, onSuccess, onSocialNeedPhone }) {
             <PrimaryBtn onClick={handleLogin} disabled={password.length < 3 || loading}>
               {loading ? 'Connexion...' : 'Se connecter'}
             </PrimaryBtn>
+            <DemoBtn label="Ouvrir le dashboard en démo" />
             <button style={{
               width:'100%', marginTop:14, padding:'12px', background:'none', border:'none',
               color:'rgba(255,255,255,0.42)', fontSize: 14, fontWeight:600, cursor:'pointer',
@@ -1106,7 +1160,7 @@ function SignupStep3({ d, u, onNext }) {
   }
 
   return (
-    <div className="auth-slide" style={{ padding:'0 24px', display:'flex', flexDirection:'column', flex:1 }}>
+    <div className="auth-slide" style={{ padding:'0 24px', display:'flex', flexDirection:'column', height:'100%', boxSizing:'border-box' }}>
       <StepBar step={3} total={4} />
       <div style={{ fontSize: 14, color:G, fontWeight:700, letterSpacing:1, textTransform:'uppercase', marginBottom:8 }}>Étape 3 / 4</div>
       <h2 style={{ fontSize:28, fontWeight:900, letterSpacing:-0.8, margin:'0 0 6px', color:'#fff' }}>
@@ -1219,7 +1273,7 @@ function SignupSuccess({ d, onDone }) {
 
   return (
     <div className="auth-fade auth-page" style={{
-      minHeight:'100%', display:'flex', flexDirection:'column',
+      minHeight:'100dvh', display:'flex', flexDirection:'column',
       alignItems:'center', justifyContent:'center',
       padding:'40px 24px', textAlign:'center', position:'relative',
       background:'#020b05',
@@ -1325,7 +1379,7 @@ function SignupFinal({ d, onSuccess, onBack, onLogin }) {
 
   if (error) return (
     <div className="auth-fade auth-page" style={{
-      minHeight:'100%', display:'flex', flexDirection:'column', alignItems:'center',
+      minHeight:'100dvh', display:'flex', flexDirection:'column', alignItems:'center',
       justifyContent:'center', padding:'40px 24px', background:'#020b05', textAlign:'center',
     }}>
       <Orbs />
@@ -1355,7 +1409,7 @@ function SignupFinal({ d, onSuccess, onBack, onLogin }) {
 
   return (
     <div className="auth-fade auth-page" style={{
-      minHeight:'100%', display:'flex', flexDirection:'column', alignItems:'center',
+      minHeight:'100dvh', display:'flex', flexDirection:'column', alignItems:'center',
       justifyContent:'center', padding:'40px 24px', background:'#020b05', textAlign:'center',
     }}>
       <Orbs />
@@ -1387,12 +1441,12 @@ function Signup({ onBack, onSuccess, onSocialNeedPhone, onLogin }) {
 
   return (
     <div className="auth-page" style={{
-      minHeight:'100%', display:'flex', flexDirection:'column',
-      background:'#020b05', position:'relative', overflow:'hidden',
+      position:'fixed', inset:0, display:'flex', flexDirection:'column',
+      background:'#020b05', overflow:'hidden',
     }}>
       <Orbs />
-      <div style={{ position:'relative', zIndex:2, flex:1, display:'flex', flexDirection:'column' }}>
-        <div style={{ padding:`${TOP} 24px 28px`, display:'flex', alignItems:'center', gap:16 }}>
+      <div style={{ position:'relative', zIndex:2, flex:1, display:'flex', flexDirection:'column', overflow:'hidden' }}>
+        <div style={{ padding:`${TOP} 24px 28px`, display:'flex', alignItems:'center', gap:16, flexShrink:0 }}>
           <BackBtn onBack={back} />
           <div>
             <div style={{ fontSize:20, fontWeight:800, letterSpacing:-0.4, color:'#fff' }}>Créer un compte</div>
@@ -1401,7 +1455,7 @@ function Signup({ onBack, onSuccess, onSocialNeedPhone, onLogin }) {
             </div>
           </div>
         </div>
-        <div style={{ flex:1, display:'flex', flexDirection:'column', paddingBottom: step === 3 ? 0 : 'calc(32px + env(safe-area-inset-bottom,0px))' }}>
+        <div className="device-scroll" style={{ flex:1, minHeight:0, display:'flex', flexDirection:'column', overflowY: step === 3 ? 'hidden' : 'auto', overflowX:'hidden', paddingBottom: step === 3 ? 0 : 'calc(32px + env(safe-area-inset-bottom,0px))' }}>
           <StepComp
             d={d} u={u} onNext={next} onBack={back}
             onSocialSuccess={onSuccess}

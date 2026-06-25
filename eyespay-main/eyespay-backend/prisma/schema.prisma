@@ -51,6 +51,10 @@ model Utilisateur {
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
 
+  // Préférences & progression stockées côté backend
+  // Structure : { ui_mode: 'detailed'|'simple', ui_chosen: boolean, onboarding: {...} }
+  metaApp         Json?
+
   portefeuille    Portefeuille?
   boutique        Boutique?       @relation("UtilisateurBoutique")
   boutiques       Boutique[]      @relation("ProprietaireBoutiques")

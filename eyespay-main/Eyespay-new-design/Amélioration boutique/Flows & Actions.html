@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Eyespay — Flows & Actions · Dépôt · Objectif · Plus · Recherche</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; font-family: 'Inter', system-ui, sans-serif; color: #f0f4ef; }
+  body {
+    background:
+      radial-gradient(60% 40% at 20% 10%, rgba(74,222,128,0.06) 0%, transparent 70%),
+      radial-gradient(50% 50% at 80% 90%, rgba(163,230,53,0.04) 0%, transparent 70%),
+      #050a08;
+  }
+  .dev-scroll, .h-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+  .dev-scroll::-webkit-scrollbar, .h-scroll::-webkit-scrollbar { display: none; width: 0; height: 0; }
+  input { font-family: 'Inter', sans-serif; }
+  @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1) } 50% { opacity: 0.4; transform: scale(1.08) } }
+</style>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" src="shared.jsx"></script>
+  <script type="text/babel" src="design-canvas.jsx"></script>
+  <script type="text/babel" src="dash-empty-shared.jsx"></script>
+  <script type="text/babel" src="flow-deposit.jsx"></script>
+  <script type="text/babel" src="screen-objectif.jsx"></script>
+  <script type="text/babel" src="screen-objectif-v2.jsx"></script>
+  <script type="text/babel" src="overlay-plus.jsx"></script>
+  <script type="text/babel" src="overlay-search.jsx"></script>
+
+  <script type="text/babel">
+    const board = { background: 'transparent', boxShadow: 'none', overflow: 'visible' };
+    function Wrap({ children }) {
+      return (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }}>
+          {children}
+        </div>
+      );
+    }
+    const W = 420, H = 870;
+    const accent = '#4ade80';
+
+    function App() {
+      return (
+        <DesignCanvas
+          title="Eyespay · Flows & Actions"
+          subtitle="Séquence dépôt · Page objectif · Action bouton Plus · Action bouton Recherche">
+
+          <DCSection
+            id="dep"
+            title="① Séquence Dépôt"
+            subtitle="Du tap « Recharger » jusqu'à la confirmation du bonus. 5 écrans, design Apple Pay × Revolut.">
+            <DCArtboard id="d1" label="① Source" width={W} height={H} style={board}>
+              <Wrap><DepositStep1 accent={accent} /></Wrap>
+            </DCArtboard>
+            <DCArtboard id="d2" label="② Montant + clavier" width={W} height={H} style={board}>
+              <Wrap><DepositStep2 accent={accent} amount={10000} /></Wrap>
+            </DCArtboard>
+            <DCArtboard id="d3" label="③ Récap + Glisser" width={W} height={H} style={board}>
+              <Wrap><DepositStep3 accent={accent} biometric="idle" /></Wrap>
+            </DCArtboard>
+            <DCArtboard id="d3b" label="③ Glisser — confirmé" width={W} height={H} style={board}>
+              <Wrap><DepositStep3 accent={accent} biometric="scanning" /></Wrap>
+            </DCArtboard>
+            <DCArtboard id="d4" label="④ Traitement" width={W} height={H} style={board}>
+              <Wrap><DepositStep4 accent={accent} /></Wrap>
+            </DCArtboard>
+            <DCArtboard id="d5" label="⑤ Succès + Bonus" width={W} height={H} style={board}>
+              <Wrap><DepositStep5 accent={accent} /></Wrap>
+            </DCArtboard>
+          </DCSection>
+
+          <DCSection
+            id="obj"
+            title="③ Page Objectif (refonte)"
+            subtitle="Cover thématique · grand chiffre · timeline verticale · contributeurs · dock flottant. + Le flow complet pour créer un nouvel objectif.">
+            <DCArtboard id="o1" label="Objectif · page principale" width={W} height={H} style={board}>
+              <Wrap><ObjectifMainV2 accent={accent} template="voyage" /></Wrap>
+            </DCArtboard>
+            <DCArtboard id="oc1" label="Création · ① Modèle" width={W} height={H} style={board}>
+              <Wrap><ObjCreate1Templates accent={accent} /></Wrap>
+            </DCArtboard>
+            <DCArtboard id="oc2" label="Création · ② Personnaliser" width={W} height={H} style={board}>
+              <Wrap><ObjCreate2Customize accent={accent} /></Wrap>
+            </DCArtboard>
+            <DCArtboard id="oc3" label="Création · ③ Montant" width={W} height={H} style={board}>
+              <Wrap><ObjCreate3Amount accent={accent} /></Wrap>
+            </DCArtboard>
+            <DCArtboard id="oc4" label="Création · ④ Date" width={W} height={H} style={board}>
+              <Wrap><ObjCreate4Deadline accent={accent} /></Wrap>
+            </DCArtboard>
+            <DCArtboard id="oc5" label="Création · ⑤ Plan d'épargne" width={W} height={H} style={board}>
+              <Wrap><ObjCreate5Plan accent={accent} /></Wrap>
+            </DCArtboard>
+            <DCArtboard id="oc6" label="Création · ⑥ Succès" width={W} height={H} style={board}>
+              <Wrap><ObjCreate6Success accent={accent} /></Wrap>
+            </DCArtboard>
+          </DCSection>
+
+          <DCSection
+            id="plus"
+            title="③ Bouton « Plus » · animation live"
+            subtitle="Une seule page, animation en boucle : idle (ping) → tap (ripple) → open (grille glassmorphic) → close.">
+            <DCArtboard id="p-live" label="Animation en boucle" width={W} height={H} style={board}>
+              <Wrap><PlusFrameLive accent={accent} /></Wrap>
+            </DCArtboard>
+          </DCSection>
+
+          <DCSection
+            id="search"
+            title="④ Bouton « Recherche »"
+            subtitle="Overlay plein écran avec clavier iOS : focus vide (recherches populaires + récents + sections) → résultats en direct classés.">
+            <DCArtboard id="s1" label="① Focus vide" width={W} height={H} style={board}>
+              <Wrap><SearchFrame1 accent={accent} /></Wrap>
+            </DCArtboard>
+            <DCArtboard id="s2" label="② Résultats en direct · « adj »" width={W} height={H} style={board}>
+              <Wrap><SearchFrame2 accent={accent} /></Wrap>
+            </DCArtboard>
+          </DCSection>
+        </DesignCanvas>
+      );
+    }
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

@@ -238,6 +238,74 @@ export class UsersService {
     });
   }
 
+  // ✅ GET PROFILE (ui_mode, onboarding, is_new_user)
+  async getProfile(id: string) {
+    const user = await this.prisma.utilisateur.findUnique({
+      where: { id },
+      select: { id: true, metaApp: true },
+    });
+    if (!user) throw new NotFoundException('Utilisateur non trouvé');
+
+    const meta = (user.metaApp as Record<string, any>) ?? {};
+    const onboarding = (meta.onboarding as Record<string, boolean>) ?? {};
+    const completedCount = [
+      onboarding.done_depot,
+      onboarding.done_kyc || onboarding.skipped_kyc,
+      onboarding.done_tontine || onboarding.skipped_tontine,
+    ].filter(Boolean).length;
+
+    return {
+      ui_mode:    meta.ui_mode ?? null,
+      ui_chosen:  Boolean(meta.ui_chosen),
+      onboarding,
+      is_new_user: completedCount < 2,
+    };
+  }
+
+  // ✅ SAVE PROFILE (patch partiel — ne remplace que les clés envoyées)
+  async saveProfile(
+    id: string,
+    data: {
+      ui_mode?: string;
+      ui_chosen?: boolean;
+      onboarding?: Record<string, boolean>;
+    },
+  ) {
+    const user = await this.prisma.utilisateur.findUnique({
+      where: { id },
+      select: { id: true, metaApp: true },
+    });
+    if (!user) throw new NotFoundException('Utilisateur non trouvé');
+
+    const current = (user.metaApp as Record<string, any>) ?? {};
+    const merged: Record<string, any> = { ...current };
+
+    if (data.ui_mode   !== undefined) merged.ui_mode  = data.ui_mode;
+    if (data.ui_chosen !== undefined) merged.ui_chosen = data.ui_chosen;
+    if (data.onboarding) {
+      merged.onboarding = { ...(current.onboarding ?? {}), ...data.onboarding };
+    }
+
+    await this.prisma.utilisateur.update({
+      where: { id },
+      data: { metaApp: merged },
+    });
+
+    const onboarding = (merged.onboarding as Record<string, boolean>) ?? {};
+    const completedCount = [
+      onboarding.done_depot,
+      onboarding.done_kyc || onboarding.skipped_kyc,
+      onboarding.done_tontine || onboarding.skipped_tontine,
+    ].filter(Boolean).length;
+
+    return {
+      ui_mode:    merged.ui_mode ?? null,
+      ui_chosen:  Boolean(merged.ui_chosen),
+      onboarding,
+      is_new_user: completedCount < 2,
+    };
+  }
+
   // ✅ DELETE
   async remove(id: string) {
     const user = await this.prisma.utilisateur.findUnique({

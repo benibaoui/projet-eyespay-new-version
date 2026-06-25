@@ -198,6 +198,92 @@ export function Sparkline({ data, w = 80, h = 28, color = '#4ade80' }) {
   )
 }
 
+// ── PageLoader — écran de chargement plein écran ─────────────
+export function PageLoader({ label = 'Chargement…', accent = '#4ade80', progress = null }) {
+  const [dots, setDots] = React.useState(0)
+  const [bar,  setBar]  = React.useState(progress ?? 0)
+
+  // Barre auto-animée si pas de progress fourni
+  React.useEffect(() => {
+    if (progress !== null) { setBar(progress); return }
+    const id = setInterval(() => setBar(b => b < 82 ? b + (82 - b) * 0.06 + 0.4 : b), 120)
+    return () => clearInterval(id)
+  }, [progress])
+
+  // Points animés "…"
+  React.useEffect(() => {
+    const id = setInterval(() => setDots(d => (d + 1) % 4), 420)
+    return () => clearInterval(id)
+  }, [])
+
+  return (
+    <div style={{
+      position: 'fixed', inset: 0, zIndex: 9500,
+      background: '#040806',
+      display: 'flex', flexDirection: 'column',
+      alignItems: 'center', justifyContent: 'center',
+      fontFamily: 'Inter, system-ui, sans-serif',
+    }}>
+      <style>{`
+        @keyframes ep-spin { to { transform: rotate(360deg) } }
+        @keyframes ep-pulse { 0%,100%{opacity:0.45;transform:scale(0.96)} 50%{opacity:1;transform:scale(1.04)} }
+        @keyframes ep-fadein { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+      `}</style>
+
+      {/* Orbes de fond */}
+      <div style={{ position: 'absolute', top: -100, left: -60, width: 340, height: 340, borderRadius: '50%', background: `radial-gradient(circle, ${accent}18 0%, transparent 70%)`, pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', bottom: -80, right: -80, width: 280, height: 280, borderRadius: '50%', background: `radial-gradient(circle, ${accent}0e 0%, transparent 70%)`, pointerEvents: 'none' }} />
+
+      {/* Logo */}
+      <div style={{ animation: 'ep-fadein .5s ease both', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 20 }}>
+        <div style={{
+          width: 72, height: 72, borderRadius: 22,
+          background: `linear-gradient(135deg, ${accent}, #16a34a)`,
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          boxShadow: `0 0 0 12px ${accent}18, 0 20px 50px ${accent}44`,
+          animation: 'ep-pulse 2.4s ease-in-out infinite',
+          fontSize: 32, fontWeight: 900, color: '#041a0d',
+          letterSpacing: -1,
+        }}>
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+            <path d="M18 4C10.3 4 4 10.3 4 18s6.3 14 14 14 14-6.3 14-14S25.7 4 18 4z" fill="rgba(255,255,255,0.15)" />
+            <path d="M12 18h8M16 14l4 4-4 4" stroke="#041a0d" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="26" cy="12" r="4" fill="#041a0d" opacity="0.7" />
+          </svg>
+        </div>
+
+        <div style={{ textAlign: 'center' }}>
+          <div style={{ fontSize: 22, fontWeight: 900, color: '#fff', letterSpacing: -0.6, lineHeight: 1 }}>EyesPay</div>
+          <div style={{ marginTop: 4, fontSize: 12, color: `${accent}cc`, fontWeight: 600, letterSpacing: 0.4 }}>
+            {label}{'.'.repeat(dots)}
+          </div>
+        </div>
+      </div>
+
+      {/* Barre de progression */}
+      <div style={{
+        position: 'absolute', bottom: 'calc(env(safe-area-inset-bottom,24px) + 40px)',
+        left: 48, right: 48,
+        animation: 'ep-fadein .7s .2s ease both',
+        opacity: 0,
+      }}>
+        <div style={{ height: 3, borderRadius: 999, background: 'rgba(255,255,255,0.08)', overflow: 'hidden' }}>
+          <div style={{
+            height: '100%', borderRadius: 999,
+            background: `linear-gradient(90deg, ${accent}, #a3e635)`,
+            boxShadow: `0 0 10px ${accent}88`,
+            width: `${bar}%`,
+            transition: 'width 0.3s cubic-bezier(.4,0,.2,1)',
+          }} />
+        </div>
+        <div style={{ marginTop: 8, textAlign: 'center', fontSize: 10, color: 'rgba(255,255,255,0.30)', fontWeight: 600, letterSpacing: 0.5 }}>
+          {progress !== null ? `${Math.round(progress)}%` : 'Connexion sécurisée'}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 // HeroTopo — decorative background for hero sections
 export function HeroTopo({ accent, style = 'topo' }) {
   if (style === 'minimal') {

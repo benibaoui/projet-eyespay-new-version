@@ -1,5 +1,6 @@
 ﻿import React from 'react'
 import { EYESPAY, Icon, I, Avatar } from '../../shared/index.jsx'
+import { api, getSession } from '../../services/api.js'
 
 const G = EYESPAY.greenBright
 
@@ -696,7 +697,7 @@ function Step5({ d, u, onNext, onBack }) {
 // ══════════════════════════════════════════════════════════════
 // RÉCAP
 // ══════════════════════════════════════════════════════════════
-function Recap({ d, onBack, onCreate }) {
+function Recap({ d, onBack, onCreate, creating = false, error = null }) {
   const num = parseInt(d.cotis) || 0
   const pot = num * d.size
   const freqLabel = FREQ_LABEL[d.freq] || 'mois'
@@ -800,19 +801,27 @@ function Recap({ d, onBack, onCreate }) {
         </div>
       </div>
 
+      {error && (
+        <div style={{
+          margin: '0 16px 10px', padding: '11px 14px', borderRadius: 14,
+          background: 'rgba(251,113,133,0.10)', border: '1px solid rgba(251,113,133,0.30)',
+          fontSize: 12, fontWeight: 600, color: EYESPAY.rose, textAlign: 'center',
+        }}>{error}</div>
+      )}
       <div style={{ padding: '0 16px 30px', display: 'flex', gap: 8 }}>
-        <div onClick={onBack} style={{
+        <div onClick={creating ? undefined : onBack} style={{
           flex: 1, padding: '14px 0', borderRadius: 999,
           background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)',
-          textAlign: 'center', fontSize: 14, fontWeight: 700, color: '#fff', cursor: 'pointer',
+          textAlign: 'center', fontSize: 14, fontWeight: 700, color: '#fff',
+          cursor: creating ? 'default' : 'pointer', opacity: creating ? 0.5 : 1,
         }}>Modifier</div>
-        <div onClick={onCreate} style={{
+        <div onClick={creating ? undefined : onCreate} style={{
           flex: 2, padding: '14px 0', borderRadius: 999,
           background: `linear-gradient(135deg, ${G}, ${EYESPAY.greenMid})`,
           boxShadow: `0 10px 28px ${G}55, inset 0 1px 0 rgba(255,255,255,0.3)`,
           textAlign: 'center', fontSize: 14, fontWeight: 800, color: '#06231a',
-          letterSpacing: 0.3, cursor: 'pointer',
-        }}>Créer la tontine</div>
+          letterSpacing: 0.3, cursor: creating ? 'default' : 'pointer', opacity: creating ? 0.7 : 1,
+        }}>{creating ? 'Création…' : 'Créer la tontine'}</div>
       </div>
     </div>
   )
@@ -906,16 +915,59 @@ const INITIAL = {
 
 const STEP_MAP = { 1: Step1, 2: Step2, 3: Step3, 4: Step4, 5: Step5 }
 
+// Calcule la date d'échéance à partir des choix de planification (étape 3)
+function computeDateEcheance(d) {
+  const now = new Date()
+  const startMonth = d.startMonth ?? now.getMonth()
+  const startYear  = d.startYear  ?? now.getFullYear()
+  const payDay     = d.payDay || 1
+  const start = new Date(startYear, startMonth, payDay)
+  // Durée totale = un tour complet : un versement par membre selon la fréquence
+  const perCycleDays = d.freq === 'weekly' ? 7 : d.freq === 'biweekly' ? 14 : 30
+  const end = new Date(start)
+  end.setDate(start.getDate() + perCycleDays * d.size)
+  return end.toISOString()
+}
+
 export default function NewTontineV3Plus({ onBack }) {
   const [step, setStep] = React.useState(1)
   const [d, setD] = React.useState(INITIAL)
+  const [creating, setCreating] = React.useState(false)
+  const [error, setError] = React.useState(null)
   const u = patch => setD(prev => ({ ...prev, ...patch }))
 
   const next = () => setStep(s => s + 1)
   const back = () => step <= 1 ? onBack?.() : setStep(s => s - 1)
 
+  // Création réelle côté backend, puis écran de succès
+  async function handleCreate() {
+    if (creating) return
+    setCreating(true)
+    setError(null)
+    try {
+      const montantCible = (parseInt(d.cotis) || 0) * d.size
+      const reunion = await api.createTontine({
+        nom: d.name.trim(),
+        montantCible,
+        dateEcheance: computeDateEcheance(d),
+      })
+
+      // Invite les membres sélectionnés (best-effort : on n'échoue pas la création pour ça)
+      const ids = (d.members || []).map(m => m?.id).filter(Boolean)
+      for (const membreId of ids) {
+        try { await api.inviterMembreTontine(reunion.id, membreId) } catch { /* ignore */ }
+      }
+
+      setStep(7)
+    } catch (e) {
+      setError(e?.message || 'La création a échoué. Réessaie.')
+    } finally {
+      setCreating(false)
+    }
+  }
+
   if (step === 7) return <Success d={d} onClose={onBack} />
-  if (step === 6) return <Recap d={d} onBack={() => setStep(5)} onCreate={() => setStep(7)} />
+  if (step === 6) return <Recap d={d} onBack={() => setStep(5)} onCreate={handleCreate} creating={creating} error={error} />
 
   const StepComp = STEP_MAP[step]
   return <StepComp d={d} u={u} onNext={next} onBack={back} />

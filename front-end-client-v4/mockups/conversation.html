@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#050a08" />
+<title>Eyespay — Conversation V3+</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; width: 100%; font-family: 'Inter', system-ui, sans-serif; color: #f0f4ef; overflow: hidden; background: #050a08; }
+  #root { position: fixed; inset: 0; }
+  .device-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+  .device-scroll::-webkit-scrollbar { display: none; width: 0; height: 0; }
+  input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.34); }
+</style>
+<script>window.__V4_FULLSCREEN__ = true;</script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" src="shared.jsx"></script>
+  <script type="text/babel" src="ios-frame.jsx"></script>
+  <script type="text/babel" src="tweaks-panel.jsx"></script>
+  <script type="text/babel" src="home-v3-plus.jsx"></script>
+  <script type="text/babel" src="messages-v3-plus.jsx"></script>
+  <script type="text/babel" src="conversation-v3-plus.jsx"></script>
+
+  <script type="text/babel">
+    const T = { accent: '#a3e635', sheet: 'none', showPinned: true, replyMode: true };
+
+    function App() {
+      const scrollRef = React.useRef(null);
+      const replyTo = T.replyMode
+        ? { who: 'Adjoua Kouamé', text: 'Coumba Café — Plateau, Abidjan' }
+        : null;
+
+      return (
+        <IOSDevice dark={true}>
+          <div style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }}>
+            <div ref={scrollRef} className="device-scroll" style={{
+              position: 'absolute', inset: 0, overflow: 'auto', overflowX: 'hidden',
+            }}>
+              <ConversationV3Plus tweaks={{ ...T, showPinned: T.showPinned, showReply: T.replyMode }} />
+            </div>
+            <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 8 }}>
+              <ConvInputBar
+                accent={T.accent}
+                replyTo={replyTo}
+                onAttach={() => {}}
+                onClearReply={() => {}}
+              />
+            </div>
+          </div>
+        </IOSDevice>
+      );
+    }
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

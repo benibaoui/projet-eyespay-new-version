@@ -1,6 +1,7 @@
 ﻿import React from 'react'
 import { useNavigate } from 'react-router-dom'
 import { EYESPAY, Icon, I, Avatar } from '../../shared/index.jsx'
+import { api, getSession } from '../../services/api.js'
 
 // ══════════════════════════════════════════════════════════════
 // ÉTAT VIDE — J0 (profil non complété)
@@ -194,8 +195,8 @@ function ProfilePartial({ accent, user }) {
 // ══════════════════════════════════════════════════════════════
 // PROFIL COMPLET — J7+
 // ══════════════════════════════════════════════════════════════
-function ProfileComplete({ accent, user }) {
-  const badges = ['Compte vérifié ✓', 'KYC Validé', 'Parrain actif', 'Top 10%']
+function ProfileComplete({ accent, user, stats }) {
+  const badges = ['Compte vérifié ✓', 'KYC Validé', 'Paiement protégé', 'Membre EyesPay']
 
   return (
     <>
@@ -231,13 +232,13 @@ function ProfileComplete({ accent, user }) {
         </div>
       </div>
 
-      {/* Stats */}
+      {/* Stats — calculées depuis l'historique wallet réel */}
       <div style={{ padding: '14px 16px 0', display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: 8 }}>
         {[
-          { l: 'Envois',   v: '128',   c: '#fff' },
-          { l: 'Volume',   v: '2.4M',  c: accent },
-          { l: 'Amis',     v: '42',    c: EYESPAY.yellow },
-          { l: 'Score',    v: '94',    c: EYESPAY.blue },
+          { l: 'Envois',   v: String(stats.sendCount),                    c: '#fff' },
+          { l: 'Volume',   v: stats.volumeLabel,                          c: accent },
+          { l: 'Reçus',    v: String(stats.receiveCount),                 c: EYESPAY.yellow },
+          { l: 'Total',    v: String(stats.sendCount + stats.receiveCount), c: EYESPAY.blue },
         ].map((s, i) => (
           <div key={i} style={{ padding: '10px 8px', borderRadius: 14, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.06)', textAlign: 'center' }}>
             <div style={{ fontSize: 16, fontWeight: 800, color: s.c, letterSpacing: -0.4 }}>{s.v}</div>
@@ -281,8 +282,53 @@ export default function Profile() {
   const picture = storedUser.picture || null
   const user = { fullName, email, picture }
 
-  // Détermine l'état : empty (profil vide), partial (KYC), complete (vérifié)
-  const profileState = !fullName ? 'empty' : 'complete'
+  // État dérivé du KYC réel + stats calculées depuis l'historique wallet
+  const [kycState, setKycState] = React.useState(null) // null = en chargement
+  const [stats, setStats] = React.useState({ sendCount: 0, receiveCount: 0, volumeLabel: '0' })
+
+  React.useEffect(() => {
+    const { userId, walletId } = getSession()
+
+    // 1. Statut KYC réel → détermine empty / partial / complete
+    if (userId) {
+      api.getKycStatus(userId)
+        .then(kyc => {
+          if (!kyc || kyc.statut === 'REJETE') setKycState('empty')
+          else if (kyc.statut === 'EN_ATTENTE') setKycState('partial')
+          else if (kyc.statut === 'VALIDE') setKycState('complete')
+          else setKycState('empty')
+        })
+        .catch(() => setKycState(fullName ? 'complete' : 'empty'))
+    } else {
+      setKycState(fullName ? 'complete' : 'empty')
+    }
+
+    // 2. Stats réelles depuis l'historique du portefeuille
+    if (walletId) {
+      api.getWalletHistory(walletId)
+        .then(data => {
+          const list = Array.isArray(data) ? data : (data?.data ?? [])
+          let sendCount = 0, receiveCount = 0, volume = 0
+          for (const tx of list) {
+            const isReceived = tx.recepteurId === walletId || tx.type === 'RECEPTION'
+            const amount = Number(tx.montant || 0)
+            volume += amount
+            if (isReceived) receiveCount++
+            else sendCount++
+          }
+          const volumeLabel = volume >= 1_000_000
+            ? (volume / 1_000_000).toFixed(1) + 'M'
+            : volume >= 1_000
+              ? (volume / 1_000).toFixed(0) + 'K'
+              : String(volume)
+          setStats({ sendCount, receiveCount, volumeLabel })
+        })
+        .catch(() => {})
+    }
+  }, [fullName])
+
+  // Tant que le KYC charge, on s'appuie sur le nom pour éviter un flash
+  const profileState = kycState ?? (fullName ? 'complete' : 'empty')
 
   return (
     <div style={{ minHeight: '100%', background: EYESPAY.bgDeep, color: EYESPAY.text, fontFamily: 'Inter, system-ui, sans-serif' }}>
@@ -300,7 +346,7 @@ export default function Profile() {
       <div style={{ paddingBottom: 'calc(100px + env(safe-area-inset-bottom, 0px))' }}>
         {profileState === 'empty'    && <ProfileEmpty   accent={accent} user={user} navigate={navigate} />}
         {profileState === 'partial'  && <ProfilePartial accent={accent} user={user} />}
-        {profileState === 'complete' && <ProfileComplete accent={accent} user={user} />}
+        {profileState === 'complete' && <ProfileComplete accent={accent} user={user} stats={stats} />}
       </div>
     </div>
   )
